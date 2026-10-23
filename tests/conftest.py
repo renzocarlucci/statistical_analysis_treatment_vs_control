@@ -27,3 +27,19 @@ def synthetic_groups(seed=1, ns=(6, 5, 5, 6, 7), sds=(3, 3, 10, 30, 8), shifts=(
     rng = np.random.default_rng(seed)
     names = ["control"] + [f"T{i}" for i in range(1, len(ns))]
     return {g: rng.normal(s, sd, n) for g, n, sd, s in zip(names, ns, sds, shifts)}
+
+
+# --- slow tests (Monte Carlo error-rate checks) run only with --runslow -------
+def pytest_addoption(parser):
+    parser.addoption("--runslow", action="store_true", default=False,
+                     help="run slow Monte Carlo tests (familywise error, coverage)")
+
+
+def pytest_collection_modifyitems(config, items):
+    if config.getoption("--runslow"):
+        return
+    import pytest
+    skip = pytest.mark.skip(reason="slow: use --runslow")
+    for item in items:
+        if "slow" in item.keywords:
+            item.add_marker(skip)

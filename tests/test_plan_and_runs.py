@@ -1,0 +1,226 @@
+"""Plan handling, run labels, never-overwrite, template round trip, multi-family,
+reproducibility of random streams, HTML report."""
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+import yaml
+from openpyxl import load_workbook
+
+from vsctrl import cli
+from vsctrl import inference as I
+from vsctrl.families import DataSpec, ValidationFailed, new_run_dir, run
+from vsctrl.io import read_data
+from vsctrl.pipeline import analyze_family
+from vsctrl.plan import PlanError, load_plan, resolve_run
+from vsctrl.rng import Streams
+from vsctrl.template import write_template
+from vsctrl.validate import validate_data
+
+GROUPS = ["Vehicle", "DrugA", "DrugB", "DrugC"]
+
+
+def _plan_dict(**kw):
+    d = {
+        "study": {"title": "test", "date_written": "2026-01-01", "data_seen": False},
+        "groups": {"control": "Vehicle", "treatments": GROUPS[1:]},
+        "block": {"variable": "day"},
+        "response": {"units": "%", "bounds": {"lower": 0, "upper": 100, "applies_to": "mean"},
+                     "out_of_range_tolerance": 5},
+        "analysis": {"n_sim": {"maxt": 2000, "normality": 300, "permutation_mc": 2000, "gap": 300,
+                               "colocation": 300}},
+        "exclusion_criteria": [{"code": "SEAL", "rule": "seal < 1 GOhm"}],
+        "sensitivity_analyses": ["without_flagged_values", "brunner_munzel_holm", "block_analysis",
+                                 "including_excluded_rows",
+                                 {"name": "one_sided", "override": {"analysis.direction": "greater"},
+                                  "reason": "pre-declared"}],
+    }
+    for k, v in kw.items():
+        cur = d
+        parts = k.split("__")
+        for p in parts[:-1]:
+            cur = cur.setdefault(p, {})
+        cur[parts[-1]] = v
+    return d
+
+
+def _write_plan(tmp_path, **kw):
+    p = tmp_path / "plan.yaml"
+    p.write_text(yaml.safe_dump(_plan_dict(**kw), sort_keys=False), encoding="utf-8")
+    return p
+
+
+def _long_df(seed=0, families=None, n_blocks=5, per=2):
+    rng = np.random.default_rng(seed)
+    rows = []
+    fams = families or [None]
+    eff = {"Vehicle": 0, "DrugA": 40, "DrugB": 3, "DrugC": 80}
+    k = 0
+    for f in fams:
+        for b in range(n_blocks):
+            for g in GROUPS:
+                for _ in range(per):
+                    k += 1
+                    r = {"group": g, "value": float(np.clip(eff[g] + rng.normal(0, 5), -3, 103)),
+                         "block": f"d{b}", "date": f"2026-02-0{b + 1}", "measurement_id": f"m{k}",
+                         "excluded": "N", "exclusion_reason": None}
+                    if f:
+                        r["family"] = f
+                    rows.append(r)
+    return pd.DataFrame(rows)
+
+
+def _fill_template(template, df, out):
+    wb = load_workbook(template)
+    ws = wb["data"]
+    cols = [c.value for c in ws[1]]
+    for i, r in enumerate(df.to_dict("records"), 2):
+        for j, c in enumerate(cols, 1):
+            ws.cell(row=i, column=j, value=r.get(c))
+    wb.save(out)
+    return out
+
+
+# ---------------------------------------------------------------- plan
+def test_plan_requires_honest_fields(tmp_path):
+    d = _plan_dict()
+    del d["study"]["data_seen"]
+    p = tmp_path / "p.yaml"
+    p.write_text(yaml.safe_dump(d))
+    with pytest.raises(PlanError, match="data_seen"):
+        load_plan(p)
+
+
+def test_plan_unknown_key_rejected(tmp_path):
+    with pytest.raises(PlanError, match="Unknown key 'analysis.directon'"):
+        load_plan(_write_plan(tmp_path, analysis__directon="greater"))
+
+
+def test_one_sided_needs_justification(tmp_path):
+    with pytest.raises(PlanError, match="direction_justification"):
+        load_plan(_write_plan(tmp_path, analysis__direction="greater"))
+
+
+def test_labels_primary_post_and_sensitivity(tmp_path):
+    plan = load_plan(_write_plan(tmp_path))
+    assert resolve_run(plan).label == "PRIMARY"
+    plan2 = load_plan(_write_plan(tmp_path, study__data_seen=True, study__data_seen_details="v1"))
+    assert resolve_run(plan2).label == "PRIMARY (PLAN WRITTEN AFTER DATA WERE SEEN)"
+    s = resolve_run(plan, {"analysis.adjustment": "maxt"}, "check max-t")
+    assert s.kind == "sensitivity" and s.label.startswith("SENSITIVITY (POST HOC)")
+    s2 = resolve_run(plan, sensitivity="one_sided")
+    assert s2.label == "SENSITIVITY: one_sided" and s2.effective["analysis"]["direction"] == "greater"
+    with pytest.raises(PlanError, match="--reason"):
+        resolve_run(plan, {"analysis.alpha": 0.1}, "")
+    with pytest.raises(PlanError, match="cannot be overridden"):
+        resolve_run(plan, {"study.data_seen": True}, "x")
+
+
+def test_cli_conflict_is_error(tmp_path, capsys=None):
+    p = _write_plan(tmp_path)
+    df = _long_df()
+    df.to_excel(tmp_path / "d.xlsx", index=False)
+    with pytest.raises(SystemExit, match="differ from the plan"):
+        cli.main(["analyze", str(p), "--data", str(tmp_path / "d.xlsx"), "--direction", "greater",
+                  "--outdir", str(tmp_path / "runs")])
+
+
+def test_never_overwrite(tmp_path):
+    a = new_run_dir(tmp_path, "PRIMARY", "abc")
+    b = new_run_dir(tmp_path, "PRIMARY", "abc")
+    assert a != b and a.exists() and b.exists()
+
+
+# ---------------------------------------------------------------- template + validator
+def test_template_round_trip_and_validation(tmp_path):
+    plan = load_plan(_write_plan(tmp_path))
+    t = write_template(plan, tmp_path / "template.xlsx")
+    wb = load_workbook(t)
+    assert wb.sheetnames[0] == "instructions" and "data" in wb.sheetnames
+    dvs = wb["data"].data_validations.dataValidation
+    assert any("lists!$A$2" in (dv.formula1 or "") for dv in dvs)
+    good = _fill_template(t, _long_df(), tmp_path / "filled.xlsx")
+    long = read_data(good)
+    errors, warnings = validate_data(long, plan, "long")
+    assert errors == [], errors
+
+    bad = _long_df()
+    bad.loc[0, "group"] = "Druga"                         # case mismatch
+    bad.loc[1, "group"] = "DrugX"                         # unknown
+    bad.loc[2, ["excluded", "exclusion_reason"]] = ["Y", "outlier"]  # not a criterion
+    bad.loc[3, "excluded"] = "Y"                          # no reason
+    bad.loc[5, "measurement_id"] = bad.loc[4, "measurement_id"]
+    f = _fill_template(t, bad, tmp_path / "bad.xlsx")
+    errors, _ = validate_data(read_data(f), plan, "long")
+    txt = "\n".join(errors)
+    assert "only in case" in txt and "'DrugX' is not in the plan" in txt
+    assert "'outlier' is not a pre-specified" in txt and "without an exclusion_reason" in txt
+    assert "Duplicate measurement_id" in txt
+
+
+def test_validator_requires_block_when_declared(tmp_path):
+    plan = load_plan(_write_plan(tmp_path))
+    df = _long_df().drop(columns=["block"])
+    df.to_excel(tmp_path / "d.xlsx", index=False)
+    errors, _ = validate_data(read_data(tmp_path / "d.xlsx"), plan, "long")
+    assert any("block" in e for e in errors)
+
+
+# ---------------------------------------------------------------- full runs
+def test_full_run_outputs_and_html(tmp_path):
+    p = _write_plan(tmp_path)
+    df = _long_df()
+    df.loc[0, ["excluded", "exclusion_reason"]] = ["Y", "SEAL"]
+    df.to_excel(tmp_path / "d.xlsx", index=False)
+    plan = load_plan(p)
+    rd = run(resolve_run(plan), [DataSpec(tmp_path / "d.xlsx")], tmp_path / "runs")
+    m = json.loads((rd / "run_manifest.json").read_text())
+    assert m["run_label"] == "PRIMARY" and m["plan_sha256"] == plan.sha256
+    assert (rd / "plan_used.yaml").read_text() == p.read_text()
+    html = (rd / "report.html").read_text()
+    assert "PRIMARY" in html and "Plan vs run" in html and "data:image/png;base64" in html
+    assert "http://" not in html and "https://" not in html
+    wb = load_workbook(rd / "results_results.xlsx", read_only=True)
+    assert wb.sheetnames[0] == "README"
+    for s in ("comparisons", "within_block_contrasts", "block_table", "sens_excluded", "gaps", "precision"):
+        assert s in wb.sheetnames, s
+    rd2 = run(resolve_run(plan, sensitivity="one_sided"), [DataSpec(tmp_path / "d.xlsx")], tmp_path / "runs")
+    assert rd2 != rd
+    assert "SENSITIVITY" in (rd2 / "report.html").read_text()
+    diff = pd.read_excel(rd2 / "results_results.xlsx", sheet_name="plan_vs_run")
+    assert list(diff["field"]) == ["analysis.direction"]
+
+
+def test_multi_family_summary_and_warning(tmp_path):
+    p = _write_plan(tmp_path, families={"variable": "channel", "levels": ["Cav3.1", "Cav3.2"]})
+    df = _long_df(families=["Cav3.1", "Cav3.2"])
+    df.to_excel(tmp_path / "d.xlsx", index=False)
+    rd = run(resolve_run(load_plan(p)), [DataSpec(tmp_path / "d.xlsx")], tmp_path / "runs")
+    s = pd.read_excel(rd / "summary_families.xlsx", sheet_name="summary")
+    assert set(s["family"]) == {"Cav3.1", "Cav3.2"} and len(s) == 6
+    txt = (rd / "interpretation.txt").read_text()
+    assert "BETWEEN-FAMILY COMPARISONS WERE NOT TESTED" in txt and "per family" in txt
+
+
+def test_validation_failure_stops_run(tmp_path):
+    p = _write_plan(tmp_path)
+    df = _long_df()
+    df.loc[df["group"] == "DrugC", "group"] = "Drug C"
+    df.to_excel(tmp_path / "d.xlsx", index=False)
+    with pytest.raises(ValidationFailed):
+        run(resolve_run(load_plan(p)), [DataSpec(tmp_path / "d.xlsx")], tmp_path / "runs")
+    assert not (tmp_path / "runs").exists() or not any((tmp_path / "runs").iterdir())
+
+
+def test_random_streams_independent_of_other_components(tmp_path):
+    """max-t p-values do not change when the concordance analyses are skipped."""
+    plan = load_plan(_write_plan(tmp_path, analysis__adjustment="maxt"))
+    long = read_data(_fill_template(write_template(plan, tmp_path / "t.xlsx"), _long_df(), tmp_path / "f.xlsx"))
+    eff = resolve_run(plan).effective
+    r1 = analyze_family(long, eff, Streams(1), control="Vehicle", order=plan.groups, compute_concordance=True)
+    r2 = analyze_family(long, eff, Streams(1), control="Vehicle", order=plan.groups, compute_concordance=False)
+    assert np.array_equal(r1.primary["p_adj"], r2.primary["p_adj"])
+    assert np.array_equal(r1.primary["ci_sim_lower"], r2.primary["ci_sim_lower"])
