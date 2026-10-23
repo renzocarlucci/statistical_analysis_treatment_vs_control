@@ -1,0 +1,218 @@
+"""Run orchestration: read data, validate against the plan, analyse each
+family, write a new (never overwritten) run folder with all outputs."""
+
+from __future__ import annotations
+
+import datetime as dt
+import platform
+import re
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from . import __version__
+from . import diagnostics as D
+from . import plots, report
+from .blocks import export_r
+from .io import DataError, normalize_label, read_data, sha256
+from .pipeline import analyze_family
+from .plan import RunSpec
+from .rng import Streams
+from .validate import validate_data
+
+
+@dataclass
+class DataSpec:
+    path: Path
+    family: str | None = None
+    fmt: str = "auto"
+    sheet: str | None = None
+
+
+class ValidationFailed(DataError):
+    pass
+
+
+def _slug(s):
+    return re.sub(r"[^A-Za-z0-9]+", "-", s).strip("-")[:60]
+
+
+def new_run_dir(outdir: Path, label: str, plan_hash: str | None) -> Path:
+    """Create a fresh run folder; never reuse an existing one."""
+    outdir.mkdir(parents=True, exist_ok=True)
+    ts = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    base = f"{ts}_{_slug(label)}_{(plan_hash or 'noplan')[:8]}"
+    for i in range(1000):
+        p = outdir / (base if i == 0 else f"{base}_{i + 1}")
+        try:
+            p.mkdir()
+            return p
+        except FileExistsError:
+            continue
+    raise RuntimeError("Could not create a new run folder.")
+
+
+def _git_commit():
+    try:
+        here = Path(__file__).resolve().parent
+        out = subprocess.run(["git", "-C", str(here), "rev-parse", "--short", "HEAD"], capture_output=True,
+                             text=True, timeout=5)
+        dirty = subprocess.run(["git", "-C", str(here), "status", "--porcelain", "--untracked-files=no"],
+                               capture_output=True, text=True, timeout=5)
+        return (out.stdout.strip() + ("+dirty" if dirty.stdout.strip() else "")) if out.returncode == 0 else None
+    except Exception:
+        return None
+
+
+def raw_labels(specs: list[DataSpec]) -> dict:
+    """Group labels per source BEFORE data cleaning (for the consistency check)."""
+    out = {}
+    for s in specs:
+        d = read_data(s.path, fmt=s.fmt, sheet=s.sheet, family=s.family)
+        for fam, sub in d.groupby(d["family"].fillna(s.family or "")):
+            out[f"{s.path.name}{f' [{fam}]' if fam else ''}"] = list(dict.fromkeys(sub["group"]))
+    return out
+
+
+def load_inputs(specs: list[DataSpec], label_map: dict, plan_family_var: str | None):
+    parts, fmts = [], set()
+    for s in specs:
+        d = read_data(s.path, fmt=s.fmt, sheet=s.sheet, family=s.family, label_map=label_map)
+        fmts.add(d.attrs["format"])
+        if s.family is not None:
+            d["family"] = normalize_label(s.family)
+        parts.append(d)
+    if len(fmts) > 1:
+        raise DataError("Mixing wide and long input files in one run is not supported.")
+    long = pd.concat(parts, ignore_index=True)
+    fmt = fmts.pop()
+    if len(specs) > 1 and long["family"].isna().any():
+        raise DataError("Several input files: give each a family (FAMILY=path).")
+    return long, fmt
+
+
+def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False,
+        title: str | None = None) -> Path:
+    eff = spec.effective
+    plan = spec.plan
+    label_map = eff["data_cleaning"]["label_map"] or {}
+    long, fmt = load_inputs(data_specs, label_map, eff["families"]["variable"])
+    global_warnings = [w for w in (plan.warnings if plan else []) if not w.startswith("No δ")]
+
+    # label consistency across sources and families, on the labels as found in the files
+    srcs = raw_labels(data_specs)
+    if plan is not None:
+        srcs["plan"] = plan.groups
+    labels = D.label_consistency(srcs, eff["thresholds"]["label_similarity"])
+    lm = {normalize_label(k): normalize_label(v) for k, v in label_map.items()}
+    resolved = []
+    for _, r in labels.iterrows():
+        a_, b_ = r["label_a"], r["label_b"]
+        if lm.get(a_) == b_ or lm.get(b_) == a_:
+            resolved.append(True)
+            global_warnings.append(f"Label mismatch '{a_}' ({r['in_a']}) vs '{b_}' ({r['in_b']}) resolved by "
+                                   f"data_cleaning.label_map ({'→'.join((a_, b_) if lm.get(a_) == b_ else (b_, a_))}); "
+                                   "recorded in the manifest.")
+        else:
+            resolved.append(False)
+            global_warnings.append(f"LABEL MISMATCH: '{a_}' ({r['in_a']}) vs '{b_}' ({r['in_b']}), {r['kind']}, "
+                                   f"similarity {r['similarity']:.2f}. Fix the data (or add a documented "
+                                   "data_cleaning.label_map entry) before any joint analysis.")
+    labels["resolved_by_label_map"] = resolved
+    if plan is not None:
+        errors, warns = validate_data(long, plan, fmt)
+        global_warnings += warns
+        if errors:
+            raise ValidationFailed("Data do not match the plan:\n  - " + "\n  - ".join(errors))
+
+    fams = [None] if long["family"].isna().all() else list(dict.fromkeys(long["family"]))
+    control = plan.control if plan else eff["groups"]["control"] if isinstance(eff["groups"]["control"], str) else None
+    order = plan.groups if plan else None
+    alpha = eff["analysis"]["alpha"]
+    if len(fams) > 1 and eff["families"]["alpha_scope"] == "across_families":
+        eff = {**eff, "analysis": {**eff["analysis"], "alpha": alpha / len(fams)}}
+        global_warnings.append(f"α controlled across {len(fams)} families: each family is tested at "
+                               f"α/{len(fams)} = {alpha / len(fams):.4g} (Bonferroni).")
+    elif len(fams) > 1:
+        global_warnings.append(f"α = {alpha} per family: the error rate across the {len(fams)} families is "
+                               "not controlled.")
+    if len(fams) > 1:
+        global_warnings.append(report.BETWEEN_FAMILY_WARNING)
+
+    streams = Streams(eff["analysis"]["seed"])
+    results = []
+    for f in fams:
+        sub = long if f is None else long[long["family"] == f]
+        results.append(analyze_family(sub, eff, streams, name=f, control=control, order=order, fmt=fmt))
+
+    # ---- outputs
+    rd = new_run_dir(Path(outdir), spec.label, plan.sha256 if plan else None)
+    created = dt.datetime.now().isoformat(timespec="seconds")
+    import numpy, scipy, matplotlib
+    manifest = {
+        "run_label": spec.label, "run_kind": spec.kind, "created": created,
+        "plan_file": str(plan.path) if plan and plan.path else None,
+        "plan_sha256": plan.sha256 if plan else None,
+        "plan_date_written": str(plan.data["study"]["date_written"]) if plan else None,
+        "plan_data_seen": plan.data["study"]["data_seen"] if plan else None,
+        "plan_data_seen_details": plan.data["study"]["data_seen_details"] if plan else None,
+        "overrides": spec.overrides, "override_reason": spec.reason or None,
+        "sensitivity_name": spec.sensitivity_name,
+        "data_files": [{"path": str(s.path), "family": s.family, "sha256": sha256(s.path)} for s in data_specs],
+        "data_format": fmt, "data_cleaning_label_map": label_map,
+        "families": [f for f in fams if f is not None], "control": results[0].control,
+        "method": eff["analysis"]["method"], "adjustment": eff["analysis"]["adjustment"],
+        "direction": eff["analysis"]["direction"], "alpha_per_family": eff["analysis"]["alpha"],
+        "delta": eff["analysis"]["delta"], "seed": eff["analysis"]["seed"],
+        "random_streams": "independent per component (SeedSequence(seed, crc32(name)))",
+        "vsctrl_version": __version__, "vsctrl_git_commit": _git_commit(),
+        "python": platform.python_version(), "numpy": numpy.__version__, "scipy": scipy.__version__,
+        "pandas": pd.__version__, "matplotlib": matplotlib.__version__,
+    }
+    report.write_manifest(rd / "run_manifest.json", manifest)
+    if plan is not None and plan.raw_text:
+        (rd / "plan_used.yaml").write_text(plan.raw_text, encoding="utf-8")
+    diff = report.plan_diff_table(spec)
+    mrows = [(k, report._fmt(v) if not isinstance(v, (list, dict)) else str(v)) for k, v in manifest.items()]
+    figs = {}
+    for fr in results:
+        sub = rd if fr.name is None else (rd / _slug(fr.name))
+        sub.mkdir(exist_ok=True)
+        stem = _slug(fr.name) if fr.name else "results"
+        allw = global_warnings + fr.warnings
+        report.write_excel(sub / f"{stem}_results.xlsx", fr, mrows, diff, allw)
+        figs[fr.name] = plots.all_figures(fr, eff, sub, stem)
+        if write_r and fr.fam.blocks is not None:
+            export_r(fr.fam, sub, eff["analysis"]["alpha"], eff["analysis"]["direction"],
+                     eff["analysis"]["adjustment"], spec.label, manifest["plan_sha256"], __version__)
+    summary = None
+    if len(results) > 1:
+        rows = []
+        for fr in results:
+            for _, r in fr.primary.iterrows():
+                rows.append({"family": fr.name, "treatment": r["treatment"],
+                             "difference": r.get("difference", np.nan), "p_hat": r.get("p_hat", np.nan),
+                             "ci_sim_lower": r.get("ci_sim_lower", np.nan), "ci_sim_upper": r.get("ci_sim_upper", np.nan),
+                             "p_adj": r["p_adj"], "classification": r["classification"],
+                             "max_compatible_effect": r.get("max_compatible_effect", np.nan)})
+        summary = pd.DataFrame(rows)
+        piv = summary.pivot(index="treatment", columns="family", values="classification")
+        piv = piv.reindex([t for t in results[0].primary["treatment"]])
+        with pd.ExcelWriter(rd / "summary_families.xlsx") as w:
+            pd.DataFrame({"note": [report.BETWEEN_FAMILY_WARNING, f"Run label: {spec.label}"]}).to_excel(
+                w, sheet_name="README", index=False)
+            summary.to_excel(w, sheet_name="summary", index=False, inf_rep="inf")
+            piv.to_excel(w, sheet_name="classification_by_family")
+            labels.to_excel(w, sheet_name="label_consistency", index=False)
+    head = [f"vsctrl {__version__} | {spec.label}",
+            f"Created {created} | plan SHA-256 {manifest['plan_sha256'] or '—'} | written "
+            f"{manifest['plan_date_written'] or '—'} | data seen before plan: {manifest['plan_data_seen']}"]
+    if spec.reason:
+        head.append(f"Reason for deviation: {spec.reason}")
+    report.write_interpretation(rd / "interpretation.txt", head, results, spec.label, diff, global_warnings)
+    t = title or (plan.data["study"]["title"] if plan else "Exploratory run")
+    report.write_html(rd / "report.html", t, spec, manifest, diff, results, figs, summary, global_warnings)
+    return rd
