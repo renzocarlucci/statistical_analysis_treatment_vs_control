@@ -1,0 +1,746 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statistical Pipeline Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,650&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2328;--muted:#5b6370;--rule:#d9d6cf;--accent:#1d5f8a;--warn:#a3361f;--code:#f0eee9;--th:#eceae4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16181c;--fg:#e4e2dd;--muted:#a4abb6;--rule:#363a42;--accent:#7cb7e0;--warn:#f08a70;--code:#22252b;--th:#24272e}}
+:root[data-theme="dark"]{--bg:#16181c;--fg:#e4e2dd;--muted:#a4abb6;--rule:#363a42;--accent:#7cb7e0;--warn:#f08a70;--code:#22252b;--th:#24272e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Source Serif 4",Georgia,serif}
+main{max-width:960px;margin:0 auto;padding:40px 16px 80px}
+h1,h2,h3{font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.25;letter-spacing:-.01em}
+h1{font-size:2rem;margin:.2em 0 .4em}
+h2{font-size:1.4rem;margin-top:2.4em;padding-top:.6em;border-top:2px solid var(--fg)}
+h3{font-size:1.1rem;margin-top:1.8em;color:var(--accent)}
+a{color:var(--accent)}
+hr{border:0;border-top:1px solid var(--rule);margin:2em 0}
+code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.86em;background:var(--code);padding:.1em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;overflow-x:auto;border-radius:4px;border-left:3px solid var(--accent)}
+pre code{background:none;padding:0}
+blockquote{margin:1em 0;padding:.4em 1em;border-left:3px solid var(--accent);color:var(--muted)}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-family:"IBM Plex Sans",system-ui,sans-serif}
+th,td{border-bottom:1px solid var(--rule);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--th);font-weight:600}
+strong{font-weight:650}
+.toc{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:.92rem;border:1px solid var(--rule);padding:12px 18px;border-radius:4px}
+.toc ul{margin:.2em 0;padding-left:1.2em}
+@media print{body{background:#fff;color:#000}h2{break-before:auto}}
+</style></head><body><main><h1 id="statistical-pipeline-guide-k-1-treatments-vs-one-control">Statistical pipeline guide: k − 1 treatments vs. one control</h1>
+<ul>
+<li><strong>Tool:</strong> <code>welch_vs_control.py</code> v2.0</li>
+<li><strong>Scope:</strong> any continuous response in a one-factor design with one control (vehicle) group and k − 1 treated groups, with or without a grouping factor (day, batch, plate, culture, animal).</li>
+<li><strong>Date:</strong> 22 October 2026</li>
+</ul>
+<hr /><nav class="toc"><strong>Contents</strong>
+<ul>
+<li><a href="#0-how-to-use-this-guide">0. How to use this guide</a></li>
+<li><a href="#1-five-rules-that-govern-everything-else">1. Five rules that govern everything else</a></li>
+<li><a href="#2-which-assumptions-must-hold-and-how-each-is-assessed">2. Which assumptions must hold, and how each is assessed</a></li>
+<li><a href="#3-why-the-homoscedasticity-normality-choose-test-flowchart-is-replaced">3. Why the "homoscedasticity → normality → choose test" flowchart is replaced</a></li>
+<li><a href="#4-the-pipeline-step-by-step">4. The pipeline, step by step</a><ul>
+<li><a href="#phase-a-before-data-collection-design-and-pre-specification">Phase A — Before data collection (design and pre-specification)</a></li>
+<li><a href="#phase-b-data-preparation">Phase B — Data preparation</a></li>
+<li><a href="#phase-c-run">Phase C — Run</a></li>
+<li><a href="#phase-d-reading-the-outputs-in-this-order">Phase D — Reading the outputs (in this order)</a></li>
+<li><a href="#phase-e-decide-and-report">Phase E — Decide and report</a></li>
+<li><a href="#phase-f-troubleshooting">Phase F — Troubleshooting</a></li>
+</ul>
+</li>
+<li><a href="#5-flag-reference">5. Flag reference</a></li>
+<li><a href="#6-known-limitations-of-v20">6. Known limitations of v2.0</a></li>
+<li><a href="#7-pre-registration-template">7. Pre-registration template</a></li>
+<li><a href="#appendix-a-worked-example-review-of-the-cav31-and-cav32-v2-runs">Appendix A — Worked example: review of the Cav3.1 and Cav3.2 v2 runs</a><ul>
+<li><a href="#a1-findings-in-order-of-importance">A.1 Findings, in order of importance</a></li>
+<li><a href="#a2-what-can-be-stated-now-two-sided-welch-holm-v1-independence-assumed">A.2 What can be stated now (two-sided Welch + Holm, v1; independence assumed)</a></li>
+<li><a href="#a3-precision-for-the-next-experiment-from-the-precision-sheet-observed-sd-one-sided-80-power">A.3 Precision for the next experiment (from the precision sheet; observed SD, one-sided, 80% power)</a></li>
+<li><a href="#a4-recommended-next-steps-in-order">A.4 Recommended next steps, in order</a></li>
+</ul>
+</li>
+<li><a href="#appendix-b-references">Appendix B — References</a></li>
+</ul>
+</nav>
+
+<h2 id="0-how-to-use-this-guide">0. How to use this guide</h2>
+<p>Work through the phases in order: <strong>A (before data) → B (data preparation) → C (run) → D (read outputs) → E (decide and report)</strong>. Phase A is the part most often skipped, and nothing done in phases C–E can compensate for skipping it.</p>
+<p>Section 2 answers the question <em>"which assumptions must be proven?"</em>. Section 3 explains why the pretest-driven flowchart was replaced. Appendix A applies the guide to the Cav3.1/Cav3.2 screening data as a worked example.</p>
+<hr />
+<h2 id="1-five-rules-that-govern-everything-else">1. Five rules that govern everything else</h2>
+<ol>
+<li><strong>Decide the analysis before seeing the data.</strong> Fix the method, family, δ, direction, α and exclusion rules first. A choice made after seeing results is part of the result and inflates the error rate, even when it feels principled.</li>
+<li><strong>Assumptions are assessed, not proven.</strong> No test proves an assumption. With n ≤ 7 per group, assumption tests cannot even reliably detect gross violations. Assumptions are justified by <strong>design and prior knowledge</strong>, then <strong>described</strong> with diagnostics.</li>
+<li><strong>Diagnostics never choose the primary method.</strong> They describe how adequate the model is and trigger <strong>pre-specified sensitivity analyses</strong>. If a sensitivity analysis disagrees with the primary, report both; never swap them.</li>
+<li><strong>The experimental unit decides everything.</strong> If the "n" are not independent, every p-value and CI in the output is wrong, whatever the diagnostics say.</li>
+<li><strong>Absence of evidence is not evidence of absence.</strong> A non-significant result is reported as <em>"no effect larger than X"</em>, using the upper limit of the simultaneous CI. It is never reported as <em>"inactive"</em> unless an equivalence criterion (δ) was pre-specified and met.</li>
+</ol>
+<hr />
+<h2 id="2-which-assumptions-must-hold-and-how-each-is-assessed">2. Which assumptions must hold, and how each is assessed</h2>
+<p>None of these can be <em>proven</em>. The table ranks them by <strong>how much damage a violation does</strong>, which is the reverse of the order in which most textbooks test them.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Assumption</th>
+<th>Needed by</th>
+<th>Consequence if violated</th>
+<th>How it is assessed</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Independence</strong> of observations (each n is a separate experimental unit)</td>
+<td>Every method in the script</td>
+<td><strong>Severe.</strong> SEs too small, p-values too small, false positives. Not detectable from the response values.</td>
+<td>Design knowledge only: what is one n? Were several n recorded on the same day, batch or preparation? Block table and ICC, if block information exists.</td>
+<td>Record a block ID for every measurement. Analyse with blocks (<code>--col-bloque</code>), or use a mixed model with ≥ 5 blocks.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>No confounding</strong> between treatment and block/time (randomisation, interleaved controls)</td>
+<td>Every method</td>
+<td><strong>Severe.</strong> The "treatment effect" includes a day or batch effect. No model can remove it.</td>
+<td>Design table (<code>bloque_tabla</code>): does each treatment share blocks with the control? Recording order.</td>
+<td>Measure the control in every block. Randomise the order. Blind the analysis where possible.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Measurement validity</strong>: the response measures what you think it measures. Time-matched vehicle, stable recording, consistent protocol.</td>
+<td>Every method</td>
+<td><strong>Severe and invisible.</strong> Systematic bias.</td>
+<td>QC criteria fixed in advance (seal, series resistance, leak, rundown, perfusion time). Protocol documentation.</td>
+<td>Apply technical exclusion criteria <strong>only</strong>, and pre-specify them.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>The mean is a meaningful summary</strong> (no bimodality, no mixture of responders and non-responders)</td>
+<td>Welch, Dunnett, max-t</td>
+<td><strong>Moderate to severe.</strong> The mean describes no real cell, and the CI is very wide.</td>
+<td>Raw-data plot. Gaps or clusters inside a group.</td>
+<td>Investigate the cause (delivery, solubility, a subpopulation). Report the distribution, not only the mean.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>No heavy tails / outliers</strong> that dominate a group</td>
+<td>Welch, Dunnett (strongly); Brunner–Munzel (weakly)</td>
+<td><strong>Moderate.</strong> One value can move a group mean by 10+ points at n = 5.</td>
+<td>Robust z flags (<code>outliers</code>). Calibrated Q–Q band. Sensitivity analysis without the flagged values.</td>
+<td>Never delete a value for being extreme. Look for a technical cause. Report fragility.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Approximate normality of each group mean's sampling distribution</strong></td>
+<td>Welch, Dunnett, max-t</td>
+<td><strong>Mild to moderate.</strong> With skew, one-sided tests are the most affected.</td>
+<td>Calibrated Shapiro on standardised residuals + <strong>Q–Q band</strong> (the band is more informative than the p-value). Concordance with Brunner–Munzel.</td>
+<td>If the methods disagree, report the disagreement. Do not switch methods.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Equal variances</strong></td>
+<td><strong>Dunnett and classical ANOVA only.</strong> Welch and Brunner–Munzel do <strong>not</strong> assume this.</td>
+<td><strong>Severe for Dunnett</strong> when n are small and unequal: CIs are falsely narrow for the dispersed groups. <strong>None for Welch.</strong></td>
+<td>Variance ratios (<code>varianzas</code>). Brown–Forsythe is reported but has little power.</td>
+<td>Use Welch, which is why it is the default. Never use Dunnett with a max/min variance ratio &gt; 4.</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Response bounds respected</strong> (if the variable is theoretically bounded)</td>
+<td>Only models built for bounded outcomes (not used by this script)</td>
+<td>Ceiling or floor: truncated variance, so groups cannot be ranked.</td>
+<td><code>--rango</code>: ceiling/floor flags, out-of-range fraction.</td>
+<td>Use lower concentrations or concentration–response curves. Never clip values.</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Random effects are normal and there are enough blocks</strong></td>
+<td>Mixed models only</td>
+<td>Variance components poorly estimated.</td>
+<td>Number of blocks (&lt; 5 is too few).</td>
+<td>Fall back to block means or a fixed block effect.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Key point:</strong> assumptions 1–4 are about <strong>design and data provenance</strong>. They cause the largest errors, and no statistical test checks them. Assumptions 6–7 are the ones the classical flowchart tests, and they are the least consequential for Welch.</p>
+<hr />
+<h2 id="3-why-the-homoscedasticity-normality-choose-test-flowchart-is-replaced">3. Why the "homoscedasticity → normality → choose test" flowchart is replaced</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Step of the original flowchart</th>
+<th>Problem</th>
+<th>Replacement in this pipeline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test homoscedasticity; if it "passes", test normality</td>
+<td>A non-significant pretest proves nothing. With n = 5–7, Levene/Brown–Forsythe misses variance ratios of 100:1. Two-stage procedures distort α (Zimmerman 2004; Rasch et al. 2011).</td>
+<td>Welch by default. It is valid with or without equal variances, so no gate is needed.</td>
+</tr>
+<tr>
+<td>Normality of residuals of the whole dataset</td>
+<td>Pooled raw residuals under unequal variances look non-normal even when every group is normal. Residuals standardised by group SD look <em>too</em> normal (they are bounded by construction).</td>
+<td>Standardised residuals + <strong>calibrated</strong> p-value and Q–Q band, simulated with the same n. Descriptive only.</td>
+</tr>
+<tr>
+<td>Non-normal and homoscedastic → Mann–Whitney / Kruskal–Wallis</td>
+<td>These test a different hypothesis (stochastic dominance, not means). Kruskal–Wallis is omnibus, not vs-control. Mann–Whitney is invalid under unequal variances.</td>
+<td>Brunner–Munzel + Holm as a <strong>pre-declared sensitivity</strong> analysis (or as primary if pre-specified for ordinal data).</td>
+</tr>
+<tr>
+<td>Kruskal–Wallis followed by Dunnett</td>
+<td>Incoherent: a rank omnibus followed by a parametric equal-variance procedure. Dunnett reintroduces the assumptions that were abandoned, and the gate costs power.</td>
+<td>Steel's test (rank-based Dunnett) or Brunner–Munzel + Holm.</td>
+</tr>
+<tr>
+<td>Heteroscedastic → transform → retest, until a test passes</td>
+<td>A transformation chosen because it passes a test on the same data is a hidden multiple comparison, and it changes the estimand.</td>
+<td>A transformation is allowed only if it is pre-specified from the measurement model or from historical data (<code>relacion_media_var</code> helps plan it for the <strong>next</strong> study).</td>
+</tr>
+<tr>
+<td>Heteroscedastic and normal → "robust statistics"</td>
+<td>This is mislabelled: unequal variances with normal data is exactly what Welch solves. Robust methods target outliers.</td>
+<td>Welch. Robust methods (trimmed means, Yuen) only as pre-declared sensitivity analyses.</td>
+</tr>
+<tr>
+<td>Non-normal → redefine residuals (studentised, …) and retest until normal</td>
+<td><strong>Not acceptable.</strong> Changing the definition of the check until it passes makes the check meaningless.</td>
+<td>The residual definition follows from the model. It is never tuned.</td>
+</tr>
+<tr>
+<td><em>(missing)</em> Independence</td>
+<td>The most important assumption is absent from the flowchart.</td>
+<td>Phase A2 and the block analysis.</td>
+</tr>
+</tbody>
+</table></div>
+<p>If a reviewer insists on a decision tree, the only defensible version makes its decisions on <strong>independent historical or pilot data</strong> from the same assay, never on the data being analysed.</p>
+<hr />
+<h2 id="4-the-pipeline-step-by-step">4. The pipeline, step by step</h2>
+<h3 id="phase-a-before-data-collection-design-and-pre-specification">Phase A — Before data collection (design and pre-specification)</h3>
+<p><strong>A1. Estimand and protocol.</strong> Write the estimand in one sentence:</p>
+<blockquote>
+<p>Δᵢ = mean response under treatment i minus mean response under time-matched vehicle, in [system], measured with [protocol], in recordings that pass [QC].</p>
+</blockquote>
+<p>The protocol (for patch clamp, for example: holding potential, test pulse, frequency, perfusion time) is part of the estimand. Results under a different protocol answer a different question.</p>
+<p><strong>A2. Experimental unit.</strong> Decide what one n is, and what could make two n's correlated (same day, transfection, passage, plate, animal, solution batch). Record a block ID for <strong>every</strong> measurement, even if you plan not to use it.</p>
+<p><strong>A3. Allocation.</strong>
+- Measure the control in every block.
+- Spread every treatment over ≥ 3 blocks, ideally ≥ 5.
+- Randomise the recording order within a block.
+- Code the solutions so that the person analysing traces is blind to treatment.</p>
+<p><strong>A4. Hypothesis family and decision rule.</strong> Fix all of these:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Choice</th>
+<th>Default / guidance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Family</td>
+<td>the k − 1 treatment-vs-control comparisons</td>
+<td>Treatment-vs-treatment comparisons are a separate family, declared separately</td>
+</tr>
+<tr>
+<td>Primary method</td>
+<td><code>--metodo welch</code></td>
+<td>Change only with a written reason</td>
+</tr>
+<tr>
+<td>Multiplicity</td>
+<td><code>--ajuste holm</code> or <code>maxt</code></td>
+<td><code>maxt</code> if family-level CI claims ("no effect &gt; X") matter</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td><code>--direccion ambas</code></td>
+<td>One-sided only if the opposite effect would never be reported (not "is not expected")</td>
+</tr>
+<tr>
+<td>α</td>
+<td>0.05</td>
+<td>Per family (one family per channel/system)</td>
+</tr>
+<tr>
+<td>δ (smallest effect of interest)</td>
+<td><code>--delta</code></td>
+<td>Larger of (a) the biological/pharmacological threshold and (b) about 2 × vehicle SD. Write down the justification.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>A5. Exclusion rules.</strong> List technical QC criteria with numeric thresholds. Statistical outliers are <strong>never</strong> an exclusion criterion.</p>
+<p><strong>A6. Sample size.</strong>
+- Use the <code>precision</code> sheet from a pilot or a previous run.
+- Plan with the conservative SD (<code>DE_tipo = cons</code>).
+- To test against δ, the true effect must be about δ + MDE.
+- If there is clustering, multiply n by the design effect. <strong>Increase the number of blocks, not the number of measurements per block.</strong></p>
+<p><strong>A7. Write the plan down</strong> (template in §7) and date it. If possible, deposit it somewhere time-stamped (OSF, institutional repository, or an e-mail to a collaborator).</p>
+<h3 id="phase-b-data-preparation">Phase B — Data preparation</h3>
+<ol>
+<li><strong>Wide format</strong> (one column per group) only if there is no block information. Otherwise use <strong>long format</strong>: columns <code>grupo</code>, <code>valor</code>, <code>dia</code>/<code>bloque</code>.</li>
+<li>Group names must be <strong>identical across files and experiments</strong> (for example, "Clevidipine" ≠ "Clevidipin").</li>
+<li>Never edit values by hand. Never clip negative values to 0. Never replace values. Exclusions follow the A5 rules and are logged in a separate column or sheet with the reason.</li>
+<li>Keep the raw input file read-only. The script records its SHA-256 hash, which proves which file was analysed.</li>
+</ol>
+<h3 id="phase-c-run">Phase C — Run</h3>
+<p>Standard command (fill in your pre-specified values):</p>
+<pre><code>python welch_vs_control.py data.xlsx --rango 0 100 --delta &lt;δ&gt; --direccion ambas
+</code></pre>
+<p>With block information:</p>
+<pre><code>python welch_vs_control.py data_long.xlsx --formato largo --col-grupo grupo \
+       --col-valor valor --col-bloque dia --rango 0 100 --delta &lt;δ&gt;
+</code></pre>
+<ul>
+<li>One run per family (for example, one per channel).</li>
+<li>Save the console output to a log file.</li>
+<li>Use one output folder per run (<code>--outdir</code>).</li>
+<li><strong>Do not re-run with different options in search of a better result.</strong> Any extra run is a sensitivity analysis and must be labelled as such.</li>
+</ul>
+<h3 id="phase-d-reading-the-outputs-in-this-order">Phase D — Reading the outputs (in this order)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Where</th>
+<th>Question to answer</th>
+<th>Red flag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td><code>advertencias</code> sheet / end of log</td>
+<td>What does the script already know is wrong?</td>
+<td>Any warning about confounding, method dependence, fragility, or a one-sided test</td>
+</tr>
+<tr>
+<td>D2</td>
+<td><code>bloque_tabla</code>, <code>bloque_global</code></td>
+<td>Is the design analysable?</td>
+<td>Treatment never measured on a day with control; &lt; 5 blocks; design effect &gt; 1.5</td>
+</tr>
+<tr>
+<td>D3</td>
+<td><code>*_datos_crudos.png</code></td>
+<td>Does the mean describe each group?</td>
+<td>Gaps or clusters (bimodality); one point far from the rest; points coloured by one block sitting apart</td>
+</tr>
+<tr>
+<td>D4</td>
+<td><code>rango</code></td>
+<td>Ceiling/floor? Values outside the theoretical bounds?</td>
+<td>Treated median at a bound means the group can't be ranked</td>
+</tr>
+<tr>
+<td>D5</td>
+<td><code>outliers</code></td>
+<td>Which values are extreme, and do they share a block?</td>
+<td>Several flagged values from the same block or row</td>
+</tr>
+<tr>
+<td>D6</td>
+<td><code>varianzas</code>, <code>*_residuos.png</code></td>
+<td>How unequal are the variances?</td>
+<td>Max/min ratio &gt; 4 means Dunnett results are not usable (Welch is fine)</td>
+</tr>
+<tr>
+<td>D7</td>
+<td><code>normalidad</code>, <code>*_qq_calibrado.png</code></td>
+<td>Are the tails heavier than normal?</td>
+<td>Points outside the grey band, <strong>even if p_calibrado is high</strong></td>
+</tr>
+<tr>
+<td>D8</td>
+<td><code>comparaciones</code>, <code>*_estimaciones.png</code></td>
+<td>Primary result: Δ, individual and simultaneous CIs, classification</td>
+<td>Simultaneous CI spanning tens of points means the estimate is uninformative</td>
+</tr>
+<tr>
+<td>D9</td>
+<td><code>concordancia</code></td>
+<td>Does the conclusion depend on the method?</td>
+<td><code>concordante = False</code></td>
+</tr>
+<tr>
+<td>D10</td>
+<td><code>sensib_outliers</code></td>
+<td>Does the conclusion depend on a few values?</td>
+<td><code>cambia_conclusion = True</code></td>
+</tr>
+<tr>
+<td>D11</td>
+<td><code>comparaciones_medias_bloque</code></td>
+<td>Does it survive when the block is the unit?</td>
+<td>A different classification means the result depends on assuming independence</td>
+</tr>
+<tr>
+<td>D12</td>
+<td><code>precision</code>, <code>*_precision.png</code></td>
+<td>What could this design detect? What n is needed next time?</td>
+<td>MDE at the current n larger than δ</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="phase-e-decide-and-report">Phase E — Decide and report</h3>
+<p><strong>Classification (requires δ):</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Label</th>
+<th>Meaning</th>
+<th>How to write it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RELEVANTE</td>
+<td>Evidence that |Δ| &gt; δ (familywise)</td>
+<td>"X reduced the response by Δ (95% CI a–b); the effect exceeds the pre-specified threshold δ."</td>
+</tr>
+<tr>
+<td>DISTINTO; RELEVANCIA NO ESTABLECIDA</td>
+<td>Δ ≠ 0, but not shown to exceed δ</td>
+<td>"X differed from vehicle (Δ, CI), but the data cannot establish that the effect exceeds δ."</td>
+</tr>
+<tr>
+<td>DISTINTO PERO DESPRECIABLE</td>
+<td>Δ ≠ 0, CI entirely below δ</td>
+<td>"A small effect, below the relevance threshold."</td>
+</tr>
+<tr>
+<td>DESPRECIABLE</td>
+<td>Simultaneous CI inside ±δ</td>
+<td>"No effect larger than δ (equivalence at the family level)."</td>
+</tr>
+<tr>
+<td>INCONCLUSO</td>
+<td>CI includes both 0 and δ</td>
+<td>"The data are compatible with no effect and with a relevant effect; more data are needed." <strong>Never write "inactive".</strong></td>
+</tr>
+<tr>
+<td>SIN DIFERENCIA DETECTADA (no δ)</td>
+<td>Not significant</td>
+<td>"No effect larger than [efecto_max_compatible] was detected."</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Always report:</strong>
+- n of measurements <strong>and</strong> n of blocks per group;
+- the protocol;
+- the method, multiplicity procedure and direction, with a statement that they were pre-specified (or honestly, that they were not);
+- individual and simultaneous CIs;
+- every warning that affects interpretation;
+- the sensitivity analyses, including the ones that agree.</p>
+<p><strong>Never claim from single-concentration data:</strong>
+- potency (IC₅₀) or potency ranking;
+- selectivity between two systems;
+- clinical relevance, unless the concentration tested is compared with free (unbound) plasma or tissue exposure.</p>
+<h3 id="phase-f-troubleshooting">Phase F — Troubleshooting</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Method concordance fails for a treatment</td>
+<td>Keep the primary. Report: "conclusion for X depends on the analysis method". Treat it as fragile.</td>
+</tr>
+<tr>
+<td>Sensitivity without flagged values changes a conclusion</td>
+<td>Look for a technical cause in that cell's record. If none is found, keep the value and report the fragility.</td>
+</tr>
+<tr>
+<td>Holm significant but simultaneous CI (Bonferroni) includes 0 / δ</td>
+<td>Expected occasionally (Holm is more powerful than Bonferroni). Report both, or pre-specify <code>--ajuste maxt</code> next time.</td>
+</tr>
+<tr>
+<td>A group is bimodal</td>
+<td>The mean is not a summary of that group. Report its individual values. Investigate drug delivery, solubility or cell subpopulations.</td>
+</tr>
+<tr>
+<td>Variance ratio &gt; 4</td>
+<td>Nothing to do if Welch is primary. Do not transform post hoc.</td>
+</tr>
+<tr>
+<td>Q–Q points outside the band</td>
+<td>Tails heavier than normal. Check concordance and sensitivity. If they are stable, report as is.</td>
+</tr>
+<tr>
+<td>Ceiling/floor</td>
+<td>The group cannot be graded at this concentration. Plan concentration–response.</td>
+</tr>
+<tr>
+<td>No block information exists</td>
+<td>State it explicitly: "independence of measurements was assumed and could not be verified".</td>
+</tr>
+<tr>
+<td>Treatment confounded with block</td>
+<td>No analysis fixes it. Treat the data as pilot data and redesign.</td>
+</tr>
+<tr>
+<td>INCONCLUSIVE results</td>
+<td>Increase <strong>independent</strong> units (blocks). Use the <code>precision</code> sheet.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="5-flag-reference">5. Flag reference</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Purpose</th>
+<th>When to use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--metodo welch</code> / <code>student</code> / <code>bm</code> / <code>auto</code></td>
+<td>Primary method</td>
+<td>Always <code>welch</code> unless pre-specified otherwise. Never use <code>auto</code> as primary (it is a two-stage procedure).</td>
+</tr>
+<tr>
+<td><code>--ajuste holm</code> / <code>maxt</code></td>
+<td>Multiplicity for Welch</td>
+<td><code>maxt</code>: decisions agree with the simultaneous CIs, and the CIs are narrower. Approximate at small n.</td>
+</tr>
+<tr>
+<td><code>--delta</code></td>
+<td>Smallest effect of interest</td>
+<td>Always, for screening. Fix it before seeing the data.</td>
+</tr>
+<tr>
+<td><code>--direccion ambas</code> / <code>mayor</code> / <code>menor</code></td>
+<td>Two- or one-sided tests</td>
+<td><code>ambas</code> unless an effect in the opposite direction would never be reported</td>
+</tr>
+<tr>
+<td><code>--rango MIN MAX</code></td>
+<td>Theoretical bounds of the response</td>
+<td>Bounded variables (%, fractions). Give the <strong>theoretical</strong> bounds, never the observed ones.</td>
+</tr>
+<tr>
+<td><code>--formato largo --col-bloque</code></td>
+<td>Clustering analysis</td>
+<td>Whenever block information exists</td>
+</tr>
+<tr>
+<td><code>--alpha</code></td>
+<td>Familywise α</td>
+<td>0.05 unless pre-specified otherwise</td>
+</tr>
+<tr>
+<td><code>--alpha-diag</code></td>
+<td>Threshold used only by <code>--metodo auto</code></td>
+<td>Ignore</td>
+</tr>
+<tr>
+<td><code>--z-outlier</code></td>
+<td>Robust-z flag threshold (3.5)</td>
+<td>Leave at the default</td>
+</tr>
+<tr>
+<td><code>--potencia</code></td>
+<td>Target power for the precision sheet</td>
+<td>0.80–0.90</td>
+</tr>
+<tr>
+<td><code>--n-sim</code>, <code>--n-sim-normalidad</code>, <code>--semilla</code></td>
+<td>Simulation size and seed</td>
+<td>Keep the seed fixed for reproducibility</td>
+</tr>
+<tr>
+<td><code>--sin-concordancia</code></td>
+<td>Skip the alternative methods</td>
+<td>Only for large datasets where speed matters</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="6-known-limitations-of-v20">6. Known limitations of v2.0</h2>
+<ol>
+<li><strong>One-sided tests are paired with two-sided intervals.</strong> With <code>--direccion mayor</code> or <code>menor</code>, the p-values are one-sided but the simultaneous CIs are two-sided. As a result, the script can warn "Holm significant but CI includes 0" when the one-sided bound actually excludes 0. One-sided simultaneous bounds should be added. Until then, prefer <code>--direccion ambas</code>.</li>
+<li><strong>The mixed model is not implemented in Python.</strong> Use the R snippet in the script header (<code>nlme::lme</code> with <code>varIdent</code> + <code>emmeans</code>) when there are ≥ 5 blocks.</li>
+<li><strong>Max-t is approximate.</strong> It treats the observed SDs as true. With n = 5 they are uncertain.</li>
+<li><strong>The ICC is a crude moment estimator.</strong> It is unreliable with fewer than 5 blocks.</li>
+<li><strong>The robust z is unstable at n ≤ 7.</strong> A tight group gives a tiny MAD and inflated z values. A flag is an alert, not a test.</li>
+</ol>
+<hr />
+<h2 id="7-pre-registration-template">7. Pre-registration template</h2>
+<pre><code>Title / study:
+Date plan written:                 Data seen before this date? (Y/N; if Y, what)
+Response variable and units:       Theoretical bounds:
+Protocol (defines the estimand):
+Experimental unit:                 Block variable(s) recorded:
+Allocation: control in every block (Y/N); randomised order (Y/N); blinded analysis (Y/N)
+Groups (control first):
+Family: k−1 = __ comparisons vs control, per [channel/system]
+Primary method: Welch t vs control       Multiplicity: Holm / max-t
+Direction: two-sided / one-sided (justify)      α = 0.05
+δ = __ units; justification (biology): __ ; (assay noise, vehicle SD = __): __
+Technical exclusion criteria (with thresholds):
+Sensitivity analyses: (a) without flagged values; (b) Brunner–Munzel + Holm;
+   (c) block means; (d) Dunnett, for concordance only
+Planned n per group / blocks: __ ; basis (precision sheet, SD used):
+What will be claimed for each classification: (see §4 Phase E)
+</code></pre>
+<hr />
+<h2 id="appendix-a-worked-example-review-of-the-cav31-and-cav32-v2-runs">Appendix A — Worked example: review of the Cav3.1 and Cav3.2 v2 runs</h2>
+<p><strong>Configuration found in both v2 runs</strong> (from the <code>metodo</code> sheet): Welch + Holm, <code>--direccion mayor</code> (one-sided), <code>--rango 0 100</code>, no δ, wide format with no block information. The v1 runs used the same method, <strong>two-sided</strong>.</p>
+<h3 id="a1-findings-in-order-of-importance">A.1 Findings, in order of importance</h3>
+<p><strong>1. The test direction was changed to one-sided after the v1 results had been seen, and this changed two conclusions.</strong>
+For Cav3.2, Dabigatran etexilate and Clevidipine had Holm-adjusted p = 0.057 (two-sided, v1, not significant). They became p = 0.028 (one-sided, v2, significant). A direction chosen after seeing the data is a post hoc choice: the <strong>v1 two-sided analysis is the legitimate primary</strong>, and v2 is a sensitivity analysis. Cav3.1 conclusions do not change. The script's warning that Holm and the Bonferroni CI disagree for these two drugs is partly caused by limitation 6.1 (one-sided test, two-sided CI).</p>
+<p><strong>2. The activity pattern is almost a mirror image between channels. Verify the data provenance before interpreting it.</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Compound</th>
+<th>Cav3.1 Δ (pp)</th>
+<th>Cav3.2 Δ (pp)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aripiprazole</td>
+<td>86.9</td>
+<td>0.7</td>
+</tr>
+<tr>
+<td>Dabigatran etexilate</td>
+<td>90.7</td>
+<td>16.5</td>
+</tr>
+<tr>
+<td>Clevidipine</td>
+<td>56.7</td>
+<td>66.9</td>
+</tr>
+<tr>
+<td>Revefenacin</td>
+<td>67.0</td>
+<td>1.8</td>
+</tr>
+<tr>
+<td>Buparvaquone</td>
+<td>4.9</td>
+<td>77.9</td>
+</tr>
+<tr>
+<td>Mestranol</td>
+<td>6.5</td>
+<td>77.3</td>
+</tr>
+<tr>
+<td>Bempedoic acid</td>
+<td>3.3</td>
+<td>75.9</td>
+</tr>
+</tbody>
+</table></div>
+<p>Five of the seven compounds go from roughly 70–90% inhibition in one channel to roughly 0–7% in the other, in opposite directions. Clevidipine is the only clear inhibitor in both.</p>
+<p>Strong opposite subtype preference for five structurally unrelated drugs is unusual enough that it must be checked before it is interpreted:
+- whether the spreadsheet columns or files were swapped or mislabelled;
+- whether each drug × channel combination was recorded on its own day(s), which would confound drug with recording day.</p>
+<p>This is a data-provenance question, not a statistical one, and no p-value addresses it. Even if the data are confirmed, a single concentration cannot establish selectivity.</p>
+<p><strong>3. Independence is unverified.</strong> No block information exists, so every p-value assumes that each cell is an independent experiment. This remains the most influential untested assumption. Ask the collaborators for the recording date of every cell.</p>
+<p><strong>4. Recurrent single high values in otherwise inactive groups.</strong>
+- Cav3.1: Buparvaquone 23.1, Mestranol 19.0, Bempedoic acid 19.8.
+- Cav3.2: Revefenacin 23.3, Aripiprazole 10.0.
+- Vehicle maxima: 5.4 (Cav3.1) and 7.6 (Cav3.2).</p>
+<p>In the spreadsheet, Buparvaquone 23.1 and Mestranol 19.0 (Cav3.1) and Revefenacin 23.3 (Cav3.2) all sit in the same row. If rows correspond to recording sessions, this points to one session with extra rundown and no matching vehicle cell. Ask the collaborators. Conclusions are stable without these values (no <code>cambia_conclusion</code>), but they widen the "no effect larger than X" bounds.</p>
+<p><strong>5. Clevidipine is bimodal or widely dispersed in both channels.</strong>
+- Cav3.2: four cells at 73–94% and one at 7%.
+- Cav3.1: range 30–81%.</p>
+<p>Its mean is a poor summary in both channels. A delivery problem (a lipophilic, labile ester that may adsorb to tubing or precipitate) is a plausible hypothesis to check, not a conclusion. Cav3.2 simultaneous CI: −14 to 148 pp, i.e. uninformative.</p>
+<p><strong>6. The pretests demonstrate their own weakness.</strong>
+- Cav3.2 has a 133:1 variance ratio, yet Brown–Forsythe gives p = 0.40 ("passes").
+- Cav3.1: calibrated Shapiro p = 0.994, yet the two highest standardised residuals lie outside the 95% Q–Q band (the single high values from finding 4).</p>
+<p>A gate based on these tests would have chosen Dunnett for Cav3.2. Dunnett makes Dabigatran non-significant (p = 0.21), purely because the pooled variance is inflated by Clevidipine.</p>
+<p><strong>7. No δ was defined</strong>, so no compound can be called inactive. Family-level upper bounds for the non-significant compounds:
+- Cav3.1: Buparvaquone ≤ 16.3, Mestranol ≤ 17.8, Bempedoic acid ≤ 16.1 pp.
+- Cav3.2: Aripiprazole ≤ 8.4, Revefenacin ≤ 23.3 pp.</p>
+<p>Any δ chosen now is post-unblinding and must be declared as such.</p>
+<p><strong>8. Label inconsistency:</strong> "Clevidipine" (Cav3.1) vs "Clevidipin" (Cav3.2). Fix this before any joint analysis.</p>
+<p><strong>9. Ceiling:</strong> Aripiprazole and Dabigatran in Cav3.1 have medians of about 93–94%. They cannot be ranked against each other at 10 µM.</p>
+<h3 id="a2-what-can-be-stated-now-two-sided-welch-holm-v1-independence-assumed">A.2 What can be stated now (two-sided Welch + Holm, v1; independence assumed)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Differs from vehicle</th>
+<th>Not established</th>
+<th>No difference detected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cav3.1</strong></td>
+<td>Aripiprazole, Dabigatran, Revefenacin, Clevidipine (imprecise: simultaneous CI 9–105)</td>
+<td>—</td>
+<td>Buparvaquone, Mestranol, Bempedoic acid</td>
+</tr>
+<tr>
+<td><strong>Cav3.2</strong></td>
+<td>Buparvaquone, Mestranol, Bempedoic acid</td>
+<td>Dabigatran, Clevidipine (Holm p = 0.057; Clevidipine bimodal)</td>
+<td>Aripiprazole, Revefenacin</td>
+</tr>
+</tbody>
+</table></div>
+<p>All of this is conditional on findings 2 and 3 being resolved.</p>
+<h3 id="a3-precision-for-the-next-experiment-from-the-precision-sheet-observed-sd-one-sided-80-power">A.3 Precision for the next experiment (from the <code>precision</code> sheet; observed SD, one-sided, 80% power)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>n per group</th>
+<th>Typical MDE, well-behaved groups</th>
+<th>Clevidipine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6</td>
+<td>8–20 pp (Cav3.1); 8–33 pp (Cav3.2)</td>
+<td>42 (Cav3.1); 70 (Cav3.2)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>6–14 pp; 5–22 pp</td>
+<td>27; 45</td>
+</tr>
+<tr>
+<td>15</td>
+<td>5–11 pp; 4–17 pp</td>
+<td>21; 35</td>
+</tr>
+</tbody>
+</table></div>
+<p>For Clevidipine, more cells will not help. The variability itself has to be solved (delivery/solubility) before adding n is useful.</p>
+<h3 id="a4-recommended-next-steps-in-order">A.4 Recommended next steps, in order</h3>
+<ol>
+<li>Verify the provenance of the Cav3.1/Cav3.2 data (finding 2).</li>
+<li>Obtain recording dates per cell, then re-run in long format with <code>--col-bloque</code>.</li>
+<li>Fix δ with an external justification and declare when it was fixed.</li>
+<li>Report v1 (two-sided) as primary, and v2 as a one-sided sensitivity analysis, labelled post hoc.</li>
+<li>Run concentration–response for confirmed actives before making any potency or selectivity claim.</li>
+</ol>
+<hr />
+<h2 id="appendix-b-references">Appendix B — References</h2>
+<ul>
+<li>Brunner E, Munzel U (2000). The nonparametric Behrens–Fisher problem. <em>Biom J</em> 42:17–25.</li>
+<li>Delacre M, Lakens D, Leys C (2017). Why psychologists should by default use Welch's t-test. <em>Int Rev Soc Psychol</em> 30:92–101.</li>
+<li>Iglewicz B, Hoaglin DC (1993). <em>How to Detect and Handle Outliers.</em> ASQC.</li>
+<li>Lakens D (2017). Equivalence tests. <em>Soc Psychol Personal Sci</em> 8:355–362.</li>
+<li>Lazic SE (2010). The problem of pseudoreplication in neuroscientific studies. <em>BMC Neurosci</em> 11:5.</li>
+<li>Neubert K, Brunner E (2007). A studentized permutation test for the non-parametric Behrens–Fisher problem. <em>Comput Stat Data Anal</em> 51:5192–5204.</li>
+<li>Rasch D, Kubinger KD, Moder K (2011). The two-sample t test: pre-testing its assumptions does not pay off. <em>Stat Papers</em> 52:219–231.</li>
+<li>Zimmerman DW (2004). A note on preliminary tests of equality of variances. <em>Br J Math Stat Psychol</em> 57:173–181.</li>
+</ul></main></body></html>

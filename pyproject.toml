@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vsctrl"
+version = "3.0.0.dev0"
+description = "k-1 treatments vs one control: pre-specified analysis plans, Welch/Holm/max-t inference, diagnostics and reports"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Renzo Carluccio" }]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.11",
+    "pandas>=2.0",
+    "matplotlib>=3.7",
+    "openpyxl>=3.1",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+vsctrl = "vsctrl.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: long Monte Carlo checks (familywise error, coverage)",
+    "regression: needs the external Cav3 data (VSCTRL_REGRESSION_DATA)",
+]

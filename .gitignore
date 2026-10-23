@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+# study data and run outputs never belong in the software repository
+runs/
+*.xlsx
+!examples/*.xlsx
+*.csv
+!examples/*.csv
