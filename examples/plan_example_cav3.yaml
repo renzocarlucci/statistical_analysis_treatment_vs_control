@@ -1,0 +1,74 @@
+# vsctrl analysis plan (schema v3) - RECONSTRUCTED AFTER THE DATA WERE SEEN.
+# This plan records the analysis that Appendix A of the guide designates as primary
+# (two-sided Welch + Holm, the v1 configuration). It was written on 2026-10-23,
+# after the v1 and v2 results had been seen, so it cannot be called pre-specified;
+# every run made from it says so. Do not edit it: deviations are run as overrides.
+schema_version: 3
+study:
+  title: "Repurposed drugs vs vehicle on Cav3.1 and Cav3.2, 10 µM (single concentration)"
+  author: "Renzo Carluccio"
+  date_written: 2026-10-23
+  data_seen: true
+  data_seen_details: >-
+    All raw values of cav31.xlsx and cav32.xlsx; v1 two-sided results (19-21 Oct 2026); v2
+    one-sided results (22 Oct 2026); the Appendix A review of the guide. The primary
+    configuration below is the one used BEFORE any result was seen (v1: two-sided Welch + Holm,
+    no delta). The out-of-range tolerance and the one-sided sensitivity were chosen after seeing
+    the data.
+estimand:
+  statement: >-
+    For each drug i: mean % inhibition of the Cav3.x current under drug i (10 µM) minus mean %
+    inhibition under time-matched vehicle, in the expression system and protocol used by the
+    collaborating lab, in cells that passed their QC.
+  protocol: "NOT RECORDED in the data files: complete from the lab protocol (holding potential, test pulse, frequency, perfusion time, QC)."
+response:
+  name: "inhibition"
+  units: "% inhibition"
+  bounds: {lower: 0, upper: 100, applies_to: mean}
+  out_of_range_tolerance: 5
+experimental_unit: "one cell (assumed independent; recording sessions and dates were not provided)"
+block:
+  variable: null
+  wide_rows_are_sessions: unknown
+groups:
+  control: "control"
+  treatments:
+    - "Aripiprazole"
+    - "Dabigatran etexilate"
+    - "Clevidipine"
+    - "Revefenacin"
+    - "Buparvaquone"
+    - "Mestranol"
+    - "Bempedoic acid"
+families:
+  variable: channel
+  levels: ["Cav3.1", "Cav3.2"]
+  alpha_scope: per_family
+analysis:
+  method: welch
+  adjustment: holm
+  direction: two-sided
+  direction_justification: ""
+  alpha: 0.05
+  delta: null
+  delta_justification_biology: ""
+  assay_noise: {vehicle_sd: null, between_session_sd_of_mean: null, source: ""}
+  relevant_gap: null
+  power: 0.80
+  seed: 12345
+exclusion_criteria: []
+sensitivity_analyses:
+  - without_flagged_values
+  - brunner_munzel_holm
+  - dunnett_concordance
+  - including_excluded_rows
+  - name: one_sided_greater_v2
+    override: {analysis.direction: greater}
+    label_post_hoc: true
+    reason: "v2 configuration (one-sided 'greater'), chosen after the v1 results were seen"
+data_cleaning:
+  label_map: {"Clevidipin": "Clevidipine"}
+planned_n: {per_group: null, blocks: null, basis: "not planned (screening data received as is)"}
+claims: >-
+  Differences from vehicle at 10 µM only. No potency, potency ranking or selectivity claims.
+  Nulls reported as 'no effect larger than the simultaneous bound'.
