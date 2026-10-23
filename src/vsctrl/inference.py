@@ -271,27 +271,58 @@ def brunner_munzel(x, y):
     return W, df, phat, np.sqrt(den) / (nx * ny)
 
 
-def _bm_perm_p(x, y, rng, direction, n_mc):
-    f = {"two-sided": abs, "greater": lambda w: w, "less": lambda w: -w}[direction]
-    W_obs = f(brunner_munzel(x, y)[0])
+def _bm_W_batch(z, rc, masks):
+    """Vectorized Brunner–Munzel W for many splits of the pooled sample z.
+    masks: (B, N) boolean, True = control. rc: pooled ranks of z."""
+    B, N = masks.shape
+    nx = int(masks[0].sum())
+    ny = N - nx
+    order = np.argsort(~masks, axis=1, kind="stable")      # control indices first
+    ix, iy = order[:, :nx], order[:, nx:]
+    X, Y = z[ix], z[iy]
+    rcx, rcy = rc[ix], rc[iy]
+    rx, ry = stats.rankdata(X, axis=1), stats.rankdata(Y, axis=1)
+    mx, my = rcx.mean(1), rcy.mean(1)
+    Sx = ((rcx - rx - mx[:, None] + (nx + 1) / 2) ** 2).sum(1) / (nx - 1)
+    Sy = ((rcy - ry - my[:, None] + (ny + 1) / 2) ** 2).sum(1) / (ny - 1)
+    den = nx * Sx + ny * Sy
+    phat = (my - (ny + 1) / 2) / nx
+    num = nx * ny * (phat - 0.5)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        W = np.where(den <= 1e-12, np.sign(num) * np.inf, num / np.sqrt(den))
+    W[(den <= 1e-12) & (num == 0)] = 0.0
+    return W
+
+
+def _bm_perm_p(x, y, rng, direction, n_mc, chunk=20000):
+    """Studentized permutation p (exact enumeration up to MAX_EXACT_PERMUTATIONS
+    splits, Monte Carlo above)."""
+    f = {"two-sided": np.abs, "greater": lambda w: w, "less": lambda w: -w}[direction]
+    W_obs = f(np.array([brunner_munzel(x, y)[0]]))[0]
     z = np.concatenate([x, y])
     N, nx = len(z), len(x)
+    rc = stats.rankdata(z)
     total = comb(N, nx)
     thr = W_obs * (1 - 1e-10 if W_obs >= 0 else 1 + 1e-10)
-    if total <= MAX_EXACT_PERMUTATIONS:
-        count = 0
-        mask = np.zeros(N, dtype=bool)
-        for idx in combinations(range(N), nx):
-            mask[:] = False
-            mask[list(idx)] = True
-            if f(brunner_munzel(z[mask], z[~mask])[0]) >= thr:
-                count += 1
-        return count / total, "exact", (2 if direction == "two-sided" else 1) / total
     count = 0
-    for _ in range(n_mc):
-        perm = rng.permutation(z)
-        if f(brunner_munzel(perm[:nx], perm[nx:])[0]) >= thr:
-            count += 1
+    if total <= MAX_EXACT_PERMUTATIONS:
+        it = combinations(range(N), nx)
+        while True:
+            block = list(__import__("itertools").islice(it, chunk))
+            if not block:
+                break
+            masks = np.zeros((len(block), N), bool)
+            masks[np.repeat(np.arange(len(block)), nx), np.array(block).ravel()] = True
+            count += int((f(_bm_W_batch(z, rc, masks)) >= thr).sum())
+        return count / total, "exact", (2 if direction == "two-sided" else 1) / total
+    done = 0
+    while done < n_mc:
+        b = min(chunk, n_mc - done)
+        keys = rng.random((b, N))
+        masks = np.zeros((b, N), bool)
+        masks[np.repeat(np.arange(b), nx), np.argsort(keys, axis=1)[:, :nx].ravel()] = True
+        count += int((f(_bm_W_batch(z, rc, masks)) >= thr).sum())
+        done += b
     return (count + 1) / (n_mc + 1), f"Monte Carlo ({n_mc})", 1 / (n_mc + 1)
 
 

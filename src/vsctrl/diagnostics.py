@@ -247,9 +247,14 @@ def gaps(groups: dict, threshold_p: float, relevant_gap: float | None, n_sim: in
                 why.append(f"gap {gap:.3g} ≥ relevant gap {relevant_gap:g}")
             if f_cal:
                 why.append(f"calibrated p = {p:.3g}")
-            warnings.append(f"'{g}': {kind} ({'; '.join(why)}); split {k}|{n - k} between "
-                            f"{s[k - 1]:.3g} and {s[k]:.3g}. The mean may not be a meaningful summary: "
-                            "report individual values and look for a technical or biological cause.")
+            head = (f"'{g}': {kind} ({'; '.join(why)}); split {k}|{n - k} between {s[k - 1]:.3g} and "
+                    f"{s[k]:.3g}.")
+            if f_rel or minority >= 2:
+                warnings.append(head + " The mean may not be a meaningful summary of this group: report its "
+                                "individual values and look for a technical or biological cause.")
+            else:
+                warnings.append(head + " The mean is sensitive to this single value (see the sensitivity "
+                                "without flagged values); look for a technical cause.")
     return pd.DataFrame(rows)
 
 
