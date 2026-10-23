@@ -60,7 +60,9 @@ def _read_table(path, sheet=None) -> pd.DataFrame:
         df = pd.read_csv(path, sep="\t" if p.endswith(".tsv") else ",")
     else:
         if sheet is None:
-            sh = 0
+            # a vsctrl template keeps the data in the sheet named 'data'
+            names = pd.ExcelFile(path).sheet_names
+            sh = "data" if "data" in names else 0
         else:
             sh = int(sheet) if str(sheet).isdigit() else sheet
         df = pd.read_excel(path, sheet_name=sh)
