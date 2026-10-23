@@ -1,13 +1,57 @@
 # Changelog
 
-## [Unreleased] – 3.0.0
+## 3.0.0 – 2026-10-23
 
-Work in progress; see `docs/design_v3_proposal.md` for the agreed design.
+The single script has been replaced by the `vsctrl` package with a CLI. The design is in `docs/design_v3_proposal.md`, and the operating guide is `docs/guia_pipeline_estadistico.md`.
+
+### Statistical corrections
+
+- **One-sided tests now use one-sided bounds.** This fixes guide §6.1 of v2.
+  - Individual bounds use t(1−α).
+  - Simultaneous bounds use Bonferroni t(1−α/m) or the one-sided max-t quantile.
+  - The Holm-vs-bound warning, the maximum compatible effect and the precision/MDE table use the same sidedness as the test.
+- **Negligibility (equivalence within δ) is a family-wise TOST** on one-sided simultaneous bounds. v2 used the 1−α two-sided interval without saying so, which was conservative.
+- **Random streams are independent per component.** In v2, switching concordance on or off changed the max-t p-values.
+- **Method concordance marks Dunnett as invalid** when the max/min variance ratio exceeds 4 (a plan threshold), so its disagreement no longer triggers "depends on method".
+- **Bounds declare whether they apply to the mean or to each measurement, with a tolerance.** v2 called −0.001 % a modelling failure.
+- **Block analysis:** within-block contrasts (treatment − control inside each block, then a t-test across blocks) replace v2's unpaired Welch on block means, which counted the block variance twice.
+
+### New
+
+- **Analysis plan** (YAML/JSON):
+  - strict schema: unknown keys are rejected;
+  - honest `data_seen` field;
+  - SHA-256 of the plan recorded in every run;
+  - CLI options that contradict the plan are an error;
+  - `--override` + `--reason` produces a run labelled `SENSITIVITY (POST HOC)`;
+  - pre-declared sensitivity analyses can be run by name.
+- **Run labels:** PRIMARY, PRIMARY (PLAN WRITTEN AFTER DATA WERE SEEN), SENSITIVITY, EXPLORATORY. Run folders are never overwritten.
+- **Diagnostics:**
+  - simultaneous Q–Q envelope (the pointwise band leaves about 5 % of points outside under normality);
+  - calibrated gap statistic plus a "gap ≥ relevant gap" flag;
+  - co-location of flagged values by block or spreadsheet row;
+  - fuzzy group-label consistency across files, families and the plan.
+- **Multi-family runs:**
+  - a summary table across families;
+  - a between-family warning: differences between families are not tested, and a % difference at one concentration is not a potency ratio;
+  - α per family, or across families with Bonferroni.
+- **Guided assistant** (`vsctrl plan`): each question explains what / why / consequences / default / example, and `?` gives more help.
+- **Data template** (`vsctrl template`): Excel workbook with drop-downs.
+- **Validator** (`vsctrl validate`).
+- **Self-contained HTML report**, JSON manifest, and a `plan_vs_run` sheet.
+- **Optional ready-to-run R script** (`--export-r`): `nlme::lme` + `varIdent` + `emmeans` `trt.vs.ctrl`, with `mvt` for max-t.
+- **English everywhere.** v2 Spanish column names are still accepted on input.
+- **Test suite**, including a regression test against frozen v2 (two-sided) to 1e-10.
+
+### Removed
+
+- `--metodo auto` (pretest-driven choice of method) can no longer be the primary analysis.
+- Spanish output labels.
 
 ## 2.0 – 2026-10-22
 
-Single script `welch_vs_control.py` (frozen in `legacy/welch_vs_control_v2.py`).
+Single script `welch_vs_control.py`, frozen in `legacy/welch_vs_control_v2.py`.
 
 ## 1.0 – 2026-10-21
 
-Single script (frozen in `legacy/welch_vs_control_v1.py`).
+Single script, frozen in `legacy/welch_vs_control_v1.py`.
