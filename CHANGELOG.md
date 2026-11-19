@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.1 – 2026-11-19
+
+- **Fix:** the label check no longer reports series names ('Compound A' / 'Compound B', 'Drug 1' / 'Drug 2') as typos.
+- **Fix:** a warning is now issued when putting back the technically excluded rows changes a conclusion (the table already showed it).
+- **Tests:** the error-rate tests now pin the measured values instead of using wide tolerances or `xfail`:
+  - Holm FWER under heteroscedasticity (0.0544, 10 000 runs);
+  - a new equal-SD control (0.035), which shows that the excess comes from Welch, not from Holm;
+  - max-t coverage pinned at its documented undercoverage (0.932 / 0.935).
+- **Docs:** `docs/user_guide.md` (study-agnostic guide to every command, the plan file, the outputs and the Python API), with a reproducible synthetic demo (`examples/make_demo_data.py`, `examples/plan_demo.yaml`).
+
 ## 3.0.0 – 2026-10-23
 
 The single script has been replaced by the `vsctrl` package with a CLI. The design is in `docs/design_v3_proposal.md`, and the operating guide is `docs/guia_pipeline_estadistico.md`.

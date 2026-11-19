@@ -282,10 +282,13 @@ Open `report.html`: run label first, then plan vs run, then warnings, then resul
 
 ## 6. Known limitations of v3
 
-1. **Welch is slightly liberal at n = 5 with strong heteroscedasticity.** Under the global null, with n = 5 per group and SDs 1:1:3:5:10, the estimated familywise error of Welch + Holm (two-sided) is **0.053** (20 000 replicates; MC SE 0.0015). The per-comparison type I error is 0.051–0.054 for the comparisons with SD ratios 5–10. This is the known small-sample behaviour of the Welch–Satterthwaite approximation. It is small, but it is not zero.
+1. **Welch is slightly liberal at n = 5 with strong heteroscedasticity.**
+   - Under the global null, with n = 5 per group and SDs 1:1:3:5:10, the familywise error of Welch + Holm is **0.054** two-sided and 0.051 one-sided (10 000 replicates each; MC SE 0.0022). An earlier independent run of 20 000 replicates gave 0.053.
+   - With **equal** SDs the same procedure gives 0.035 two-sided and 0.033 one-sided. The excess therefore comes from the Welch–Satterthwaite approximation at n = 5 under extreme variance ratios, not from Holm.
+   - It is small, but it is not zero. The slow test suite pins these values, so a code change that makes them worse fails the tests.
 2. **Max-t is approximate.** It plugs in the observed SDs.
    - Under the null its familywise error was 0.047 (two-sided) and 0.043 (one-sided) in 600 replicates.
-   - With true effects present, simultaneous coverage was **0.93–0.935** instead of 0.95 (600 replicates; MC SE about 0.009).
+   - With true effects present, simultaneous coverage was **0.932 (one-sided) and 0.935 (two-sided)** instead of 0.95 (600 replicates; MC SE about 0.010). The tests pin these values.
    - Prefer Holm when n ≤ 5 and the SDs differ greatly.
 3. **Within-block contrasts use Holm only** (max-t is not implemented for them). They ignore measurements of a treatment in blocks without control, and they weight blocks equally.
 4. **No mixed model in Python.** statsmodels cannot fit group-specific residual variances (varIdent). The optional R script fills that gap for reviewers.

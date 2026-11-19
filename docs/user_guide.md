@@ -78,7 +78,7 @@ python -m pip install -e ".[test]"
 
 ```bash
 pytest                                 # fast suite (~10 s)
-pytest --runslow                       # + Monte Carlo error-rate checks (~1 min)
+pytest --runslow                       # + Monte Carlo error-rate checks (~2–3 min)
 ```
 
 `-e` (editable) means that a `git pull` of the repository takes effect without reinstalling.
