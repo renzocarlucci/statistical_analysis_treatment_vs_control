@@ -145,6 +145,10 @@ def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, c
                                   "class_including_excluded": s["classification"],
                                   "p_adj_primary": primary["p_adj"], "p_adj_including_excluded": s["p_adj"]})
         sens_excl["conclusion_changes"] = sens_excl["class_primary"] != sens_excl["class_including_excluded"]
+        if sens_excl["conclusion_changes"].any():
+            warnings.append("Including the technically excluded measurements CHANGES the conclusion for: "
+                            + ", ".join(sens_excl.loc[sens_excl["conclusion_changes"], "treatment"])
+                            + ". The exclusions are decisive here: report them and their documented cause.")
         extras.append(f"{n_excl} measurement(s) excluded by pre-specified technical criteria: "
                       + ", ".join(f"{k}: {v}" for k, v in long.loc[long['excluded'].astype(bool), 'exclusion_reason']
                                   .value_counts().items()))

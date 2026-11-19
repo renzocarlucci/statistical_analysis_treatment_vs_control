@@ -177,6 +177,9 @@ def test_full_run_outputs_and_html(tmp_path):
     df.to_excel(tmp_path / "d.xlsx", index=False)
     plan = load_plan(p)
     rd = run(resolve_run(plan), [DataSpec(tmp_path / "d.xlsx")], tmp_path / "runs")
+    sx = pd.read_excel(rd / "results_results.xlsx", sheet_name="sens_excluded")
+    if sx["conclusion_changes"].any():
+        assert "Including the technically excluded" in (rd / "interpretation.txt").read_text()
     m = json.loads((rd / "run_manifest.json").read_text())
     assert m["run_label"] == "PRIMARY" and m["plan_sha256"] == plan.sha256
     assert (rd / "plan_used.yaml").read_text() == p.read_text()
