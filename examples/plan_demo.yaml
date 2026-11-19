@@ -1,0 +1,46 @@
+# vsctrl analysis plan (schema v3) – DEMO (synthetic data, see examples/make_demo_data.py)
+schema_version: 3
+study:
+  title: "Demo: cytotoxicity screen, 4 compounds vs DMSO (synthetic data)"
+  author: "Demo"
+  date_written: 2026-11-01
+  data_seen: false
+  data_seen_details: ""
+estimand:
+  statement: >-
+    Mean viability (% of untreated) under compound i minus mean viability under DMSO,
+    HepG2 cells, 24 h, CellTiter-Glo, wells passing plate QC.
+  protocol: "24 h exposure at 10 µM, 0.1 % DMSO, luminescence read at 10 min"
+response:
+  name: "viability"
+  units: "% of untreated"
+  bounds: {lower: 0, upper: 150, applies_to: mean}
+  out_of_range_tolerance: 10
+experimental_unit: "one well; wells on the same plate share a block"
+block:
+  variable: "plate"
+groups:
+  control: "DMSO"
+  treatments: ["Compound A", "Compound B", "Compound C", "Compound D"]
+analysis:
+  method: welch
+  adjustment: holm
+  direction: two-sided
+  alpha: 0.05
+  delta: 10
+  delta_justification_biology: "a viability loss below 10 points is not considered cytotoxic in this screen"
+  assay_noise: {vehicle_sd: 4, between_session_sd_of_mean: 3, source: "historical DMSO wells, 2025"}
+  power: 0.80
+  seed: 2026
+exclusion_criteria:
+  - {code: PIPET, rule: "pipetting error recorded in the lab book"}
+  - {code: EDGE, rule: "edge well with evaporation flag"}
+sensitivity_analyses:
+  - without_flagged_values
+  - brunner_munzel_holm
+  - dunnett_concordance
+  - block_analysis
+  - including_excluded_rows
+  - {name: maxt_adjustment, override: {analysis.adjustment: maxt}, reason: "family-level bounds that agree with decisions"}
+planned_n: {per_group: 12, blocks: 6, basis: "pilot precision sheet, conservative SD"}
+claims: "Differences from DMSO at 10 µM; nulls reported as 'no effect larger than the bound'."

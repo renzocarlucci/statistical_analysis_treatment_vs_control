@@ -8,7 +8,8 @@ The workflow is built around a **pre-specified analysis plan**:
 - every run is labelled as PRIMARY, SENSITIVITY or EXPLORATORY, and is never overwritten;
 - each run produces an Excel workbook, an interpretation text with a checklist, and a self-contained HTML report.
 
-The statistical reasoning behind every choice is in [`docs/guia_pipeline_estadistico.md`](docs/guia_pipeline_estadistico.md). Read Phase A before collecting data.
+- **How to use it** (installation, every command, input formats, plan reference, outputs, Python API, recipes, error messages): [`docs/user_guide.md`](docs/user_guide.md). It is built on a synthetic demo you can reproduce (`examples/make_demo_data.py`, `examples/plan_demo.yaml`).
+- **Why it does what it does** (statistical reasoning, how to read each output): [`docs/guia_pipeline_estadistico.md`](docs/guia_pipeline_estadistico.md). Read Phase A before collecting data.
 
 ## Install
 
