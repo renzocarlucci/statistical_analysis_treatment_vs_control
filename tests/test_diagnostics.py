@@ -22,6 +22,14 @@ def test_label_mismatch_detected():
     assert not any("Mestranol" in p and "Revefenacin" in p for p in pairs)
 
 
+def test_series_names_are_not_mismatches():
+    for labs in (["Compound A", "Compound B", "Compound C"], ["Drug 1", "Drug 2", "Drug 12"], ["T1", "T2"]):
+        assert D.label_consistency({"plan": labs}).empty, labs
+        assert D.label_consistency({"plan": labs, "data.xlsx": labs}).empty, labs
+    # a real typo inside one list is still caught
+    assert not D.label_consistency({"plan": ["Mestranol", "Mestranoll"]}).empty
+
+
 def test_no_label_mismatch_for_distinct_names():
     t = D.label_consistency({"a": ["Mestranol", "Revefenacin", "Aripiprazole", "Buparvaquone"]})
     assert t.empty

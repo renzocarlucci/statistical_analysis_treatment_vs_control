@@ -325,12 +325,31 @@ def colocation(fam, flag_masks: dict, locator: str, rng: np.random.Generator,
 # ---------------------------------------------------------------------------
 # Group-label consistency
 # ---------------------------------------------------------------------------
+def _series_variant(a: str, b: str) -> bool:
+    """True for intended members of a series ('Compound A'/'Compound B',
+    'Drug 1'/'Drug 12', 'T1'/'T2'): the labels differ only in digits, or in a
+    single short (≤ 2 characters) token."""
+    import re
+    ka, kb = label_key(a), label_key(b)
+    if re.sub(r"\d+", "#", ka) == re.sub(r"\d+", "#", kb):
+        return True
+    ta, tb = ka.split(), kb.split()
+    if len(ta) == len(tb):
+        diff = [(x, y) for x, y in zip(ta, tb) if x != y]
+        if len(diff) == 1 and len(diff[0][0]) <= 2 and len(diff[0][1]) <= 2:
+            return True
+    return False
+
+
 def label_consistency(sources: dict, threshold: float = 0.85) -> pd.DataFrame:
     """Compare group labels across sources (files, families, the plan).
 
     sources: {source_name: [labels]}. Reports pairs of DIFFERENT labels that
-    are identical after normalization (case/space/Unicode) or similar
-    (difflib ratio ≥ threshold), e.g. 'Clevidipine' vs 'Clevidipin' (0.95).
+    are identical after normalization (case/space/Unicode), or that are
+    similar (difflib ratio ≥ threshold, e.g. 'Clevidipine' vs 'Clevidipin',
+    0.95) unless they are members of a series ('Compound A'/'Compound B') or,
+    with several sources, appear together in one source (then they are
+    evidently distinct groups).
     """
     items = [(s, normalize_label(l)) for s, labs in sources.items() for l in labs]
     uniq = sorted({l for _, l in items})
@@ -341,7 +360,9 @@ def label_consistency(sources: dict, threshold: float = 0.85) -> pd.DataFrame:
             kind, r = "same after normalization (case/spacing)", 1.0
         else:
             r = SequenceMatcher(None, label_key(a), label_key(b)).ratio()
-            if r < threshold:
+            if r < threshold or _series_variant(a, b):
+                continue
+            if len(sources) > 1 and set(where[a]) & set(where[b]):
                 continue
             kind = "similar spelling"
         rows.append({"label_a": a, "in_a": ", ".join(where[a]), "label_b": b,
