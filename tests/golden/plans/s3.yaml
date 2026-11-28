@@ -1,0 +1,33 @@
+# Golden scenario S3 (tests/test_golden_scenarios.py). Synthetic data only.
+# Long format with plates as blocks, primary Dunnett with similar variances,
+# one-sided (less) with δ, and one group with clearly non-normal values.
+schema_version: 3
+study:
+  title: "Golden scenario S3: Dunnett primary, one-sided less, delta set (synthetic)"
+  author: "vsctrl tests"
+  date_written: 2026-11-20
+  data_seen: false
+  data_seen_details: ""
+estimand:
+  statement: "Mean viability under dose i minus mean viability under vehicle."
+  protocol: "synthetic"
+response:
+  name: "viability"
+  units: "% of untreated"
+experimental_unit: "one well; wells on the same plate share a block"
+block:
+  variable: "plate"
+groups:
+  control: "Vehicle"
+  treatments: ["Dose 1", "Dose 2", "Dose 3"]
+analysis:
+  method: dunnett
+  adjustment: holm
+  direction: less
+  direction_justification: "only a loss of viability is reported in this cytotoxicity screen"
+  alpha: 0.05
+  delta: 10
+  delta_justification_biology: "a viability loss below 10 points is not considered cytotoxic"
+  seed: 303
+  n_sim: {maxt: 2000, normality: 1000, permutation_mc: 5000, gap: 1000, colocation: 2000}
+claims: "synthetic scenario for the golden tests"

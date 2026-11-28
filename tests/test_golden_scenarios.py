@@ -106,7 +106,34 @@ def make_s2(path: Path) -> Path:
     return path
 
 
-SCENARIOS = {"s1": make_s1, "s2": make_s2}
+def make_s3(path: Path) -> Path:
+    """S3: long format, plates as blocks, similar variances (Dunnett valid).
+
+    Dose 1 is clearly non-normal: 3 wells per plate, 17 values tightly
+    clustered near 99 and one at 83 on plate4 (normality and envelope
+    warnings; the far value is flagged by robust z, so the sensitivity
+    without flagged values runs Dunnett on its own stream).
+    """
+    rng = np.random.default_rng(3003)
+    plates = [f"plate{p}" for p in range(1, 7)]
+    mean = {"Vehicle": 100, "Dose 1": 99, "Dose 2": 85, "Dose 3": 70}
+    shift = rng.normal(0, 1, 6)
+    rows = []
+    for p, plate in enumerate(plates):
+        for g in mean:
+            if g == "Dose 1":
+                for w in range(3):
+                    v = 83.0 if (plate == "plate4" and w == 0) else mean[g] + rng.normal(0, 0.3)
+                    rows.append({"group": g, "value": round(float(v), 2), "block": plate})
+                continue
+            for w in range(2):
+                rows.append({"group": g, "value": round(float(mean[g] + shift[p] + rng.normal(0, 4)), 2),
+                             "block": plate})
+    pd.DataFrame(rows).to_excel(path, sheet_name="data", index=False)
+    return path
+
+
+SCENARIOS = {"s1": make_s1, "s2": make_s2, "s3": make_s3}
 
 
 def run_scenario(case: str, tmp: Path) -> dict:
@@ -247,3 +274,32 @@ def test_s2_checklist(scenario):
     rng_tab = t["range"].set_index("group")
     assert rng_tab.loc["Drug 3", "n_beyond_tolerance"] == 1
     assert has(fr.warnings, "'Drug 3': 1 value(s) outside [0, 100]")
+
+
+def test_s3_checklist(scenario):
+    sc = scenario("s3")
+    p = primary(sc)
+    fr = p["fams"][None]
+    t = fr.tables
+    w = run_warnings(p["run_dir"])
+
+    # primary Dunnett, valid: variances similar, so no 'falsely narrow' warning
+    assert fr.method_name == "Dunnett"
+    assert "hedges_g" in t["comparisons"]
+    assert has(w, "Primary method Dunnett assumes equal variances")          # plan warning
+    assert t["variances_global"]["variance_ratio_max_min"].iloc[0] <= 4
+    assert not has(fr.warnings, "Primary method Dunnett with variance ratio")
+    # direction less with δ: one-sided, relevance classes produced
+    assert set(t["comparisons"]["sidedness"]) == {"one-sided (less)"}
+    assert has(fr.warnings, "One-sided tests (less)")
+    assert "p_delta_adj" in t["comparisons"]
+    assert not has(fr.warnings, "No δ")
+    assert "RELEVANT (effect > δ)" in set(t["comparisons"]["classification"])
+    # clearly non-normal residuals (Dose 1): calibrated Shapiro and simultaneous envelope
+    assert t["normality_global"]["p_calibrated"].iloc[0] < 0.05
+    assert t["normality_global"]["n_outside_simultaneous_envelope"].iloc[0] > 0
+    assert has(fr.warnings, "Normality doubtful (calibrated Shapiro p")
+    assert has(fr.warnings, "standardized residual(s) outside the 95 % simultaneous Q–Q envelope")
+    # the flagged value makes the sensitivity run Dunnett on the 'sens:flagged' stream
+    assert "sens_flagged" in t
+    assert ("", "sens:flagged") in sc["recorder"].streams

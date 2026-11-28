@@ -1,0 +1,638 @@
+{
+ "case": "s3",
+ "input_data": [
+  {
+   "name": "data",
+   "columns": [
+    ["group", "string"],
+    ["value", "numeric"],
+    ["block", "string"]
+   ],
+   "rows": [
+    ["Vehicle", {"f": "104.18"}, "plate1"],
+    ["Vehicle", {"f": "101.74"}, "plate1"],
+    ["Dose 1", {"f": "98.98"}, "plate1"],
+    ["Dose 1", {"f": "99.82"}, "plate1"],
+    ["Dose 1", {"f": "98.45"}, "plate1"],
+    ["Dose 2", {"f": "90.16"}, "plate1"],
+    ["Dose 2", {"f": "81.21"}, "plate1"],
+    ["Dose 3", {"f": "67.89"}, "plate1"],
+    ["Dose 3", {"f": "69.57"}, "plate1"],
+    ["Vehicle", {"f": "103.36"}, "plate2"],
+    ["Vehicle", {"f": "96.29"}, "plate2"],
+    ["Dose 1", {"f": "98.65"}, "plate2"],
+    ["Dose 1", {"f": "99.26"}, "plate2"],
+    ["Dose 1", {"f": "99.38"}, "plate2"],
+    ["Dose 2", {"f": "88.8"}, "plate2"],
+    ["Dose 2", {"f": "84.93"}, "plate2"],
+    ["Dose 3", {"f": "70.87"}, "plate2"],
+    ["Dose 3", {"f": "69.05"}, "plate2"],
+    ["Vehicle", {"f": "99.72"}, "plate3"],
+    ["Vehicle", {"f": "99.5"}, "plate3"],
+    ["Dose 1", {"f": "98.73"}, "plate3"],
+    ["Dose 1", {"f": "98.89"}, "plate3"],
+    ["Dose 1", {"f": "99.08"}, "plate3"],
+    ["Dose 2", {"f": "85.24"}, "plate3"],
+    ["Dose 2", {"f": "88.39"}, "plate3"],
+    ["Dose 3", {"f": "74.4"}, "plate3"],
+    ["Dose 3", {"f": "79.9"}, "plate3"],
+    ["Vehicle", {"f": "104.32"}, "plate4"],
+    ["Vehicle", {"f": "107.65"}, "plate4"],
+    ["Dose 1", {"f": "83.0"}, "plate4"],
+    ["Dose 1", {"f": "99.14"}, "plate4"],
+    ["Dose 1", {"f": "99.76"}, "plate4"],
+    ["Dose 2", {"f": "83.23"}, "plate4"],
+    ["Dose 2", {"f": "84.91"}, "plate4"],
+    ["Dose 3", {"f": "67.92"}, "plate4"],
+    ["Dose 3", {"f": "65.48"}, "plate4"],
+    ["Vehicle", {"f": "97.2"}, "plate5"],
+    ["Vehicle", {"f": "101.34"}, "plate5"],
+    ["Dose 1", {"f": "98.97"}, "plate5"],
+    ["Dose 1", {"f": "98.84"}, "plate5"],
+    ["Dose 1", {"f": "98.55"}, "plate5"],
+    ["Dose 2", {"f": "89.94"}, "plate5"],
+    ["Dose 2", {"f": "86.86"}, "plate5"],
+    ["Dose 3", {"f": "65.5"}, "plate5"],
+    ["Dose 3", {"f": "71.89"}, "plate5"],
+    ["Vehicle", {"f": "98.15"}, "plate6"],
+    ["Vehicle", {"f": "107.15"}, "plate6"],
+    ["Dose 1", {"f": "98.59"}, "plate6"],
+    ["Dose 1", {"f": "99.07"}, "plate6"],
+    ["Dose 1", {"f": "98.73"}, "plate6"],
+    ["Dose 2", {"f": "89.01"}, "plate6"],
+    ["Dose 2", {"f": "83.57"}, "plate6"],
+    ["Dose 3", {"f": "75.68"}, "plate6"],
+    ["Dose 3", {"f": "61.36"}, "plate6"]
+   ]
+  }
+ ],
+ "runs": [
+  {
+   "label": "PRIMARY",
+   "family_warnings": [
+    {
+     "family": null,
+     "warnings": [
+      "Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method.",
+      "2 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method.",
+      "'Dose 1': isolated value (gap 15.5 ≥ relevant gap 10; calibrated p = 0.000999); split 1|17 between 83 and 98.5. The mean may not be a meaningful summary of this group: report its individual values and look for a technical or biological cause.",
+      "1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
+      "With the block as experimental unit the conclusion (H0: Δ = 0) changes for: Dose 1. The primary result depends on assuming independence.",
+      "One-sided tests (less); bounds are one-sided too. Valid only if the direction was fixed before seeing the data."
+     ]
+    }
+   ],
+   "manifest": {
+    "run_label": "PRIMARY",
+    "run_kind": "primary",
+    "created": "<masked>",
+    "plan_file": "<masked>",
+    "plan_sha256": "6c0ac90ddaa17f030ac50fdecdc5efc4e6f31572bfb7cf6231b23e00c9ff06ff",
+    "plan_date_written": "2026-11-20",
+    "plan_data_seen": false,
+    "plan_data_seen_details": "",
+    "overrides": {},
+    "override_reason": null,
+    "sensitivity_name": null,
+    "data_files": [
+     {
+      "path": "<masked>",
+      "family": null,
+      "sha256": "<masked>"
+     }
+    ],
+    "data_format": "long",
+    "data_cleaning_label_map": {},
+    "families": [],
+    "control": "Vehicle",
+    "method": "dunnett",
+    "adjustment": "holm",
+    "direction": "less",
+    "alpha_per_family": 0.05,
+    "delta": 10,
+    "seed": 303,
+    "random_streams": "independent per component (SeedSequence(seed, crc32(name)))",
+    "vsctrl_version": "<masked>",
+    "vsctrl_git_commit": "<masked>",
+    "python": "<masked>",
+    "numpy": "<masked>",
+    "scipy": "<masked>",
+    "pandas": "<masked>",
+    "matplotlib": "<masked>"
+   },
+   "figures": [
+    "results_block_means.png",
+    "results_estimates.png",
+    "results_precision.png",
+    "results_qq_calibrated.png",
+    "results_raw_data.png",
+    "results_residuals.png"
+   ],
+   "interpretation": [
+    "vsctrl <vsctrl_version> | PRIMARY",
+    "Created <created> | plan SHA-256 6c0ac90ddaa17f030ac50fdecdc5efc4e6f31572bfb7cf6231b23e00c9ff06ff | written 2026-11-20 | data seen before plan: False",
+    "",
+    "==============================================================================",
+    "",
+    "Dunnett vs 'Vehicle' | α = 0.05 | one-sided (less) | δ = 10",
+    "",
+    "- Dose 1: Δ = -3.61 [95% individual −∞, -1.16; simultaneous −∞, -0.536], adjusted p = 0.022 -> DIFFERENT BUT NEGLIGIBLE (< δ). At family level, the effect ≤ 6.69.",
+    "- Dose 2: Δ = -15.4 [95% individual −∞, -12.7; simultaneous −∞, -12], adjusted p = 2.14e-14 -> RELEVANT (effect > δ). At family level, the effect ≤ 18.7.",
+    "- Dose 3: Δ = -31.8 [95% individual −∞, -29.1; simultaneous −∞, -28.4], adjusted p = 0 -> RELEVANT (effect > δ). At family level, the effect ≤ 35.1.",
+    "",
+    "Blocks: 6 | ICC ≈ 0 | design effect ≈ 1",
+    "",
+    "WARNINGS",
+    " - Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method.",
+    " - 2 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method.",
+    " - 'Dose 1': isolated value (gap 15.5 ≥ relevant gap 10; calibrated p = 0.000999); split 1|17 between 83 and 98.5. The mean may not be a meaningful summary of this group: report its individual values and look for a technical or biological cause.",
+    " - 1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
+    " - With the block as experimental unit the conclusion (H0: Δ = 0) changes for: Dose 1. The primary result depends on assuming independence.",
+    " - One-sided tests (less); bounds are one-sided too. Valid only if the direction was fixed before seeing the data.",
+    "",
+    "RUN-LEVEL WARNINGS",
+    " - Primary method Dunnett assumes equal variances; it is invalid when the max/min variance ratio exceeds about 4. Welch is the recommended default.",
+    "",
+    "CHECKLIST BEFORE REPORTING",
+    " [ ] What is one n? Independent units, or measurements within the same day/batch?",
+    " [ ] Does every treatment share blocks with the control? (design table)",
+    " [ ] Were method, family, δ, direction and exclusions fixed BEFORE seeing the data? (run label)",
+    " [ ] Is δ justified by biology/pharmacology (not by assay noise)?",
+    " [ ] Do exclusions follow documented technical criteria only (never robust z)?",
+    " [ ] Is the conclusion stable across: sensitivity without flagged values, method",
+    "     concordance and (if blocks exist) the within-block analysis?",
+    " [ ] Any group at ceiling/floor? -> not gradable at this concentration.",
+    " [ ] Any group whose mean is not a meaningful summary (gaps)? -> report its values.",
+    " [ ] Nulls reported as 'no effect larger than X', never as 'inactive'.",
+    " [ ] No claim of potency, potency ranking or potency-ratio selectivity from one concentration.",
+    " [ ] Measurement protocol reported (it defines the estimand).",
+    ""
+   ],
+   "workbooks": [
+    {
+     "file": "results_results.xlsx",
+     "sheets": [
+      {
+       "name": "README",
+       "columns": [
+        ["sheet", "string"],
+        ["content", "string"],
+        ["how_to_read", "string"]
+       ],
+       "rows": [
+        ["run", "Run label, plan hash and date, data hashes, overrides, versions, seed.", "Paste into the analysis record. Only a PRIMARY run is the pre-specified result; 'PLAN WRITTEN AFTER DATA WERE SEEN' cannot be called pre-specified; SENSITIVITY runs are never primary."],
+        ["plan_vs_run", "Every plan field that differs in this run.", "Empty for a primary run."],
+        ["comparisons", "PRIMARY analysis of this run.", "difference = Δ in response units. ci_ind_*: individual; ci_sim_*: simultaneous (family). Bounds have the same sidedness as the test (an infinite bound = one-sided). p_adj: H0 Δ = 0. p_delta_adj: H0 effect ≤ δ. eq_lower/eq_upper: one-sided simultaneous bounds used for negligibility (TOST). max_compatible_effect: 'no effect larger than X' at family level. classification: see guide."],
+        ["concordance", "Conclusion for H0: Δ = 0 with Welch, Brunner–Munzel and Dunnett.", "Sensitivity. Methods invalid for these data are shown but not counted. NEVER choose the method by significance."],
+        ["sens_flagged", "Primary repeated without robust-z flagged values.", "conclusion_changes = TRUE -> fragile result. Do not report the version without them unless a technical cause is documented."],
+        ["sens_excluded", "Primary repeated including technically excluded rows.", "Shows the influence of the exclusions."],
+        ["block_table / block_summary / block_global", "Design group × block, ICC, design effect.", "Empty control cells or groups without shared blocks = confounding. Design effect > 1.5 = per-measurement analysis anticonservative."],
+        ["within_block_contrasts", "Block as experimental unit: treatment − control within each block, t across blocks, Holm.", "If it differs from the primary, the conclusion depends on assuming independence."],
+        ["gaps", "Largest gap per group: calibrated statistic and 'gap ≥ relevant gap'.", "A flag means the mean may not summarize the group. Never a reason to exclude."],
+        ["colocation", "Flagged values per block (or spreadsheet row).", "Several flags in one session point to a common technical cause. Rows are meaningful only if they are sessions."],
+        ["omnibus", "ANOVA of the same type.", "Informative; gates nothing."],
+        ["variances / variances_global", "Brown–Forsythe and variance ratios.", "Read the ratios; a non-significant test does not mean equal variances at small n."],
+        ["mean_variance", "SD vs mean.", "For planning a transformation of the next study only."],
+        ["normality / normality_global", "Shapiro: classical and calibrated p; Q–Q band counts.", "Use the calibrated p and the simultaneous envelope; ~5 % of points outside the pointwise band is expected."],
+        ["outliers", "Values with |robust z| > threshold.", "An alert, not a test."],
+        ["range", "Proximity to bounds and values beyond them.", "Ceiling/floor = cannot be graded at this concentration."],
+        ["precision", "Prospective MDE by n, same sidedness and adjustment as the plan.", "Plan with sd_type = cons. For the NEXT experiment, not post hoc power."],
+        ["descriptives", "Mean, SD, 95 % CI of the mean, median, MAD.", {"f": "nan"}],
+        ["warnings", "Everything that needs attention before reporting.", "Always read."]
+       ]
+      },
+      {
+       "name": "run",
+       "columns": [
+        ["field", "string"],
+        ["value", "string"]
+       ],
+       "rows": [
+        ["run_label", "PRIMARY"],
+        ["run_kind", "primary"],
+        ["created", "<masked>"],
+        ["plan_file", "<masked>"],
+        ["plan_sha256", "6c0ac90ddaa17f030ac50fdecdc5efc4e6f31572bfb7cf6231b23e00c9ff06ff"],
+        ["plan_date_written", "2026-11-20"],
+        ["plan_data_seen", "False"],
+        ["plan_data_seen_details", {"f": "nan"}],
+        ["overrides", "{}"],
+        ["override_reason", "NA"],
+        ["sensitivity_name", "NA"],
+        ["data_files", "[{'path': '<masked>', 'family': None, 'sha256': '<masked>'}]"],
+        ["data_format", "long"],
+        ["data_cleaning_label_map", "{}"],
+        ["families", "[]"],
+        ["control", "Vehicle"],
+        ["method", "dunnett"],
+        ["adjustment", "holm"],
+        ["direction", "less"],
+        ["alpha_per_family", "0.05"],
+        ["delta", "10"],
+        ["seed", "303"],
+        ["random_streams", "independent per component (SeedSequence(seed, crc32(name)))"],
+        ["vsctrl_version", "<masked>"],
+        ["vsctrl_git_commit", "<masked>"],
+        ["python", "<masked>"],
+        ["numpy", "<masked>"],
+        ["scipy", "<masked>"],
+        ["pandas", "<masked>"],
+        ["matplotlib", "<masked>"]
+       ]
+      },
+      {
+       "name": "plan_vs_run",
+       "columns": [
+        ["field", "empty"],
+        ["plan", "empty"],
+        ["run", "empty"]
+       ],
+       "rows": []
+      },
+      {
+       "name": "comparisons",
+       "columns": [
+        ["treatment", "string"],
+        ["n_trt", "numeric"],
+        ["n_ctrl", "numeric"],
+        ["mean_trt", "numeric"],
+        ["mean_ctrl", "numeric"],
+        ["difference", "numeric"],
+        ["se", "numeric"],
+        ["df", "numeric"],
+        ["t", "numeric"],
+        ["ci_ind_lower", "numeric"],
+        ["ci_ind_upper", "numeric"],
+        ["p_raw", "numeric"],
+        ["p_adj", "numeric"],
+        ["ci_sim_lower", "numeric"],
+        ["ci_sim_upper", "numeric"],
+        ["eq_lower", "numeric"],
+        ["eq_upper", "numeric"],
+        ["hedges_g", "numeric"],
+        ["p_delta_raw", "numeric"],
+        ["p_delta_adj", "numeric"],
+        ["sidedness", "string"],
+        ["significant", "bool"],
+        ["max_compatible_effect", "numeric"],
+        ["classification", "string"]
+       ],
+       "rows": [
+        ["Dose 1", 18, 12, {"f": "98.105"}, {"f": "101.7166666666667"}, {"f": "-3.611666666666679"}, {"f": "1.461719592352332"}, 50, {"f": "-2.470834136425891"}, {"f": "-inf"}, {"f": "-1.161963456464052"}, {"f": "0.008466244086324723"}, {"f": "0.02196852633931201"}, {"f": "-inf"}, {"f": "-0.5355044727233604"}, {"f": "-6.686951689014769"}, {"f": "-0.5355101648563156"}, {"f": "-0.934486966137804"}, {"f": "0.9999686685493699"}, {"f": "0.9999686685493699"}, "one-sided (less)", true, {"f": "6.686951689014769"}, "DIFFERENT BUT NEGLIGIBLE (< δ)"],
+        ["Dose 2", 12, 12, {"f": "86.35416666666667"}, {"f": "101.7166666666667"}, {"f": "-15.36250000000001"}, {"f": "1.601233586957256"}, 50, {"f": "-9.59416547662643"}, {"f": "-inf"}, {"f": "-12.67898458515841"}, {"f": "3.179851083026283e-13"}, {"f": "2.142730437526552e-14"}, {"f": "-inf"}, {"f": "-11.99273315166534"}, {"f": "-18.73130595499567"}, {"f": "-11.99273938708458"}, {"f": "-4.435803355916502"}, {"f": "0.0007742321672540349"}, {"f": "0.00154846433450807"}, "one-sided (less)", true, {"f": "18.73130595499567"}, "RELEVANT (effect > δ)"],
+        ["Dose 3", 12, 12, {"f": "69.95916666666668"}, {"f": "101.7166666666667"}, {"f": "-31.75750000000001"}, {"f": "1.601233586957256"}, 50, {"f": "-19.83314630587233"}, {"f": "-inf"}, {"f": "-29.07398458515841"}, {"f": "1.201361374114926e-25"}, {"f": "0.0"}, {"f": "-inf"}, {"f": "-28.38773315166533"}, {"f": "-35.12630595499567"}, {"f": "-28.38773938708457"}, {"f": "-6.92736680578435"}, {"f": "1.031802250605573e-18"}, {"f": "3.095406751816718e-18"}, "one-sided (less)", true, {"f": "35.12630595499567"}, "RELEVANT (effect > δ)"]
+       ]
+      },
+      {
+       "name": "concordance",
+       "columns": [
+        ["treatment", "string"],
+        ["p_adj_dunnett", "numeric"],
+        ["significant_dunnett", "bool"],
+        ["p_adj_welch", "numeric"],
+        ["significant_welch", "bool"],
+        ["p_adj_brunner_munzel", "numeric"],
+        ["significant_brunner_munzel", "bool"],
+        ["concordant", "bool"]
+       ],
+       "rows": [
+        ["Dose 1", {"f": "0.02196852633931201"}, true, {"f": "0.008067708224056846"}, true, {"f": "0.02879424115176965"}, true, true],
+        ["Dose 2", {"f": "2.142730437526552e-14"}, true, {"f": "2.567564304599098e-10"}, true, {"f": "0.0005998800239952009"}, true, true],
+        ["Dose 3", {"f": "0.0"}, true, {"f": "1.503499981802703e-13"}, true, {"f": "0.0005998800239952009"}, true, true]
+       ]
+      },
+      {
+       "name": "sens_flagged",
+       "columns": [
+        ["treatment", "string"],
+        ["removed_trt", "numeric"],
+        ["removed_ctrl", "numeric"],
+        ["difference_primary", "numeric"],
+        ["difference_sensitivity", "numeric"],
+        ["p_adj_primary", "numeric"],
+        ["p_adj_sensitivity", "numeric"],
+        ["class_primary", "string"],
+        ["class_sensitivity", "string"],
+        ["conclusion_changes", "bool"]
+       ],
+       "rows": [
+        ["Dose 1", 1, 0, {"f": "-3.611666666666679"}, {"f": "-2.723137254901985"}, {"f": "0.02196852633931201"}, {"f": "0.04083435862952689"}, "DIFFERENT BUT NEGLIGIBLE (< δ)", "DIFFERENT BUT NEGLIGIBLE (< δ)", false],
+        ["Dose 2", 0, 0, {"f": "-15.36250000000001"}, {"f": "-15.36250000000001"}, {"f": "2.142730437526552e-14"}, {"f": "1.110223024625157e-16"}, "RELEVANT (effect > δ)", "RELEVANT (effect > δ)", false],
+        ["Dose 3", 0, 0, {"f": "-31.75750000000001"}, {"f": "-31.75750000000001"}, {"f": "0.0"}, {"f": "0.0"}, "RELEVANT (effect > δ)", "RELEVANT (effect > δ)", false]
+       ]
+      },
+      {
+       "name": "block_table",
+       "columns": [
+        ["group", "string"],
+        ["plate1", "numeric"],
+        ["plate2", "numeric"],
+        ["plate3", "numeric"],
+        ["plate4", "numeric"],
+        ["plate5", "numeric"],
+        ["plate6", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 2, 2, 2, 2, 2, 2],
+        ["Dose 1", 3, 3, 3, 3, 3, 3],
+        ["Dose 2", 2, 2, 2, 2, 2, 2],
+        ["Dose 3", 2, 2, 2, 2, 2, 2]
+       ]
+      },
+      {
+       "name": "block_summary",
+       "columns": [
+        ["group", "string"],
+        ["n", "numeric"],
+        ["n_blocks", "numeric"],
+        ["blocks_shared_with_control", "numeric"],
+        ["mean_measurements_per_block", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 12, 6, 6, 2],
+        ["Dose 1", 18, 6, 6, 3],
+        ["Dose 2", 12, 6, 6, 2],
+        ["Dose 3", 12, 6, 6, 2]
+       ]
+      },
+      {
+       "name": "block_global",
+       "columns": [
+        ["n_blocks", "numeric"],
+        ["icc_approx", "numeric"],
+        ["measurements_per_group_block_cell", "numeric"],
+        ["design_effect", "numeric"]
+       ],
+       "rows": [
+        [6, 0, {"f": "2.25"}, 1]
+       ]
+      },
+      {
+       "name": "within_block_contrasts",
+       "columns": [
+        ["treatment", "string"],
+        ["n_blocks_used", "numeric"],
+        ["blocks_used", "string"],
+        ["n_measurements_ignored", "numeric"],
+        ["difference", "numeric"],
+        ["se", "numeric"],
+        ["df", "numeric"],
+        ["t", "numeric"],
+        ["p_raw", "numeric"],
+        ["p_adj", "numeric"],
+        ["ci_sim_lower", "numeric"],
+        ["ci_sim_upper", "numeric"],
+        ["significant", "bool"],
+        ["adjustment", "string"]
+       ],
+       "rows": [
+        ["Dose 1", 6, "plate1, plate2, plate3, plate4, plate5, plate6", 0, {"f": "-3.611666666666677"}, {"f": "1.801114675436874"}, 5, {"f": "-2.005239708454788"}, {"f": "0.0506298738602084"}, {"f": "0.0506298738602084"}, {"f": "-inf"}, {"f": "1.632657835873817"}, false, "Holm (simultaneous bounds: Bonferroni), block = experimental unit"],
+        ["Dose 2", 6, "plate1, plate2, plate3, plate4, plate5, plate6", 0, {"f": "-15.3625"}, {"f": "1.634365702650421"}, 5, {"f": "-9.399671062043776"}, {"f": "0.0001149309209887549"}, {"f": "0.0002298618419775098"}, {"f": "-inf"}, {"f": "-10.60370023149419"}, true, "Holm (simultaneous bounds: Bonferroni), block = experimental unit"],
+        ["Dose 3", 6, "plate1, plate2, plate3, plate4, plate5, plate6", 0, {"f": "-31.7575"}, {"f": "2.308164043130385"}, 5, {"f": "-13.75877078343607"}, {"f": "1.820137850094008e-05"}, {"f": "5.460413550282024e-05"}, {"f": "-inf"}, {"f": "-25.03679453223987"}, true, "Holm (simultaneous bounds: Bonferroni), block = experimental unit"]
+       ]
+      },
+      {
+       "name": "omnibus",
+       "columns": [
+        ["test", "string"],
+        ["statistic", "numeric"],
+        ["df1", "numeric"],
+        ["df2", "numeric"],
+        ["p", "numeric"]
+       ],
+       "rows": [
+        ["classical ANOVA", {"f": "169.2015205623995"}, 3, 50, {"f": "3.583984035612855e-26"}]
+       ]
+      },
+      {
+       "name": "variances",
+       "columns": [
+        ["group", "string"],
+        ["n", "numeric"],
+        ["variance", "numeric"],
+        ["sd", "numeric"],
+        ["variance_ratio_vs_control", "numeric"],
+        ["bf_vs_control_F", "numeric"],
+        ["bf_vs_control_p", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 12, {"f": "13.80766060606061"}, {"f": "3.715866064063747"}, {"f": "1.0"}, {"f": "nan"}, {"f": "nan"}],
+        ["Dose 1", 18, {"f": "14.35616764705883"}, {"f": "3.788953370926967"}, {"f": "1.03972483512214"}, {"f": "2.506385089156378"}, {"f": "0.1246169987331438"}],
+        ["Dose 2", 12, {"f": "8.555299242424248"}, {"f": "2.92494431441425"}, {"f": "0.619605267431694"}, {"f": "0.5474180510293732"}, {"f": "0.4671972352286906"}],
+        ["Dose 3", 12, {"f": "25.37611742424244"}, {"f": "5.03747133234944"}, {"f": "1.837828879796197"}, {"f": "0.4615379614796413"}, {"f": "0.5039917977936312"}]
+       ]
+      },
+      {
+       "name": "variances_global",
+       "columns": [
+        ["bf_global_F", "numeric"],
+        ["bf_global_p", "numeric"],
+        ["variance_ratio_max_min", "numeric"]
+       ],
+       "rows": [
+        [{"f": "2.200036369987481"}, {"f": "0.09961317712719157"}, {"f": "2.966128560226938"}]
+       ]
+      },
+      {
+       "name": "mean_variance",
+       "columns": [
+        ["spearman_abs_mean_vs_sd", "numeric"],
+        ["p_spearman", "numeric"],
+        ["slope_log_sd_on_log_mean", "numeric"],
+        ["note", "string"]
+       ],
+       "rows": [
+        [{"f": "-0.4"}, {"f": "0.6"}, {"f": "-0.7377493832250798"}, "Descriptive only. A transformation must be pre-specified."]
+       ]
+      },
+      {
+       "name": "normality",
+       "columns": [
+        ["on", "string"],
+        ["n", "numeric"],
+        ["W", "numeric"],
+        ["p_classical", "numeric"],
+        ["p_calibrated", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 12, {"f": "0.9587243371522185"}, {"f": "0.7654747340392578"}, {"f": "nan"}],
+        ["Dose 1", 18, {"f": "0.3428464370041903"}, {"f": "4.52086377832221e-08"}, {"f": "nan"}],
+        ["Dose 2", 12, {"f": "0.9377082275681493"}, {"f": "0.4689657837466124"}, {"f": "nan"}],
+        ["Dose 3", 12, {"f": "0.9816008172802412"}, {"f": "0.9892277326864064"}, {"f": "nan"}],
+        ["STANDARDIZED RESIDUALS (pooled)", 54, {"f": "0.9156659974286852"}, {"f": "0.001028208567981072"}, {"f": "0.000999000999000999"}]
+       ]
+      },
+      {
+       "name": "normality_global",
+       "columns": [
+        ["W", "numeric"],
+        ["p_classical", "numeric"],
+        ["p_calibrated", "numeric"],
+        ["frac_outside_pointwise_band", "numeric"],
+        ["expected_frac_outside_pointwise_under_normality", "numeric"],
+        ["n_outside_simultaneous_envelope", "numeric"]
+       ],
+       "rows": [
+        [{"f": "0.9156659974286852"}, {"f": "0.001028208567981072"}, {"f": "0.000999000999000999"}, {"f": "0.3333333333333333"}, {"f": "0.05"}, 2]
+       ]
+      },
+      {
+       "name": "gaps",
+       "columns": [
+        ["group", "string"],
+        ["n", "numeric"],
+        ["largest_gap", "numeric"],
+        ["split", "string"],
+        ["gap_between", "string"],
+        ["G", "numeric"],
+        ["p_calibrated", "numeric"],
+        ["pattern", "string"],
+        ["flag_calibrated", "bool"],
+        ["flag_gap_ge_relevant", "bool"]
+       ],
+       "rows": [
+        ["Vehicle", 12, {"f": "2.830000000000013"}, "10|2", "104.3 → 107.2", {"f": "1.037782235919096"}, {"f": "0.8471528471528471"}, "two clusters", false, false],
+        ["Dose 1", 18, {"f": "15.45"}, "1|17", "83 → 98.45", {"f": "39.3018121771172"}, {"f": "0.000999000999000999"}, "isolated value", true, true],
+        ["Dose 2", 12, {"f": "1.620000000000005"}, "6|6", "85.24 → 86.86", {"f": "1.18283209275129"}, {"f": "0.7162837162837162"}, "two clusters", false, false],
+        ["Dose 3", 12, {"f": "4.219999999999999"}, "11|1", "75.68 → 79.9", {"f": "1.019509653005642"}, {"f": "0.8641358641358642"}, "isolated value", false, false]
+       ]
+      },
+      {
+       "name": "outliers",
+       "columns": [
+        ["group", "string"],
+        ["value", "numeric"],
+        ["robust_z", "numeric"],
+        ["group_median", "numeric"],
+        ["source_row", "numeric"],
+        ["block", "string"]
+       ],
+       "rows": [
+        ["Dose 1", 83, {"f": "-43.85626530612292"}, {"f": "98.93"}, 31, "plate4"]
+       ]
+      },
+      {
+       "name": "precision",
+       "columns": [
+        ["treatment", "string"],
+        ["sd_type", "string"],
+        ["sd_trt", "numeric"],
+        ["sd_ctrl", "numeric"],
+        ["n_per_group", "numeric"],
+        ["mde", "numeric"],
+        ["sidedness", "string"],
+        ["adjustment", "string"],
+        ["true_effect_needed_to_show_gt_delta", "numeric"]
+       ],
+       "rows": [
+        ["Dose 1", "obs", {"f": "3.788953370926967"}, {"f": "3.715866064063747"}, 3, {"f": "12.9571667764276"}, "one-sided (less)", "Holm first step (α/m)", {"f": "22.95716677642761"}],
+        ["Dose 1", "obs", {"f": "3.788953370926967"}, {"f": "3.715866064063747"}, 4, {"f": "9.814162038935947"}, "one-sided (less)", "Holm first step (α/m)", {"f": "19.81416203893595"}],
+        ["Dose 1", "obs", {"f": "3.788953370926967"}, {"f": "3.715866064063747"}, 5, {"f": "8.259995857703053"}, "one-sided (less)", "Holm first step (α/m)", {"f": "18.25999585770305"}],
+        ["Dose 1", "obs", {"f": "3.788953370926967"}, {"f": "3.715866064063747"}, 6, {"f": "7.284226023693622"}, "one-sided (less)", "Holm first step (α/m)", {"f": "17.28422602369362"}],
+        ["Dose 1", "obs", {"f": "3.788953370926967"}, {"f": "3.715866064063747"}, 8, {"f": "6.07473811632217"}, "one-sided (less)", "Holm first step (α/m)", {"f": "16.07473811632217"}],
+        ["Dose 1", "obs", {"f": "3.788953370926967"}, {"f": "3.715866064063747"}, 10, {"f": "5.324942596507958"}, "one-sided (less)", "Holm first step (α/m)", {"f": "15.32494259650796"}],
+        ["Dose 1", "obs", {"f": "3.788953370926967"}, {"f": "3.715866064063747"}, 12, {"f": "4.800406879974015"}, "one-sided (less)", "Holm first step (α/m)", {"f": "14.80040687997402"}],
+        ["Dose 1", "obs", {"f": "3.788953370926967"}, {"f": "3.715866064063747"}, 15, {"f": "4.242908632159686"}, "one-sided (less)", "Holm first step (α/m)", {"f": "14.24290863215969"}],
+        ["Dose 1", "obs", {"f": "3.788953370926967"}, {"f": "3.715866064063747"}, 20, {"f": "3.633299197685545"}, "one-sided (less)", "Holm first step (α/m)", {"f": "13.63329919768555"}],
+        ["Dose 1", "obs", {"f": "3.788953370926967"}, {"f": "3.715866064063747"}, 25, {"f": "3.228718169466732"}, "one-sided (less)", "Holm first step (α/m)", {"f": "13.22871816946673"}],
+        ["Dose 1", "obs", {"f": "3.788953370926967"}, {"f": "3.715866064063747"}, 30, {"f": "2.935011096269775"}, "one-sided (less)", "Holm first step (α/m)", {"f": "12.93501109626978"}],
+        ["Dose 1", "cons", {"f": "4.509330868648961"}, {"f": "4.661857758046793"}, 3, {"f": "15.84052008493896"}, "one-sided (less)", "Holm first step (α/m)", {"f": "25.84052008493896"}],
+        ["Dose 1", "cons", {"f": "4.509330868648961"}, {"f": "4.661857758046793"}, 4, {"f": "11.99657816742878"}, "one-sided (less)", "Holm first step (α/m)", {"f": "21.99657816742878"}],
+        ["Dose 1", "cons", {"f": "4.509330868648961"}, {"f": "4.661857758046793"}, 5, {"f": "10.09625474008152"}, "one-sided (less)", "Holm first step (α/m)", {"f": "20.09625474008152"}],
+        ["Dose 1", "cons", {"f": "4.509330868648961"}, {"f": "4.661857758046793"}, 6, {"f": "8.903298431395628"}, "one-sided (less)", "Holm first step (α/m)", {"f": "18.90329843139563"}],
+        ["Dose 1", "cons", {"f": "4.509330868648961"}, {"f": "4.661857758046793"}, 8, {"f": "7.424742874810165"}, "one-sided (less)", "Holm first step (α/m)", {"f": "17.42474287481016"}],
+        ["Dose 1", "cons", {"f": "4.509330868648961"}, {"f": "4.661857758046793"}, 10, {"f": "6.508212387981692"}, "one-sided (less)", "Holm first step (α/m)", {"f": "16.50821238798169"}],
+        ["Dose 1", "cons", {"f": "4.509330868648961"}, {"f": "4.661857758046793"}, 12, {"f": "5.867059940316103"}, "one-sided (less)", "Holm first step (α/m)", {"f": "15.8670599403161"}],
+        ["Dose 1", "cons", {"f": "4.509330868648961"}, {"f": "4.661857758046793"}, 15, {"f": "5.185637272421383"}, "one-sided (less)", "Holm first step (α/m)", {"f": "15.18563727242138"}],
+        ["Dose 1", "cons", {"f": "4.509330868648961"}, {"f": "4.661857758046793"}, 20, {"f": "4.440540807326888"}, "one-sided (less)", "Holm first step (α/m)", {"f": "14.44054080732689"}],
+        ["Dose 1", "cons", {"f": "4.509330868648961"}, {"f": "4.661857758046793"}, 25, {"f": "3.946051122277207"}, "one-sided (less)", "Holm first step (α/m)", {"f": "13.94605112227721"}],
+        ["Dose 1", "cons", {"f": "4.509330868648961"}, {"f": "4.661857758046793"}, 30, {"f": "3.587079005891491"}, "one-sided (less)", "Holm first step (α/m)", {"f": "13.58707900589149"}],
+        ["Dose 2", "obs", {"f": "2.92494431441425"}, {"f": "3.715866064063747"}, 3, {"f": "11.82142113574259"}, "one-sided (less)", "Holm first step (α/m)", {"f": "21.82142113574259"}],
+        ["Dose 2", "obs", {"f": "2.92494431441425"}, {"f": "3.715866064063747"}, 4, {"f": "8.867402912731249"}, "one-sided (less)", "Holm first step (α/m)", {"f": "18.86740291273125"}],
+        ["Dose 2", "obs", {"f": "2.92494431441425"}, {"f": "3.715866064063747"}, 5, {"f": "7.432200821579781"}, "one-sided (less)", "Holm first step (α/m)", {"f": "17.43220082157978"}],
+        ["Dose 2", "obs", {"f": "2.92494431441425"}, {"f": "3.715866064063747"}, 6, {"f": "6.539365268501824"}, "one-sided (less)", "Holm first step (α/m)", {"f": "16.53936526850183"}],
+        ["Dose 2", "obs", {"f": "2.92494431441425"}, {"f": "3.715866064063747"}, 8, {"f": "5.440543089465312"}, "one-sided (less)", "Holm first step (α/m)", {"f": "15.44054308946531"}],
+        ["Dose 2", "obs", {"f": "2.92494431441425"}, {"f": "3.715866064063747"}, 10, {"f": "4.763140377196335"}, "one-sided (less)", "Holm first step (α/m)", {"f": "14.76314037719633"}],
+        ["Dose 2", "obs", {"f": "2.92494431441425"}, {"f": "3.715866064063747"}, 12, {"f": "4.290717316018286"}, "one-sided (less)", "Holm first step (α/m)", {"f": "14.29071731601829"}],
+        ["Dose 2", "obs", {"f": "2.92494431441425"}, {"f": "3.715866064063747"}, 15, {"f": "3.789755870193323"}, "one-sided (less)", "Holm first step (α/m)", {"f": "13.78975587019332"}],
+        ["Dose 2", "obs", {"f": "2.92494431441425"}, {"f": "3.715866064063747"}, 20, {"f": "3.243133782082658"}, "one-sided (less)", "Holm first step (α/m)", {"f": "13.24313378208266"}],
+        ["Dose 2", "obs", {"f": "2.92494431441425"}, {"f": "3.715866064063747"}, 25, {"f": "2.880929532058879"}, "one-sided (less)", "Holm first step (α/m)", {"f": "12.88092953205888"}],
+        ["Dose 2", "obs", {"f": "2.92494431441425"}, {"f": "3.715866064063747"}, 30, {"f": "2.618233420131501"}, "one-sided (less)", "Holm first step (α/m)", {"f": "12.6182334201315"}],
+        ["Dose 2", "cons", {"f": "3.669581763421978"}, {"f": "4.661857758046793"}, 3, {"f": "14.83093924341577"}, "one-sided (less)", "Holm first step (α/m)", {"f": "24.83093924341577"}],
+        ["Dose 2", "cons", {"f": "3.669581763421978"}, {"f": "4.661857758046793"}, 4, {"f": "11.1248818847992"}, "one-sided (less)", "Holm first step (α/m)", {"f": "21.1248818847992"}],
+        ["Dose 2", "cons", {"f": "3.669581763421978"}, {"f": "4.661857758046793"}, 5, {"f": "9.324303530346258"}, "one-sided (less)", "Holm first step (α/m)", {"f": "19.32430353034626"}],
+        ["Dose 2", "cons", {"f": "3.669581763421978"}, {"f": "4.661857758046793"}, 6, {"f": "8.204168337630371"}, "one-sided (less)", "Holm first step (α/m)", {"f": "18.20416833763037"}],
+        ["Dose 2", "cons", {"f": "3.669581763421978"}, {"f": "4.661857758046793"}, 8, {"f": "6.82560608276451"}, "one-sided (less)", "Holm first step (α/m)", {"f": "16.82560608276451"}],
+        ["Dose 2", "cons", {"f": "3.669581763421978"}, {"f": "4.661857758046793"}, 10, {"f": "5.975749000978449"}, "one-sided (less)", "Holm first step (α/m)", {"f": "15.97574900097845"}],
+        ["Dose 2", "cons", {"f": "3.669581763421978"}, {"f": "4.661857758046793"}, 12, {"f": "5.383055649048389"}, "one-sided (less)", "Holm first step (α/m)", {"f": "15.38305564904839"}],
+        ["Dose 2", "cons", {"f": "3.669581763421978"}, {"f": "4.661857758046793"}, 15, {"f": "4.754558560499566"}, "one-sided (less)", "Holm first step (α/m)", {"f": "14.75455856049957"}],
+        ["Dose 2", "cons", {"f": "3.669581763421978"}, {"f": "4.661857758046793"}, 20, {"f": "4.068776463339801"}, "one-sided (less)", "Holm first step (α/m)", {"f": "14.0687764633398"}],
+        ["Dose 2", "cons", {"f": "3.669581763421978"}, {"f": "4.661857758046793"}, 25, {"f": "3.614361620646507"}, "one-sided (less)", "Holm first step (α/m)", {"f": "13.61436162064651"}],
+        ["Dose 2", "cons", {"f": "3.669581763421978"}, {"f": "4.661857758046793"}, 30, {"f": "3.284787872216493"}, "one-sided (less)", "Holm first step (α/m)", {"f": "13.28478787221649"}],
+        ["Dose 3", "obs", {"f": "5.03747133234944"}, {"f": "3.715866064063747"}, 3, {"f": "15.86821687983609"}, "one-sided (less)", "Holm first step (α/m)", {"f": "25.86821687983609"}],
+        ["Dose 3", "obs", {"f": "5.03747133234944"}, {"f": "3.715866064063747"}, 4, {"f": "11.83432900488561"}, "one-sided (less)", "Holm first step (α/m)", {"f": "21.83432900488561"}],
+        ["Dose 3", "obs", {"f": "5.03747133234944"}, {"f": "3.715866064063747"}, 5, {"f": "9.894464056869262"}, "one-sided (less)", "Holm first step (α/m)", {"f": "19.89446405686926"}],
+        ["Dose 3", "obs", {"f": "5.03747133234944"}, {"f": "3.715866064063747"}, 6, {"f": "8.694141540346932"}, "one-sided (less)", "Holm first step (α/m)", {"f": "18.69414154034693"}],
+        ["Dose 3", "obs", {"f": "5.03747133234944"}, {"f": "3.715866064063747"}, 8, {"f": "7.223046149356531"}, "one-sided (less)", "Holm first step (α/m)", {"f": "17.22304614935653"}],
+        ["Dose 3", "obs", {"f": "5.03747133234944"}, {"f": "3.715866064063747"}, 10, {"f": "6.319103704674179"}, "one-sided (less)", "Holm first step (α/m)", {"f": "16.31910370467418"}],
+        ["Dose 3", "obs", {"f": "5.03747133234944"}, {"f": "3.715866064063747"}, 12, {"f": "5.689837130420419"}, "one-sided (less)", "Holm first step (α/m)", {"f": "15.68983713042042"}],
+        ["Dose 3", "obs", {"f": "5.03747133234944"}, {"f": "3.715866064063747"}, 15, {"f": "5.023453075865638"}, "one-sided (less)", "Holm first step (α/m)", {"f": "15.02345307586564"}],
+        ["Dose 3", "obs", {"f": "5.03747133234944"}, {"f": "3.715866064063747"}, 20, {"f": "4.297237891889114"}, "one-sided (less)", "Holm first step (α/m)", {"f": "14.29723789188911"}],
+        ["Dose 3", "obs", {"f": "5.03747133234944"}, {"f": "3.715866064063747"}, 25, {"f": "3.816477131775493"}, "one-sided (less)", "Holm first step (α/m)", {"f": "13.81647713177549"}],
+        ["Dose 3", "obs", {"f": "5.03747133234944"}, {"f": "3.715866064063747"}, 30, {"f": "3.467987561983453"}, "one-sided (less)", "Holm first step (α/m)", {"f": "13.46798756198345"}],
+        ["Dose 3", "cons", {"f": "6.319919611410589"}, {"f": "4.661857758046793"}, 3, {"f": "19.90797533932964"}, "one-sided (less)", "Holm first step (α/m)", {"f": "29.90797533932964"}],
+        ["Dose 3", "cons", {"f": "6.319919611410589"}, {"f": "4.661857758046793"}, 4, {"f": "14.84713322050397"}, "one-sided (less)", "Holm first step (α/m)", {"f": "24.84713322050397"}],
+        ["Dose 3", "cons", {"f": "6.319919611410589"}, {"f": "4.661857758046793"}, 5, {"f": "12.41341405475367"}, "one-sided (less)", "Holm first step (α/m)", {"f": "22.41341405475367"}],
+        ["Dose 3", "cons", {"f": "6.319919611410589"}, {"f": "4.661857758046793"}, 6, {"f": "10.90751132862359"}, "one-sided (less)", "Holm first step (α/m)", {"f": "20.90751132862358"}],
+        ["Dose 3", "cons", {"f": "6.319919611410589"}, {"f": "4.661857758046793"}, 8, {"f": "9.061901895162087"}, "one-sided (less)", "Holm first step (α/m)", {"f": "19.06190189516209"}],
+        ["Dose 3", "cons", {"f": "6.319919611410589"}, {"f": "4.661857758046793"}, 10, {"f": "7.927832198914308"}, "one-sided (less)", "Holm first step (α/m)", {"f": "17.92783219891431"}],
+        ["Dose 3", "cons", {"f": "6.319919611410589"}, {"f": "4.661857758046793"}, 12, {"f": "7.13836583750939"}, "one-sided (less)", "Holm first step (α/m)", {"f": "17.13836583750939"}],
+        ["Dose 3", "cons", {"f": "6.319919611410589"}, {"f": "4.661857758046793"}, 15, {"f": "6.302332562626639"}, "one-sided (less)", "Holm first step (α/m)", {"f": "16.30233256262664"}],
+        ["Dose 3", "cons", {"f": "6.319919611410589"}, {"f": "4.661857758046793"}, 20, {"f": "5.391236244550561"}, "one-sided (less)", "Holm first step (α/m)", {"f": "15.39123624455056"}],
+        ["Dose 3", "cons", {"f": "6.319919611410589"}, {"f": "4.661857758046793"}, 25, {"f": "4.788082567679576"}, "one-sided (less)", "Holm first step (α/m)", {"f": "14.78808256767958"}],
+        ["Dose 3", "cons", {"f": "6.319919611410589"}, {"f": "4.661857758046793"}, 30, {"f": "4.350873912543955"}, "one-sided (less)", "Holm first step (α/m)", {"f": "14.35087391254396"}]
+       ]
+      },
+      {
+       "name": "descriptives",
+       "columns": [
+        ["group", "string"],
+        ["n", "numeric"],
+        ["mean", "numeric"],
+        ["sd", "numeric"],
+        ["se", "numeric"],
+        ["ci95_mean_lower", "numeric"],
+        ["ci95_mean_upper", "numeric"],
+        ["median", "numeric"],
+        ["mad_scaled", "numeric"],
+        ["min", "numeric"],
+        ["max", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 12, {"f": "101.7166666666667"}, {"f": "3.715866064063747"}, {"f": "1.0726781361799"}, {"f": "99.35571800737996"}, {"f": "104.0776153259534"}, {"f": "101.54"}, {"f": "4.017846000000012"}, {"f": "96.29"}, {"f": "107.65"}],
+        ["Dose 1", 18, {"f": "98.105"}, {"f": "3.788953370926967"}, {"f": "0.8930648740606955"}, {"f": "96.220797816691"}, {"f": "99.989202183309"}, {"f": "98.93"}, {"f": "0.3632369999999962"}, {"f": "83.0"}, {"f": "99.82"}],
+        ["Dose 2", 12, {"f": "86.35416666666667"}, {"f": "2.92494431441425"}, {"f": "0.8443586936458664"}, {"f": "84.49574571215776"}, {"f": "88.21258762117559"}, {"f": "86.05"}, {"f": "3.876999000000003"}, {"f": "81.21"}, {"f": "90.16"}],
+        ["Dose 3", 12, {"f": "69.95916666666668"}, {"f": "5.03747133234944"}, {"f": "1.454192714883486"}, {"f": "66.75851008129474"}, {"f": "73.1598232520386"}, {"f": "69.31"}, {"f": "4.736907"}, {"f": "61.36"}, {"f": "79.9"}]
+       ]
+      },
+      {
+       "name": "warnings",
+       "columns": [
+        ["warning", "string"]
+       ],
+       "rows": [
+        ["Primary method Dunnett assumes equal variances; it is invalid when the max/min variance ratio exceeds about 4. Welch is the recommended default."],
+        ["Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method."],
+        ["2 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method."],
+        ["'Dose 1': isolated value (gap 15.5 ≥ relevant gap 10; calibrated p = 0.000999); split 1|17 between 83 and 98.5. The mean may not be a meaningful summary of this group: report its individual values and look for a technical or biological cause."],
+        ["1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded."],
+        ["With the block as experimental unit the conclusion (H0: Δ = 0) changes for: Dose 1. The primary result depends on assuming independence."],
+        ["One-sided tests (less); bounds are one-sided too. Valid only if the direction was fixed before seeing the data."]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
