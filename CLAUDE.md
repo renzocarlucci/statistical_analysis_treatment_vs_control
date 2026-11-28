@@ -1,0 +1,109 @@
+# CLAUDE.md
+
+Guidance for Claude Code in this repository.
+
+## Your role
+Design decisions are made in a separate claude.ai design session. They arrive here as handoff prompts: goal, files, acceptance criteria, tests to run, invariants, commit granularity.
+- Implement exactly what the handoff asks.
+- If the handoff is ambiguous, or meeting it would break an invariant below, stop and report. Never improvise a statistical change.
+- End every handoff with a report: `git log --oneline` of the new commits, `git diff --stat` against the starting commit, and the full summary lines of every test command the handoff names (passed/skipped/failed counts).
+- A skipped test is not a passed test. Report every skip.
+
+## What this is
+`vsctrl` is a Python package and CLI for a continuous response in a one-factor design: k−1 treatments against one control, optionally with blocks (day/batch/plate). It is driven by a pre-specified analysis plan (YAML). Read before changing behaviour:
+- `docs/user_guide.md`: commands, plan reference, outputs, Python API.
+- `docs/guia_pipeline_estadistico.md`: statistical rationale; limitations in §6.
+- `docs/design_v3_proposal.md`: the v3 design.
+- `CHANGELOG.md`: what v3 corrected relative to v2; the pinned error rates.
+
+## Environment
+WSL, conda env `gaided_stat`, Python 3.11.
+
+    conda activate gaided_stat
+    python -m pip install -e . --no-deps --no-build-isolation
+
+Never install or upgrade packages in this env without a handoff that says so (the editable install uses --no-deps on purpose).
+
+## Tests
+    pytest                                    # fast suite; must pass after every commit
+    VSCTRL_REGRESSION_DATA=/mnt/d/Investigacion/MedChem/Epilepsia/Calcium_Channels/ChEMBL/procesado/Candidates_cav31_32/analisis_estadistico/v3/data pytest -m regression
+    pytest --runslow                          # Monte Carlo pins, several minutes
+    pytest tests/test_blocks.py::test_confounding_detected   # a single test
+
+- `-m regression` selects only `test_regression_cav3[cav31|cav32]`. The synthetic v2 comparison (`test_regression_synthetic`) is not marked and runs in plain `pytest`.
+- The study-data cases skip when `VSCTRL_REGRESSION_DATA` is unset. Use the v3/data folder above: its files are the ones the runs analysed (the SHA-256s match the run manifests). The cav3*.xlsx files one level up are different files.
+- `--runslow` is required whenever a change touches inference.py, precision.py, blocks.py, diagnostics.py, rng.py or pipeline.py.
+- `--runslow` is a custom option defined in `tests/conftest.py`.
+
+Synthetic end-to-end demo:
+
+    python examples/make_demo_data.py ~/vsctrl_demo
+    vsctrl validate examples/plan_demo.yaml --data ~/vsctrl_demo/demo_data_long.xlsx
+    vsctrl analyze  examples/plan_demo.yaml --data ~/vsctrl_demo/demo_data_long.xlsx --all-sensitivities
+
+Run outputs go to `runs/` (gitignored).
+
+## Architecture
+Data flow: CLI → plan → run orchestration → per-family analysis → reports.
+
+Module dependencies (internal imports only):
+- Leaf modules: rng, io, inference, plots, template.
+- diagnostics → io; blocks → inference; precision → inference.
+- plan → io (+ lazy diagnostics); validate → io (+ lazy plan._as_date); report → (lazy plan.get).
+- pipeline → blocks, diagnostics, inference, io, precision, rng.
+- families → pipeline, diagnostics, blocks, io, plan, plots, report, rng, validate.
+- assistant → io, plan; cli → families, io, plan, assistant, template, validate.
+
+Modules:
+- `cli.py`: subcommands plan, template, validate, analyze. `CLI_TO_PLAN` maps CLI options to plan keys. An option that contradicts the plan is an error (`plan.cli_conflicts`).
+- `plan.py`: the single source of truth for analysis choices.
+  - `DEFAULT_PLAN` is the schema: unknown keys are rejected; `REQUIRED` marks mandatory keys.
+  - `resolve_run()` returns a `RunSpec` with the effective config dict and the run label: PRIMARY / PRIMARY (PLAN WRITTEN AFTER DATA WERE SEEN) / SENSITIVITY[ (POST HOC)] / EXPLORATORY.
+  - `NOT_OVERRIDABLE` sections cannot be overridden.
+  - Pre-declared sensitivities are either built-in names (`BUILTIN_SENSITIVITY`, computed inside every run) or dicts with `override` (run as separate SENSITIVITY runs).
+- `families.py: run()`: the orchestrator.
+  - Loads inputs, checks label consistency, validates the data against the plan.
+  - Applies the α scope across families and calls `pipeline.analyze_family` once per family.
+  - Writes a new run folder `runs/<timestamp>_<label>_<planhash>/` containing the manifest, plan copy, one Excel file per family, figures, interpretation.txt, report.html and an optional R script.
+- `pipeline.py: analyze_family()`: one family's analysis. Returns a `FamilyResult`: primary table, `tables` (= the Excel sheets), warnings, plot data.
+- `report.py`, `plots.py`, `template.py`, `assistant.py`: outputs, the Excel data template, and the interactive plan questionnaire.
+
+External interfaces:
+- The Excel sheet names and column names are read by scripts outside this repo, e.g. the Cav3 presentation reads `comparisons.p_adj`, `concordance.p_adj_brunner_munzel`, `sens_flagged.p_adj_sensitivity`, `variances_global`. Renaming a sheet or column is a breaking change and needs a handoff that says so.
+- Warnings are free-text strings, in a list that is passed into `diagnostics.gaps`, `diagnostics.colocation` and `blocks.block_design` and appended to in `pipeline.analyze_family`. Their text and order appear in interpretation.txt and report.html.
+
+## Invariants
+A change that breaks one of these is not a refactor: stop and report.
+
+1. **Numbers unchanged.** `pytest -m regression` reproduces frozen v2 (two-sided) on cav31/cav32:
+   - rel 1e-10 for descriptives, variances, Welch Δ/SE/df/t, permutation p, Welch ANOVA and precision;
+   - Dunnett adjusted p within atol 1e-3;
+   - MDE rel 1e-8.
+   Max-t and calibrated normality are not compared with v2. They are protected only by invariant 3 and the slow pins.
+2. **Pinned slow tests (`--runslow`).**
+   - Holm FWER under SDs 1:10: 0.0544 two-sided, 0.0514 greater, 0.0512 less.
+   - Holm FWER with equal SDs: 0.0354 / 0.0333.
+   - max-t FWER: 0.0467 / 0.0433.
+   - max-t coverage: 0.9317 greater, 0.9350 two-sided.
+   Never edit a pin, a tolerance or a Monte Carlo R to make a test pass. A change that moves a pin is a statistical change: it is decided in the design session and recorded in CHANGELOG.md.
+3. **Random streams.** Every component draws from `Streams.get(name)` or `.child(prefix)` (rng.py). The stream key is crc32(prefix + name), so names are part of the results.
+   - Never rename, re-prefix or merge a stream, and never change the order or number of draws within one.
+   - Current names in `analyze_family`: child `family=<name>`, then `normality`, `method:<method>`, `sens:flagged`, `sens:excluded`, `colocation`, `precision`.
+   - Known exceptions, which stay as they are unless a handoff says otherwise: `diagnostics.gaps` gets the raw seed (no stream); plots use fixed `default_rng(0)` / `default_rng(1)` for jitter; precision uses n_sim = min(n_sim.maxt, 10000).
+4. **Sidedness is consistent everywhere.** With direction greater/less, all of these are one-sided: individual and simultaneous bounds, the Holm-vs-bound check, the max compatible effect, negligibility (family-wise TOST) and the precision table. The table in the `inference.py` docstring is the spec.
+5. **Diagnostics never select the primary method.**
+6. **The plan always wins.**
+   - A CLI option that contradicts the plan is an error.
+   - Deviations go only through `--override key=value --reason "..."` and are labelled SENSITIVITY.
+   - `NOT_OVERRIDABLE` stays not overridable. Unknown plan keys are errors.
+7. **Run folders are never overwritten.** `new_run_dir` always creates a fresh folder. The manifest records the plan SHA-256, data SHA-256s, versions, seed and git commit; do not drop or weaken any of these. A run meant to be kept must come from a clean, committed tree: "+dirty" in the manifest means the run cannot be reproduced.
+8. **`legacy/` is frozen.** `welch_vs_control_v2.py` is the reference for `tests/test_regression_v2.py`. Never edit legacy files.
+9. **No study data or run outputs in the repo** (see .gitignore). Never write into the study folders or the `VSCTRL_REGRESSION_DATA` folder; read them only.
+10. **All user-facing text in English**: outputs, sheet and column names, labels, figures, warnings. v2 Spanish column names stay accepted on input (`io.py` aliases).
+
+## Commits
+- Small and focused: one logical change per commit.
+- Imperative subject line of at most 72 characters. The body says what changed, why, and which test commands ran.
+- A refactor commit changes no behaviour. It may add tests; it may not loosen existing tests or pins.
+- End every commit message with the attribution lines your session provides.
+- Do not push unless asked. Never commit run outputs, study data or CLAUDE.local.md.
