@@ -82,6 +82,12 @@
    "family_warnings": [
     {
      "family": null,
+     "codes": [
+      "METHOD_DISCORDANT",
+      "INFER_HOLM_BOUND_ZERO",
+      "DIAG_ROBUST_Z_FLAGGED",
+      "SENS_EXCLUDED_CHANGES"
+     ],
      "warnings": [
       "The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Compound D. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 4.43 > 4.)",
       "Holm declares significant but the two-sided Bonferroni simultaneous interval does not exclude 0 for: Compound D. A consequence of Holm being more powerful; pre-specify max-t for decisions and bounds that always agree.",
@@ -708,6 +714,10 @@
    "family_warnings": [
     {
      "family": null,
+     "codes": [
+      "DIAG_ROBUST_Z_FLAGGED",
+      "BLOCK_WITHIN_CHANGES"
+     ],
      "warnings": [
       "1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
       "With the block as experimental unit the conclusion (H0: Δ = 0) changes for: Compound D. The primary result depends on assuming independence."

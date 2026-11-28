@@ -98,6 +98,21 @@
    "family_warnings": [
     {
      "family": "HEK",
+     "codes": [
+      "DIAG_SMALL_N",
+      "DIAG_NORMALITY_DOUBTFUL",
+      "DIAG_QQ_ENVELOPE",
+      "DIAG_GAP_SINGLE_VALUE",
+      "DIAG_GAP_SINGLE_VALUE",
+      "DIAG_GAP_MEAN_NOT_MEANINGFUL",
+      "METHOD_DISCORDANT",
+      "SENS_FLAGGED_CHANGES",
+      "DIAG_ROBUST_Z_FLAGGED",
+      "BLOCK_WITHIN_CHANGES",
+      "DIAG_COLOCATION",
+      "INFER_ONE_SIDED",
+      "INFER_NO_DELTA"
+     ],
      "warnings": [
       "Some group has n < 5: diagnostics are almost blind and only very large effects are detectable.",
       "Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method.",
@@ -116,6 +131,18 @@
     },
     {
      "family": "CHO",
+     "codes": [
+      "DIAG_SMALL_N",
+      "DIAG_NORMALITY_DOUBTFUL",
+      "DIAG_QQ_ENVELOPE",
+      "DIAG_GAP_SINGLE_VALUE",
+      "METHOD_DISCORDANT",
+      "SENS_FLAGGED_KEPT_ALL",
+      "SENS_FLAGGED_CHANGES",
+      "DIAG_ROBUST_Z_FLAGGED",
+      "INFER_ONE_SIDED",
+      "INFER_NO_DELTA"
+     ],
      "warnings": [
       "Some group has n < 5: diagnostics are almost blind and only very large effects are detectable.",
       "Normality doubtful (calibrated Shapiro p = 0.00599). Look at the Q–Q plot and the concordance sheet; do not change the primary method.",

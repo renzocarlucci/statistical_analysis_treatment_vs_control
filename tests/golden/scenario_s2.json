@@ -29,6 +29,20 @@
    "family_warnings": [
     {
      "family": null,
+     "codes": [
+      "DIAG_OUT_OF_RANGE",
+      "DIAG_NORMALITY_DOUBTFUL",
+      "DIAG_QQ_ENVELOPE",
+      "DIAG_GAP_SINGLE_VALUE",
+      "DIAG_GAP_SINGLE_VALUE",
+      "DIAG_GAP_MEAN_NOT_MEANINGFUL",
+      "DIAG_GAP_SINGLE_VALUE",
+      "METHOD_DISCORDANT",
+      "DIAG_ROBUST_Z_FLAGGED",
+      "BLOCK_NONE",
+      "DIAG_COLOCATION",
+      "INFER_NO_DELTA"
+     ],
      "warnings": [
       "'Drug 3': 1 value(s) outside [0, 100]. Check how the response is computed (e.g. drift or run-up producing negative % inhibition).",
       "Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method.",

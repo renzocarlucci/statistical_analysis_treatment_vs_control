@@ -72,6 +72,14 @@
    "family_warnings": [
     {
      "family": null,
+     "codes": [
+      "DIAG_NORMALITY_DOUBTFUL",
+      "DIAG_QQ_ENVELOPE",
+      "DIAG_GAP_MEAN_NOT_MEANINGFUL",
+      "DIAG_ROBUST_Z_FLAGGED",
+      "BLOCK_WITHIN_CHANGES",
+      "INFER_ONE_SIDED"
+     ],
      "warnings": [
       "Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method.",
       "2 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method.",
