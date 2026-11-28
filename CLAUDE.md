@@ -51,7 +51,8 @@ Run outputs go to `runs/` (gitignored).
 Data flow: CLI → plan → run orchestration → per-family analysis → reports.
 
 Module dependencies (internal imports only):
-- Leaf modules: rng, io, inference, plots, template.
+- Leaf modules: rng, io, warn, plots, template.
+- warn is imported by inference, diagnostics, blocks, plan, validate, pipeline and families.
 - diagnostics → io; blocks → inference; precision → inference.
 - plan → io (+ lazy diagnostics); validate → io (+ lazy plan._as_date); report → (lazy plan.get).
 - pipeline → blocks, diagnostics, inference, io, precision, rng.
@@ -74,7 +75,9 @@ Modules:
 
 External interfaces:
 - The Excel sheet names and column names are read by scripts outside this repo, e.g. the Cav3 presentation reads `comparisons.p_adj`, `concordance.p_adj_brunner_munzel`, `sens_flagged.p_adj_sensitivity`, `variances_global`. Renaming a sheet or column is a breaking change and needs a handoff that says so.
-- Warnings are free-text strings, in a list that is passed into `diagnostics.gaps`, `diagnostics.colocation` and `blocks.block_design` and appended to in `pipeline.analyze_family`. Their text and order appear in interpretation.txt and report.html.
+- Warnings are `warn.RunWarning(code, message, family, treatments)`, in lists that are passed into `diagnostics.check_range`, `diagnostics.gaps`, `diagnostics.colocation` and `blocks.block_design` and appended to in `pipeline.analyze_family` (run level: `plan.validate_plan`, `validate.validate_data`, `families.run`). Select warnings by `code`, never by text.
+  - A new warning needs a code in `warn.CODES` (prefixed by origin) and, unless a golden snapshot records it, a trigger test in `tests/test_warning_codes.py` listed in `TRIGGERED`. The meta-test there checks that snapshots and trigger tests cover CODES exactly.
+  - Messages (text and order) appear in interpretation.txt, report.html and the Excel warnings sheet, and are part of the golden snapshots, together with each family's codes. Changing a message or a code is a behaviour change.
 
 ## Invariants
 A change that breaks one of these is not a refactor: stop and report.
