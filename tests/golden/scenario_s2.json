@@ -121,6 +121,9 @@
     "Co-location chance probability of the most-flagged row: 0.006",
     "",
     "WARNINGS",
+    " Affects a conclusion:",
+    " - The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Drug 2. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 13.1 > 4.)",
+    " Assumptions and data quality:",
     " - 'Drug 3': 1 value(s) outside [0, 100]. Check how the response is computed (e.g. drift or run-up producing negative % inhibition).",
     " - Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method.",
     " - 15 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method.",
@@ -128,10 +131,10 @@
     " - 'Drug 1': isolated value (calibrated p = 0.000999); split 7|1 between 41 and 70. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause.",
     " - 'Drug 2': two clusters (calibrated p = 0.000999); split 6|4 between 27.8 and 68.8. The mean may not be a meaningful summary of this group: report its individual values and look for a technical or biological cause.",
     " - 'Drug 3': isolated value (calibrated p = 0.000999); split 7|1 between 25.2 and 112. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause.",
-    " - The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Drug 2. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 13.1 > 4.)",
     " - 7 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
-    " - No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified.",
     " - CO-LOCATION: 4 of 7 flagged values sit in the same spreadsheet row (5: Drug 1, Drug 2, Drug 3, Vehicle); chance probability ≈ 0.006. Look for a common technical cause in that session.",
+    " Design and context:",
+    " - No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified.",
     " - No δ: 'inactive' cannot be distinguished from 'inconclusive', and relevance cannot be decided.",
     "",
     "CHECKLIST BEFORE REPORTING",
@@ -560,21 +563,23 @@
       {
        "name": "warnings",
        "columns": [
-        ["warning", "string"]
+        ["warning", "string"],
+        ["code", "string"],
+        ["category", "string"]
        ],
        "rows": [
-        ["'Drug 3': 1 value(s) outside [0, 100]. Check how the response is computed (e.g. drift or run-up producing negative % inhibition)."],
-        ["Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method."],
-        ["15 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method."],
-        ["'Vehicle': isolated value (calibrated p = 0.000999); split 7|1 between 23 and 45. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause."],
-        ["'Drug 1': isolated value (calibrated p = 0.000999); split 7|1 between 41 and 70. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause."],
-        ["'Drug 2': two clusters (calibrated p = 0.000999); split 6|4 between 27.8 and 68.8. The mean may not be a meaningful summary of this group: report its individual values and look for a technical or biological cause."],
-        ["'Drug 3': isolated value (calibrated p = 0.000999); split 7|1 between 25.2 and 112. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause."],
-        ["The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Drug 2. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 13.1 > 4.)"],
-        ["7 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded."],
-        ["No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified."],
-        ["CO-LOCATION: 4 of 7 flagged values sit in the same spreadsheet row (5: Drug 1, Drug 2, Drug 3, Vehicle); chance probability ≈ 0.006. Look for a common technical cause in that session."],
-        ["No δ: 'inactive' cannot be distinguished from 'inconclusive', and relevance cannot be decided."]
+        ["The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Drug 2. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 13.1 > 4.)", "METHOD_DISCORDANT", "conclusion"],
+        ["'Drug 3': 1 value(s) outside [0, 100]. Check how the response is computed (e.g. drift or run-up producing negative % inhibition).", "DIAG_OUT_OF_RANGE", "assumption"],
+        ["Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method.", "DIAG_NORMALITY_DOUBTFUL", "assumption"],
+        ["15 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method.", "DIAG_QQ_ENVELOPE", "assumption"],
+        ["'Vehicle': isolated value (calibrated p = 0.000999); split 7|1 between 23 and 45. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause.", "DIAG_GAP_SINGLE_VALUE", "assumption"],
+        ["'Drug 1': isolated value (calibrated p = 0.000999); split 7|1 between 41 and 70. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause.", "DIAG_GAP_SINGLE_VALUE", "assumption"],
+        ["'Drug 2': two clusters (calibrated p = 0.000999); split 6|4 between 27.8 and 68.8. The mean may not be a meaningful summary of this group: report its individual values and look for a technical or biological cause.", "DIAG_GAP_MEAN_NOT_MEANINGFUL", "assumption"],
+        ["'Drug 3': isolated value (calibrated p = 0.000999); split 7|1 between 25.2 and 112. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause.", "DIAG_GAP_SINGLE_VALUE", "assumption"],
+        ["7 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.", "DIAG_ROBUST_Z_FLAGGED", "assumption"],
+        ["CO-LOCATION: 4 of 7 flagged values sit in the same spreadsheet row (5: Drug 1, Drug 2, Drug 3, Vehicle); chance probability ≈ 0.006. Look for a common technical cause in that session.", "DIAG_COLOCATION", "assumption"],
+        ["No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified.", "BLOCK_NONE", "context"],
+        ["No δ: 'inactive' cannot be distinguished from 'inconclusive', and relevance cannot be decided.", "INFER_NO_DELTA", "context"]
        ]
       }
      ]

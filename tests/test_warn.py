@@ -73,3 +73,15 @@ def test_category_is_a_read_only_property_from_codes():
         RunWarning("BLOCK_NONE", "x", category="conclusion")
     with pytest.raises(AttributeError):
         w.category = "context"
+
+
+def test_warnings_grouped_by_category_in_display_order():
+    from vsctrl import report
+    ws = [RunWarning("BLOCK_NONE", "c1"), RunWarning("DIAG_SMALL_N", "a1"), RunWarning("METHOD_DISCORDANT", "k1"),
+          RunWarning("INFER_ONE_SIDED", "c2"), RunWarning("SENS_FLAGGED_CHANGES", "k2")]
+    assert [(h, [w.message for w in g]) for h, g in report.group_warnings(ws)] == [
+        ("Affects a conclusion", ["k1", "k2"]), ("Assumptions and data quality", ["a1"]),
+        ("Design and context", ["c1", "c2"])]
+    assert [h for h, _ in report.group_warnings(ws[:1])] == ["Design and context"]     # empty headings omitted
+    assert report.warning_section("WARNINGS", ws[:2]) == [
+        "", "WARNINGS", " Assumptions and data quality:", " - a1", " Design and context:", " - c1"]

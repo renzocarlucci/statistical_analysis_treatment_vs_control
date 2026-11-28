@@ -159,10 +159,12 @@
     "Blocks: 6 | ICC ≈ 0.412 | design effect ≈ 1.4",
     "",
     "WARNINGS",
+    " Affects a conclusion:",
     " - The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Compound D. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 4.43 > 4.)",
     " - Holm declares significant but the two-sided Bonferroni simultaneous interval does not exclude 0 for: Compound D. A consequence of Holm being more powerful; pre-specify max-t for decisions and bounds that always agree.",
-    " - 1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
     " - Including the technically excluded measurements CHANGES the conclusion for: Compound D. The exclusions are decisive here: report them and their documented cause.",
+    " Assumptions and data quality:",
+    " - 1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
     "",
     "CHECKLIST BEFORE REPORTING",
     " [ ] What is one n? Independent units, or measurements within the same day/batch?",
@@ -696,13 +698,15 @@
       {
        "name": "warnings",
        "columns": [
-        ["warning", "string"]
+        ["warning", "string"],
+        ["code", "string"],
+        ["category", "string"]
        ],
        "rows": [
-        ["The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Compound D. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 4.43 > 4.)"],
-        ["Holm declares significant but the two-sided Bonferroni simultaneous interval does not exclude 0 for: Compound D. A consequence of Holm being more powerful; pre-specify max-t for decisions and bounds that always agree."],
-        ["1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded."],
-        ["Including the technically excluded measurements CHANGES the conclusion for: Compound D. The exclusions are decisive here: report them and their documented cause."]
+        ["The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Compound D. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 4.43 > 4.)", "METHOD_DISCORDANT", "conclusion"],
+        ["Holm declares significant but the two-sided Bonferroni simultaneous interval does not exclude 0 for: Compound D. A consequence of Holm being more powerful; pre-specify max-t for decisions and bounds that always agree.", "INFER_HOLM_BOUND_ZERO", "conclusion"],
+        ["Including the technically excluded measurements CHANGES the conclusion for: Compound D. The exclusions are decisive here: report them and their documented cause.", "SENS_EXCLUDED_CHANGES", "conclusion"],
+        ["1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.", "DIAG_ROBUST_Z_FLAGGED", "assumption"]
        ]
       }
      ]
@@ -794,8 +798,10 @@
     "Blocks: 6 | ICC ≈ 0.412 | design effect ≈ 1.4",
     "",
     "WARNINGS",
-    " - 1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
+    " Affects a conclusion:",
     " - With the block as experimental unit the conclusion (H0: Δ = 0) changes for: Compound D. The primary result depends on assuming independence.",
+    " Assumptions and data quality:",
+    " - 1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
     "",
     "CHECKLIST BEFORE REPORTING",
     " [ ] What is one n? Independent units, or measurements within the same day/batch?",
@@ -1331,11 +1337,13 @@
       {
        "name": "warnings",
        "columns": [
-        ["warning", "string"]
+        ["warning", "string"],
+        ["code", "string"],
+        ["category", "string"]
        ],
        "rows": [
-        ["1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded."],
-        ["With the block as experimental unit the conclusion (H0: Δ = 0) changes for: Compound D. The primary result depends on assuming independence."]
+        ["With the block as experimental unit the conclusion (H0: Δ = 0) changes for: Compound D. The primary result depends on assuming independence.", "BLOCK_WITHIN_CHANGES", "conclusion"],
+        ["1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.", "DIAG_ROBUST_Z_FLAGGED", "assumption"]
        ]
       }
      ]

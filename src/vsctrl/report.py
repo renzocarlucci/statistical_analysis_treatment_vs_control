@@ -11,6 +11,28 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .warn import CATEGORIES
+
+
+def group_warnings(warnings) -> list:
+    """[(heading, warnings)] in CATEGORIES order. A heading with no warnings is
+    omitted; within a heading the original order is kept."""
+    return [(head, [w for w in warnings if w.category == cat]) for cat, head in CATEGORIES.items()
+            if any(w.category == cat for w in warnings)]
+
+
+def by_category(warnings) -> list:
+    """The warnings ordered by category (CATEGORIES order), then original order."""
+    return [w for _, ws in group_warnings(warnings) for w in ws]
+
+
+def warning_section(title, warnings) -> list:
+    """Text lines of a warnings section, grouped under category headings."""
+    L = ["", title]
+    for head, ws in group_warnings(warnings):
+        L += [f" {head}:"] + [f" - {w.message}" for w in ws]
+    return L
+
 README_SHEET = [
     ("run", "Run label, plan hash and date, data hashes, overrides, versions, seed.",
      "Paste into the analysis record. Only a PRIMARY run is the pre-specified result; "
@@ -103,7 +125,7 @@ def interpretation_lines(fr, label):
                      f"{'|Δ|' if cfg.direction == 'two-sided' else 'the effect'} ≤ {_fmt(r['max_compatible_effect'])}.")
     L += [""] + fr.extras
     if fr.warnings:
-        L += ["", "WARNINGS"] + [f" - {w.message}" for w in fr.warnings]
+        L += warning_section("WARNINGS", fr.warnings)
     return [l for l in L]
 
 
@@ -124,7 +146,10 @@ def write_excel(path, fr, manifest_rows, diff, warnings_all):
         for name, t in fr.tables.items():
             idx = name == "block_table"
             t.to_excel(w, sheet_name=name[:31], index=idx, inf_rep="inf")
-        pd.DataFrame({"warning": [w.message for w in warnings_all]}).to_excel(w, sheet_name="warnings", index=False)
+        ws = by_category(warnings_all)
+        pd.DataFrame({"warning": [x.message for x in ws], "code": [x.code for x in ws],
+                      "category": [x.category for x in ws]},
+                     columns=["warning", "code", "category"]).to_excel(w, sheet_name="warnings", index=False)
 
 
 def write_interpretation(path, header_lines, fam_results, label, diff, global_warnings):
@@ -134,7 +159,7 @@ def write_interpretation(path, header_lines, fam_results, label, diff, global_wa
     for fr in fam_results:
         L += ["", "=" * 78] + interpretation_lines(fr, label)
     if global_warnings:
-        L += ["", "RUN-LEVEL WARNINGS"] + [f" - {w.message}" for w in global_warnings]
+        L += warning_section("RUN-LEVEL WARNINGS", global_warnings)
     L.append(CHECKLIST)
     Path(path).write_text("\n".join(L), encoding="utf-8")
 
@@ -180,9 +205,12 @@ def write_html(path, title, spec, manifest, diff, fam_results, figs, summary, gl
              "<p class='meta'>" + " · ".join(html.escape(f"{k}: {v}") for k, v in manifest.items()
                                              if k in ("created", "plan_sha256", "plan_date_written", "vsctrl_version", "seed")) + "</p>"]
     parts.append("<h2>Plan vs run</h2>" + (_table(diff) if len(diff) else "<p class='meta'>No differences: this run is the plan's analysis.</p>"))
-    allw = [w.message for w in global_warnings] + [f"[{fr.name}] {w.message}" if fr.name else w.message
-                                                 for fr in fam_results for w in fr.warnings]
-    parts.append("<h2>Warnings (read first)</h2>" + "".join(f"<div class='warn'>{html.escape(w)}</div>" for w in allw))
+    allw = [(w, w.message) for w in global_warnings] + [(w, f"[{fr.name}] {w.message}" if fr.name else w.message)
+                                                      for fr in fam_results for w in fr.warnings]
+    parts.append("<h2>Warnings (read first)</h2>" + "".join(
+        f"<h3>{html.escape(head)}</h3>" + "".join(f"<div class='warn'>{html.escape(text)}</div>"
+                                                  for w, text in allw if w.category == cat)
+        for cat, head in CATEGORIES.items() if any(w.category == cat for w, _ in allw)))
     if summary is not None:
         parts.append("<h2>Summary across families</h2>" + _table(summary))
     for fr in fam_results:

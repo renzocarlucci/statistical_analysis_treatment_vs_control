@@ -151,14 +151,18 @@
     "Blocks: 6 | ICC ≈ 0 | design effect ≈ 1",
     "",
     "WARNINGS",
+    " Affects a conclusion:",
+    " - With the block as experimental unit the conclusion (H0: Δ = 0) changes for: Dose 1. The primary result depends on assuming independence.",
+    " Assumptions and data quality:",
     " - Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method.",
     " - 2 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method.",
     " - 'Dose 1': isolated value (gap 15.5 ≥ relevant gap 10; calibrated p = 0.000999); split 1|17 between 83 and 98.5. The mean may not be a meaningful summary of this group: report its individual values and look for a technical or biological cause.",
     " - 1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
-    " - With the block as experimental unit the conclusion (H0: Δ = 0) changes for: Dose 1. The primary result depends on assuming independence.",
+    " Design and context:",
     " - One-sided tests (less); bounds are one-sided too. Valid only if the direction was fixed before seeing the data.",
     "",
     "RUN-LEVEL WARNINGS",
+    " Assumptions and data quality:",
     " - Primary method Dunnett assumes equal variances; it is invalid when the max/min variance ratio exceeds about 4. Welch is the recommended default.",
     "",
     "CHECKLIST BEFORE REPORTING",
@@ -626,16 +630,18 @@
       {
        "name": "warnings",
        "columns": [
-        ["warning", "string"]
+        ["warning", "string"],
+        ["code", "string"],
+        ["category", "string"]
        ],
        "rows": [
-        ["Primary method Dunnett assumes equal variances; it is invalid when the max/min variance ratio exceeds about 4. Welch is the recommended default."],
-        ["Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method."],
-        ["2 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method."],
-        ["'Dose 1': isolated value (gap 15.5 ≥ relevant gap 10; calibrated p = 0.000999); split 1|17 between 83 and 98.5. The mean may not be a meaningful summary of this group: report its individual values and look for a technical or biological cause."],
-        ["1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded."],
-        ["With the block as experimental unit the conclusion (H0: Δ = 0) changes for: Dose 1. The primary result depends on assuming independence."],
-        ["One-sided tests (less); bounds are one-sided too. Valid only if the direction was fixed before seeing the data."]
+        ["With the block as experimental unit the conclusion (H0: Δ = 0) changes for: Dose 1. The primary result depends on assuming independence.", "BLOCK_WITHIN_CHANGES", "conclusion"],
+        ["Primary method Dunnett assumes equal variances; it is invalid when the max/min variance ratio exceeds about 4. Welch is the recommended default.", "PLAN_DUNNETT_EQUAL_VARIANCES", "assumption"],
+        ["Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method.", "DIAG_NORMALITY_DOUBTFUL", "assumption"],
+        ["2 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method.", "DIAG_QQ_ENVELOPE", "assumption"],
+        ["'Dose 1': isolated value (gap 15.5 ≥ relevant gap 10; calibrated p = 0.000999); split 1|17 between 83 and 98.5. The mean may not be a meaningful summary of this group: report its individual values and look for a technical or biological cause.", "DIAG_GAP_MEAN_NOT_MEANINGFUL", "assumption"],
+        ["1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.", "DIAG_ROBUST_Z_FLAGGED", "assumption"],
+        ["One-sided tests (less); bounds are one-sided too. Valid only if the direction was fixed before seeing the data.", "INFER_ONE_SIDED", "context"]
        ]
       }
      ]

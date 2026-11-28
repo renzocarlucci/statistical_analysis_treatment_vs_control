@@ -106,9 +106,12 @@
     "",
     "",
     "WARNINGS",
+    " Affects a conclusion:",
     " - The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Compound D. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 4.43 > 4.)",
     " - Holm declares significant but the two-sided Bonferroni simultaneous interval does not exclude 0 for: Compound D. A consequence of Holm being more powerful; pre-specify max-t for decisions and bounds that always agree.",
+    " Assumptions and data quality:",
     " - 1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
+    " Design and context:",
     " - No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified.",
     "",
     "CHECKLIST BEFORE REPORTING",
@@ -552,13 +555,15 @@
       {
        "name": "warnings",
        "columns": [
-        ["warning", "string"]
+        ["warning", "string"],
+        ["code", "string"],
+        ["category", "string"]
        ],
        "rows": [
-        ["The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Compound D. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 4.43 > 4.)"],
-        ["Holm declares significant but the two-sided Bonferroni simultaneous interval does not exclude 0 for: Compound D. A consequence of Holm being more powerful; pre-specify max-t for decisions and bounds that always agree."],
-        ["1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded."],
-        ["No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified."]
+        ["The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Compound D. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 4.43 > 4.)", "METHOD_DISCORDANT", "conclusion"],
+        ["Holm declares significant but the two-sided Bonferroni simultaneous interval does not exclude 0 for: Compound D. A consequence of Holm being more powerful; pre-specify max-t for decisions and bounds that always agree.", "INFER_HOLM_BOUND_ZERO", "conclusion"],
+        ["1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.", "DIAG_ROBUST_Z_FLAGGED", "assumption"],
+        ["No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified.", "BLOCK_NONE", "context"]
        ]
       }
      ]
@@ -646,7 +651,9 @@
     "",
     "",
     "WARNINGS",
+    " Assumptions and data quality:",
     " - 1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
+    " Design and context:",
     " - No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified.",
     "",
     "CHECKLIST BEFORE REPORTING",
@@ -1092,11 +1099,13 @@
       {
        "name": "warnings",
        "columns": [
-        ["warning", "string"]
+        ["warning", "string"],
+        ["code", "string"],
+        ["category", "string"]
        ],
        "rows": [
-        ["1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded."],
-        ["No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified."]
+        ["1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.", "DIAG_ROBUST_Z_FLAGGED", "assumption"],
+        ["No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified.", "BLOCK_NONE", "context"]
        ]
       }
      ]
