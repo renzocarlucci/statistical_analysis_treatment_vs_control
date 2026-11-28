@@ -26,14 +26,18 @@ Never install or upgrade packages in this env without a handoff that says so (th
 
 ## Tests
     pytest                                    # fast suite; must pass after every commit
-    VSCTRL_REGRESSION_DATA=/mnt/d/Investigacion/MedChem/Epilepsia/Calcium_Channels/ChEMBL/procesado/Candidates_cav31_32/analisis_estadistico/v3/data pytest -m regression
+    VSCTRL_REGRESSION_DATA=/mnt/d/Investigacion/MedChem/Epilepsia/Calcium_Channels/ChEMBL/procesado/Candidates_cav31_32/analisis_estadistico/v3/data \
+    VSCTRL_GOLDEN_RUN=/mnt/d/Investigacion/MedChem/Epilepsia/Calcium_Channels/ChEMBL/procesado/Candidates_cav31_32/analisis_estadistico/v3/runs/20261128-141951_PRIMARY-PLAN-WRITTEN-AFTER-DATA-WERE-SEEN_ca86720b \
+    pytest -m regression                      # expect 3 passed, 0 skipped
     pytest --runslow                          # Monte Carlo pins, several minutes
     pytest tests/test_blocks.py::test_confounding_detected   # a single test
 
-- `-m regression` selects only `test_regression_cav3[cav31|cav32]`. The synthetic v2 comparison (`test_regression_synthetic`) is not marked and runs in plain `pytest`.
+- `-m regression` selects only `test_regression_cav3[cav31|cav32]` and `test_golden_study_run`. The synthetic v2 comparison (`test_regression_synthetic`) is not marked and runs in plain `pytest`.
+- `VSCTRL_GOLDEN_RUN` is the frozen PRIMARY run folder of the Cav3 study (20261128-141951, above). `test_golden_study_run` checks that its plan and data files match the SHA-256s in its manifest, that the run label resolves the same, then re-runs the analysis and compares every sheet of every workbook with the frozen ones (column names, value kinds, values at rel 1e-10; the only exception is the Shapiro W and classical p columns, rel 1e-7). It skips when `VSCTRL_GOLDEN_RUN` or `VSCTRL_REGRESSION_DATA` is unset. Never write into that folder.
 - The study-data cases skip when `VSCTRL_REGRESSION_DATA` is unset. Use the v3/data folder above: its files are the ones the runs analysed (the SHA-256s match the run manifests). The cav3*.xlsx files one level up are different files.
 - `--runslow` is required whenever a change touches inference.py, precision.py, blocks.py, diagnostics.py, rng.py or pipeline.py.
 - `--runslow` is a custom option defined in `tests/conftest.py`.
+- `tests/golden/*.json` are a reference: the synthetic demo (`demo_long`, `demo_wide`, `test_golden.py`) and the synthetic scenarios S1–S3 (`scenario_s*`, plans in `tests/golden/plans/`, `test_golden_scenarios.py`). Regenerating them (`tests/golden/regenerate.py`) is a behaviour change: it is never part of a refactor and needs an explicit handoff that says which snapshots change and why. The same holds for the scenario generators, the scenario plans and the frozen stream lists.
 
 Synthetic end-to-end demo:
 
