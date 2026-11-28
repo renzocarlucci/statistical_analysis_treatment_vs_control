@@ -92,7 +92,7 @@ Each run folder, `runs/<timestamp>_<label>_<planhash>/`, contains:
 ```
 pytest                                # fast suite
 pytest --runslow                      # + Monte Carlo familywise-error and coverage checks
-set VSCTRL_REGRESSION_DATA=D:\...\analisis_estadistico   # Windows (export on Linux/macOS)
+set VSCTRL_REGRESSION_DATA=D:\...\analisis_estadistico\v3\data   # Windows (export on Linux/macOS)
 pytest -m regression                  # v3 vs frozen v2 (two-sided) on the study data
 ```
 
