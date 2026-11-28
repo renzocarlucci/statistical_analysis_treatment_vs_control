@@ -141,7 +141,7 @@ def test_validate_blocks_without_control(tmp_path):
     df = long_df()
     df = df[~((df["group"] == "Vehicle") & (df["block"] == "d4"))]
     w = find(_validate(df, tmp_path), "VALIDATE_BLOCKS_NO_CONTROL")
-    assert w.message == "Blocks without control: ['d4']." and w.family is None
+    assert w.message == "Blocks without control: d4." and w.family is None
 
 
 def test_validate_confounded(tmp_path):
@@ -299,8 +299,8 @@ def test_block_confounded_few_shared_no_control_few_blocks():
     B.block_design(_fam(g, b), w)
     assert find(w, "BLOCK_CONFOUNDED").message.startswith("CONFOUNDING: 'A' was never measured")
     assert find(w, "BLOCK_FEW_SHARED").message.startswith("'B' shares only 2 block(s) with the control")
-    m = find(w, "BLOCK_NO_CONTROL").message                   # list repr: ['d4'] or [np.str_('d4')]
-    assert m.startswith("Blocks without control: [") and "d4" in m and "measured in EVERY block" in m
+    assert find(w, "BLOCK_NO_CONTROL").message == ("Blocks without control: d4. The control should be measured "
+                                                   "in EVERY block (interleaved).")
     assert find(w, "BLOCK_FEW_BLOCKS").message.startswith("Only 4 blocks: the ICC is very poorly estimated")
     assert find(w, "BLOCK_CONFOUNDED").treatments == ("A",) and find(w, "BLOCK_FEW_SHARED").treatments == ("B",)
 

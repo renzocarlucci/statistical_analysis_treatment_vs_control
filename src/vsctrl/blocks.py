@@ -55,7 +55,7 @@ def block_design(fam, warnings: list):
     no_ctrl = [b for b in table.columns if b not in bl_ctrl]
     if no_ctrl:
         warnings.append(RunWarning("BLOCK_NO_CONTROL",
-                                   f"Blocks without control: {no_ctrl}. The control should be measured in EVERY "
+                                   f"Blocks without control: {', '.join(str(b) for b in no_ctrl)}. The control should be measured in EVERY "
                                    "block (interleaved)."))
     summary = pd.DataFrame(rows)
 

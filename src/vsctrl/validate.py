@@ -91,7 +91,7 @@ def validate_data(long: pd.DataFrame, plan, fmt: str) -> tuple[list, list[RunWar
                 no_ctrl = sorted(set(sub["block"]) - ctrl_blocks)
                 if no_ctrl:
                     warnings.append(RunWarning("VALIDATE_BLOCKS_NO_CONTROL",
-                                               f"Blocks without control{tag}: {no_ctrl}.",
+                                               f"Blocks without control{tag}: {', '.join(str(b) for b in no_ctrl)}.",
                                                family=f))
                 for g in want[1:]:
                     shared = set(sub.loc[sub["group"] == g, "block"]) & ctrl_blocks
