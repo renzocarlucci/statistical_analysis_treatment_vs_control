@@ -102,6 +102,12 @@ vsctrl analyze  examples/plan_demo.yaml --data ~/vsctrl_demo/demo_data_long.xlsx
 
 `validate` answers `0 error(s), 0 warning(s). Data are ready for analysis.`
 
+`make_demo_data.py` also writes `demo_data_wide.xlsx`, the same wells in wide format (one column per group, no plates). Wide data carry no blocks, and `plan_demo.yaml` declares `block.variable: "plate"`, which validation rejects for wide data. Analyse the wide file with `examples/plan_demo_wide.yaml`, which differs from `plan_demo.yaml` only in `block.variable: null`:
+
+```bash
+vsctrl analyze  examples/plan_demo_wide.yaml --data ~/vsctrl_demo/demo_data_wide.xlsx --all-sensitivities
+```
+
 `analyze` creates two run folders under `~/vsctrl_demo/runs/`:
 
 ```

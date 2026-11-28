@@ -24,6 +24,7 @@ from vsctrl.rng import Streams
 
 REPO = Path(__file__).resolve().parents[1]
 DEMO_PLAN = REPO / "examples" / "plan_demo.yaml"
+DEMO_PLAN_WIDE = REPO / "examples" / "plan_demo_wide.yaml"
 GOLDEN = REPO / "tests" / "golden"
 
 
@@ -94,30 +95,23 @@ class Recorder:
         mp.setattr(diagnostics, "gaps", gaps_)
 
 
-def demo_plan(case: str, tmp: Path) -> Path:
+def demo_plan(case: str) -> Path:
     """The plan for one demo case.
 
-    long: examples/plan_demo.yaml as it is.
-    wide: the wide file carries no blocks, and plan_demo.yaml declares
-    block.variable = "plate", which validation rejects for wide data. The wide
-    case therefore uses a copy of plan_demo.yaml whose only change is
+    long: examples/plan_demo.yaml.
+    wide: examples/plan_demo_wide.yaml. The wide file carries no blocks, and
+    plan_demo.yaml declares block.variable = "plate", which validation rejects
+    for wide data; plan_demo_wide.yaml differs from it only in
     block.variable: null (wide_rows_are_sessions stays at its default,
     "unknown", so co-location by spreadsheet row runs with its caveat).
     """
-    if case == "long":
-        return DEMO_PLAN
-    text = DEMO_PLAN.read_text(encoding="utf-8")
-    old = 'block:\n  variable: "plate"\n'
-    assert text.count(old) == 1, "plan_demo.yaml changed: update demo_plan()"
-    p = tmp / "plan_demo_wide.yaml"
-    p.write_text(text.replace(old, "block:\n  variable: null\n"), encoding="utf-8")
-    return p
+    return DEMO_PLAN if case == "long" else DEMO_PLAN_WIDE
 
 
 def run_demo(case: str, tmp: Path) -> dict:
     """Generate the demo data into tmp and run the case with all sensitivities."""
     data = make_demo_data(tmp / "data")
-    runs = analyze_all_sensitivities(demo_plan(case, tmp), data / f"demo_data_{case}.xlsx", tmp / "runs")
+    runs = analyze_all_sensitivities(demo_plan(case), data / f"demo_data_{case}.xlsx", tmp / "runs")
     return {"case": case, "tmp": tmp, "data": data / f"demo_data_{case}.xlsx", "runs": runs}
 
 
