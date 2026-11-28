@@ -167,6 +167,53 @@ def test_sensitivity_with_delta_reports_no_delta_warning(tmp_path):
     assert NO_DELTA not in txt
 
 
+@pytest.fixture
+def silent_infer_no_delta(monkeypatch):
+    """analyze_family without INFER_NO_DELTA in its warnings (no valid input
+    stops it emitting the family-level counterpart of PLAN_NO_DELTA)."""
+    from dataclasses import replace
+
+    from vsctrl import families
+    real = families.analyze_family
+
+    def silent(*args, **kwargs):
+        res = real(*args, **kwargs)
+        return replace(res, warnings=[w for w in res.warnings if w.code != "INFER_NO_DELTA"])
+    monkeypatch.setattr(families, "analyze_family", silent)
+
+
+def test_plan_no_delta_kept_without_counterpart(tmp_path, silent_infer_no_delta):
+    _, _, spec, path = _setup(tmp_path, "no_delta")
+    assert spec.is_primary
+    rd = run(spec, [DataSpec(path)], tmp_path / "runs")
+    txt, wlist, xl = _outputs(rd)
+    assert list(xl["code"]).count("PLAN_NO_DELTA") == 1 and "INFER_NO_DELTA" not in set(xl["code"])
+    assert list(xl["warning"]).count(NO_DELTA) == 1
+    assert wlist.count(html.escape(NO_DELTA)) == 1
+    assert txt.count(f" - {NO_DELTA}") == 1
+
+
+# ---------------------------------------------------------------------------
+# 4. Plan-level warnings follow the run's effective config
+# ---------------------------------------------------------------------------
+DUNNETT_PLAN = ("Primary method Dunnett assumes equal variances; it is invalid when the max/min variance ratio "
+                "exceeds about 4. Welch is the recommended default.")
+
+
+def test_sensitivity_dunnett_reports_dunnett_warning(tmp_path):
+    """A SENSITIVITY run overriding analysis.method=dunnett on a Welch plan
+    reports PLAN_DUNNETT_EQUAL_VARIANCES in all three outputs."""
+    _, plan, spec, path = _setup(tmp_path, "no_delta", overrides={"analysis.method": "dunnett"})
+    assert spec.label.startswith("SENSITIVITY")
+    assert "PLAN_DUNNETT_EQUAL_VARIANCES" not in [w.code for w in plan.warnings]
+    rd = run(spec, [DataSpec(path)], tmp_path / "runs")
+    txt, wlist, xl = _outputs(rd)
+    assert list(xl["code"]).count("PLAN_DUNNETT_EQUAL_VARIANCES") == 1
+    assert list(xl["warning"]).count(DUNNETT_PLAN) == 1
+    assert wlist.count(html.escape(DUNNETT_PLAN)) == 1
+    assert txt.count(f" - {DUNNETT_PLAN}") == 1
+
+
 # ---------------------------------------------------------------------------
 # 3. Two families: a validation warning tagged for one family
 # ---------------------------------------------------------------------------

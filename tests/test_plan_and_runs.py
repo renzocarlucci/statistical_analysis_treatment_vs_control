@@ -227,3 +227,29 @@ def test_random_streams_independent_of_other_components(tmp_path):
     r2 = analyze_family(long, eff, Streams(1), control="Vehicle", order=plan.groups, compute_concordance=False)
     assert np.array_equal(r1.primary["p_adj"], r2.primary["p_adj"])
     assert np.array_equal(r1.primary["ci_sim_lower"], r2.primary["ci_sim_lower"])
+
+
+# ---------------------------------------------------------------- plan-level warnings of a run
+REPO = Path(__file__).resolve().parents[1]
+GOLDEN_PLANS = {"demo_long": REPO / "examples" / "plan_demo.yaml",
+                "demo_wide": REPO / "examples" / "plan_demo_wide.yaml",
+                **{s: REPO / "tests" / "golden" / "plans" / f"{s}.yaml" for s in ("s1", "s2", "s3")}}
+
+
+@pytest.mark.parametrize("case", [*GOLDEN_PLANS, "cav3_golden_run"])
+def test_primary_run_warnings_equal_plan_warnings(case):
+    """For a PRIMARY run the effective config is the plan, so RunSpec.warnings
+    (validate_plan on the effective config) equals plan.warnings: every golden
+    plan, and the frozen Cav3 study plan."""
+    import os
+    if case == "cav3_golden_run":
+        golden = os.environ.get("VSCTRL_GOLDEN_RUN")
+        if not golden or not Path(golden).is_dir():
+            pytest.skip("VSCTRL_GOLDEN_RUN does not point to a run folder")
+        path = Path(golden) / "plan_used.yaml"
+    else:
+        path = GOLDEN_PLANS[case]
+    plan = load_plan(path)
+    spec = resolve_run(plan)
+    assert spec.is_primary
+    assert spec.warnings == plan.warnings
