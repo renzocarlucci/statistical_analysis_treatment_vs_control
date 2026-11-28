@@ -17,9 +17,9 @@ def test_confounding_detected():
          "B": np.array(["d1", "d2", "d3", "d1"])}
     w = []
     B.block_design(_fam(g, b), w)
-    assert any("CONFOUNDING" in x and "'A'" in x for x in w)
-    assert not any("CONFOUNDING" in x and "'B'" in x for x in w)
-    assert any("Blocks without control" in x for x in w)
+    assert any("CONFOUNDING" in x.message and "'A'" in x.message for x in w)
+    assert not any("CONFOUNDING" in x.message and "'B'" in x.message for x in w)
+    assert any("Blocks without control" in x.message for x in w)
     assert B.confounded_treatments(_fam(g, b)) == ["A"]
 
 
@@ -29,7 +29,7 @@ def test_balanced_design_no_confounding():
     g = {k: rng.normal(0, 1, 10) for k in ("ctrl", "A", "B")}
     w = []
     B.block_design(_fam(g, {k: bl for k in g}), w)
-    assert not any("CONFOUNDING" in x for x in w)
+    assert not any("CONFOUNDING" in x.message for x in w)
 
 
 def test_within_block_contrasts_hand_computation():

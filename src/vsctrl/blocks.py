@@ -24,6 +24,7 @@ import pandas as pd
 from scipy import stats
 
 from .inference import holm, p_from_t
+from .warn import RunWarning
 
 
 def block_design(fam, warnings: list):
@@ -41,16 +42,21 @@ def block_design(fam, warnings: list):
         if g == control:
             continue
         if not bg & bl_ctrl:
-            warnings.append(f"CONFOUNDING: '{g}' was never measured in a block that also contains the "
-                            "control. Its difference from control includes the block effect; no analysis "
-                            "can separate them.")
+            warnings.append(RunWarning("BLOCK_CONFOUNDED",
+                                       f"CONFOUNDING: '{g}' was never measured in a block that also contains the "
+                                       "control. Its difference from control includes the block effect; no analysis "
+                                       "can separate them.",
+                                       treatments=(g,)))
         elif len(bg & bl_ctrl) < 3:
-            warnings.append(f"'{g}' shares only {len(bg & bl_ctrl)} block(s) with the control: the "
-                            "analysis with the block as experimental unit is not possible for it.")
+            warnings.append(RunWarning("BLOCK_FEW_SHARED",
+                                       f"'{g}' shares only {len(bg & bl_ctrl)} block(s) with the control: the "
+                                       "analysis with the block as experimental unit is not possible for it.",
+                                       treatments=(g,)))
     no_ctrl = [b for b in table.columns if b not in bl_ctrl]
     if no_ctrl:
-        warnings.append(f"Blocks without control: {no_ctrl}. The control should be measured in EVERY "
-                        "block (interleaved).")
+        warnings.append(RunWarning("BLOCK_NO_CONTROL",
+                                   f"Blocks without control: {no_ctrl}. The control should be measured in EVERY "
+                                   "block (interleaved)."))
     summary = pd.DataFrame(rows)
 
     k = long["block"].nunique()
@@ -70,11 +76,13 @@ def block_design(fam, warnings: list):
     glob = {"n_blocks": k, "icc_approx": icc, "measurements_per_group_block_cell": mbar,
             "design_effect": deff}
     if k < 5:
-        warnings.append(f"Only {k} blocks: the ICC is very poorly estimated, and a mixed model could not "
-                        "estimate the between-block variance well.")
+        warnings.append(RunWarning("BLOCK_FEW_BLOCKS",
+                                   f"Only {k} blocks: the ICC is very poorly estimated, and a mixed model could not "
+                                   "estimate the between-block variance well."))
     if np.isfinite(deff) and deff > 1.5:
-        warnings.append(f"Design effect ≈ {deff:.2f}: the per-measurement analysis is anticonservative. "
-                        "Give priority to the within-block analysis.")
+        warnings.append(RunWarning("BLOCK_DESIGN_EFFECT",
+                                   f"Design effect ≈ {deff:.2f}: the per-measurement analysis is anticonservative. "
+                                   "Give priority to the within-block analysis."))
     return table, summary, glob, long
 
 

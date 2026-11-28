@@ -1,7 +1,7 @@
 """Diagnostics. They DESCRIBE how adequate the model is and trigger
 pre-specified sensitivity analyses; they never choose the primary method.
 
-All warnings are returned as plain English strings; callers collect them.
+Warnings are appended as RunWarning (vsctrl.warn) to the list the caller passes.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ import pandas as pd
 from scipy import stats
 
 from .io import label_key, normalize_label
+from .warn import RunWarning
 
 
 # ---------------------------------------------------------------------------
@@ -85,18 +86,24 @@ def check_range(groups: dict, control: str, lower: float, upper: float, applies_
         if beyond.any():
             how = (f"more than {tolerance:g} units outside [{lower:g}, {upper:g}]" if applies_to == "mean"
                    else f"outside [{lower:g}, {upper:g}]")
-            warnings.append(f"'{g}': {int(beyond.sum())} value(s) {how}. Check how the response is "
-                            "computed (e.g. drift or run-up producing negative % inhibition).")
+            warnings.append(RunWarning("DIAG_OUT_OF_RANGE",
+                                       f"'{g}': {int(beyond.sum())} value(s) {how}. Check how the response is "
+                                       "computed (e.g. drift or run-up producing negative % inhibition).",
+                                       treatments=() if g == control else (g,)))
         if g == control:
             continue
         med_c = np.median(groups[control])
         # A bound shared with the control (e.g. inactive at the floor like vehicle)
         # is not truncation of the effect.
         if med >= upper - tol_ceiling and med_c < upper - tol_ceiling:
-            warnings.append(f"CEILING effect in '{g}' (median {med:.3g}): truncated variance; its "
-                            "potency cannot be ranked against other actives at this concentration.")
+            warnings.append(RunWarning("DIAG_CEILING",
+                                       f"CEILING effect in '{g}' (median {med:.3g}): truncated variance; its "
+                                       "potency cannot be ranked against other actives at this concentration.",
+                                       treatments=(g,)))
         if med <= lower + tol_ceiling and med_c > lower + tol_ceiling:
-            warnings.append(f"FLOOR effect in '{g}' (median {med:.3g}): truncated variance.")
+            warnings.append(RunWarning("DIAG_FLOOR",
+                                       f"FLOOR effect in '{g}' (median {med:.3g}): truncated variance.",
+                                       treatments=(g,)))
     return pd.DataFrame(rows), out_masks
 
 
@@ -250,11 +257,13 @@ def gaps(groups: dict, threshold_p: float, relevant_gap: float | None, n_sim: in
             head = (f"'{g}': {kind} ({'; '.join(why)}); split {k}|{n - k} between {s[k - 1]:.3g} and "
                     f"{s[k]:.3g}.")
             if f_rel or minority >= 2:
-                warnings.append(head + " The mean may not be a meaningful summary of this group: report its "
-                                "individual values and look for a technical or biological cause.")
+                warnings.append(RunWarning("DIAG_GAP_MEAN_NOT_MEANINGFUL",
+                                           head + " The mean may not be a meaningful summary of this group: report its "
+                                           "individual values and look for a technical or biological cause."))
             else:
-                warnings.append(head + " The mean is sensitive to this single value (see the sensitivity "
-                                "without flagged values); look for a technical cause.")
+                warnings.append(RunWarning("DIAG_GAP_SINGLE_VALUE",
+                                           head + " The mean is sensitive to this single value (see the sensitivity "
+                                           "without flagged values); look for a technical cause."))
     return pd.DataFrame(rows)
 
 
@@ -316,9 +325,10 @@ def colocation(fam, flag_masks: dict, locator: str, rng: np.random.Generator,
     if obs_max >= 2 and p < 0.05:
         lev = tab.iloc[0]
         loc_word = "spreadsheet row" if locator == "row" else "block"
-        warnings.append(f"CO-LOCATION: {int(lev['n_flagged'])} of {F} flagged values sit in the same "
-                        f"{loc_word} ({lev[locator]}: {lev['groups_flagged']}); chance probability ≈ {p:.3g}. "
-                        "Look for a common technical cause in that session." + (f" {caveat}" if caveat else ""))
+        warnings.append(RunWarning("DIAG_COLOCATION",
+                                   f"CO-LOCATION: {int(lev['n_flagged'])} of {F} flagged values sit in the same "
+                                   f"{loc_word} ({lev[locator]}: {lev['groups_flagged']}); chance probability ≈ {p:.3g}. "
+                                   "Look for a common technical cause in that session." + (f" {caveat}" if caveat else "")))
     return tab
 
 

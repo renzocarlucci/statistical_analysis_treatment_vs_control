@@ -52,7 +52,7 @@ def test_gap_relevant_flag_and_message():
     tab = D.gaps({"Clev": np.array([73.4, 86.7, 93.6, 90.4, 7.1])}, 0.05, 30.0, 2000, 1, w)
     r = tab.iloc[0]
     assert r["flag_gap_ge_relevant"] and r["pattern"] == "isolated value" and r["split"] == "1|4"
-    assert any("not be a meaningful summary" in x for x in w)
+    assert any("not be a meaningful summary" in x.message for x in w)
 
 
 def test_simultaneous_envelope_coverage():
@@ -81,7 +81,7 @@ def test_colocation_detects_planted_block():
     w = []
     tab = D.colocation(_fam(groups, bl), masks, "block", np.random.default_rng(0), 4000, w)
     assert tab.iloc[0]["block"] == "d2" and tab.iloc[0]["n_flagged"] == 4
-    assert tab.attrs["p_chance"] < 0.01 and any("CO-LOCATION" in x for x in w)
+    assert tab.attrs["p_chance"] < 0.01 and any("CO-LOCATION" in x.message for x in w)
 
 
 def test_colocation_quiet_for_scattered_flags():
@@ -95,7 +95,7 @@ def test_colocation_quiet_for_scattered_flags():
         masks[g][2 * j] = True        # flags in different blocks
     w = []
     D.colocation(_fam(groups, bl), masks, "block", np.random.default_rng(0), 4000, w)
-    assert not any("CO-LOCATION" in x for x in w)
+    assert not any("CO-LOCATION" in x.message for x in w)
 
 
 def test_range_tolerance_for_mean_bounds():
@@ -105,4 +105,4 @@ def test_range_tolerance_for_mean_bounds():
     assert not w
     w = []
     D.check_range(g, "ctrl", 0, 100, "measurement", 0, 0.05, w)
-    assert any("outside" in x for x in w)
+    assert any("outside" in x.message for x in w)
