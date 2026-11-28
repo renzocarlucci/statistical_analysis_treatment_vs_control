@@ -26,6 +26,7 @@ from pathlib import Path
 import yaml
 
 from .io import label_key, normalize_label
+from .warn import RunWarning
 
 SCHEMA_VERSION = 3
 
@@ -185,16 +186,20 @@ def validate_plan(plan: dict, check_sensitivity: bool = True) -> tuple[list, lis
         else:
             bs = a["assay_noise"]["between_session_sd_of_mean"]
             if bs is not None and a["delta"] <= bs:
-                warnings.append(f"δ = {a['delta']} is not larger than the between-session SD of the vehicle "
-                                f"mean ({bs}): 'effect > δ' cannot be told apart from run-to-run drift.")
+                warnings.append(RunWarning("PLAN_DELTA_BELOW_DRIFT",
+                                           f"δ = {a['delta']} is not larger than the between-session SD of the vehicle "
+                                           f"mean ({bs}): 'effect > δ' cannot be told apart from run-to-run drift."))
     if a["method"] == "dunnett":
-        warnings.append("Primary method Dunnett assumes equal variances; it is invalid when the max/min "
-                        "variance ratio exceeds about 4. Welch is the recommended default.")
+        warnings.append(RunWarning("PLAN_DUNNETT_EQUAL_VARIANCES",
+                                   "Primary method Dunnett assumes equal variances; it is invalid when the max/min "
+                                   "variance ratio exceeds about 4. Welch is the recommended default."))
     if a["method"] == "brunner_munzel" and a["delta"] is not None:
-        warnings.append("δ does not apply to Brunner–Munzel (p̂ scale); relevance labels will not be produced.")
+        warnings.append(RunWarning("PLAN_DELTA_NOT_FOR_BM",
+                                   "δ does not apply to Brunner–Munzel (p̂ scale); relevance labels will not be produced."))
     if a["delta"] is None:
-        warnings.append("No δ: 'inactive' cannot be distinguished from 'inconclusive', and relevance "
-                        "cannot be decided.")
+        warnings.append(RunWarning("PLAN_NO_DELTA",
+                                   "No δ: 'inactive' cannot be distinguished from 'inconclusive', and relevance "
+                                   "cannot be decided."))
     if plan["response"]["bounds"]["applies_to"] not in ("mean", "measurement"):
         errors.append("'response.bounds.applies_to' must be 'mean' or 'measurement'.")
     b = plan["response"]["bounds"]
@@ -217,8 +222,9 @@ def validate_plan(plan: dict, check_sensitivity: bool = True) -> tuple[list, lis
         from .diagnostics import label_consistency
         sim = label_consistency({"plan": allg}, plan["thresholds"]["label_similarity"])
         for _, r in sim.iterrows():
-            warnings.append(f"Plan group names '{r['label_a']}' and '{r['label_b']}' are very similar "
-                            f"({r['similarity']:.2f}). Intended?")
+            warnings.append(RunWarning("PLAN_SIMILAR_GROUP_NAMES",
+                                       f"Plan group names '{r['label_a']}' and '{r['label_b']}' are very similar "
+                                       f"({r['similarity']:.2f}). Intended?"))
     # families
     f = plan["families"]
     if f["alpha_scope"] not in ("per_family", "across_families"):

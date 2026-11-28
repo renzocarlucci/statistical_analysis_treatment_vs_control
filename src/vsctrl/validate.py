@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from .io import label_key, normalize_label
+from .warn import RunWarning
 
 
 def validate_data(long: pd.DataFrame, plan, fmt: str) -> tuple[list, list]:
@@ -69,7 +70,8 @@ def validate_data(long: pd.DataFrame, plan, fmt: str) -> tuple[list, list]:
     nonex = long[~long["excluded"].astype(bool) & long["exclusion_reason"].notna()]
     nonex = nonex[nonex["exclusion_reason"].astype(str).str.strip() != ""]
     if len(nonex):
-        warnings.append(f"{len(nonex)} row(s) have an exclusion_reason but excluded = N; they were kept.")
+        warnings.append(RunWarning("VALIDATE_REASON_NOT_EXCLUDED",
+                                   f"{len(nonex)} row(s) have an exclusion_reason but excluded = N; they were kept."))
 
     if P["block"]["variable"]:
         if fmt == "wide":
@@ -88,13 +90,19 @@ def validate_data(long: pd.DataFrame, plan, fmt: str) -> tuple[list, list]:
                 tag = f" [family {f}]" if f is not None else ""
                 no_ctrl = sorted(set(sub["block"]) - ctrl_blocks)
                 if no_ctrl:
-                    warnings.append(f"Blocks without control{tag}: {no_ctrl}.")
+                    warnings.append(RunWarning("VALIDATE_BLOCKS_NO_CONTROL",
+                                               f"Blocks without control{tag}: {no_ctrl}.",
+                                               family=f))
                 for g in want[1:]:
                     shared = set(sub.loc[sub["group"] == g, "block"]) & ctrl_blocks
                     if len(shared) == 0:
-                        warnings.append(f"CONFOUNDING{tag}: '{g}' never shares a block with the control.")
+                        warnings.append(RunWarning("VALIDATE_CONFOUNDED",
+                                                   f"CONFOUNDING{tag}: '{g}' never shares a block with the control.",
+                                                   family=f, treatments=(g,)))
                     elif len(shared) < 3:
-                        warnings.append(f"'{g}' shares only {len(shared)} block(s) with the control{tag}.")
+                        warnings.append(RunWarning("VALIDATE_FEW_SHARED_BLOCKS",
+                                                   f"'{g}' shares only {len(shared)} block(s) with the control{tag}.",
+                                                   family=f, treatments=(g,)))
     if long["measurement_id"].notna().any():
         dup = long["measurement_id"].dropna()
         dup = dup[dup.duplicated()]
@@ -106,6 +114,7 @@ def validate_data(long: pd.DataFrame, plan, fmt: str) -> tuple[list, list]:
         dmin = pd.to_datetime(long["date"]).min().date()
         pdate = _as_date(P["study"]["date_written"])
         if dmin < pdate and not P["study"]["data_seen"]:
-            warnings.append(f"Measurements start on {dmin}, before the plan was written ({pdate}), yet the plan "
-                            "says the data were not seen. Make sure that is true; otherwise set data_seen: true.")
+            warnings.append(RunWarning("VALIDATE_DATES_BEFORE_PLAN",
+                                       f"Measurements start on {dmin}, before the plan was written ({pdate}), yet the plan "
+                                       "says the data were not seen. Make sure that is true; otherwise set data_seen: true."))
     return errors, warnings

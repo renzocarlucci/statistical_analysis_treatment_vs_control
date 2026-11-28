@@ -22,6 +22,7 @@ from .pipeline import analyze_family
 from .plan import RunSpec
 from .rng import Streams
 from .validate import validate_data
+from .warn import RunWarning
 
 
 @dataclass
@@ -100,7 +101,7 @@ def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False
     plan = spec.plan
     label_map = eff["data_cleaning"]["label_map"] or {}
     long, fmt = load_inputs(data_specs, label_map, eff["families"]["variable"])
-    global_warnings = [w for w in (plan.warnings if plan else []) if not report._msg(w).startswith("No δ")]
+    global_warnings = [w for w in (plan.warnings if plan else []) if w.code != "PLAN_NO_DELTA"]
 
     # label consistency across sources and families, on the labels as found in the files
     srcs = raw_labels(data_specs)
@@ -113,14 +114,16 @@ def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False
         a_, b_ = r["label_a"], r["label_b"]
         if lm.get(a_) == b_ or lm.get(b_) == a_:
             resolved.append(True)
-            global_warnings.append(f"Label mismatch '{a_}' ({r['in_a']}) vs '{b_}' ({r['in_b']}) resolved by "
-                                   f"data_cleaning.label_map ({'→'.join((a_, b_) if lm.get(a_) == b_ else (b_, a_))}); "
-                                   "recorded in the manifest.")
+            global_warnings.append(RunWarning("LABEL_MISMATCH_RESOLVED",
+                                              f"Label mismatch '{a_}' ({r['in_a']}) vs '{b_}' ({r['in_b']}) resolved by "
+                                              f"data_cleaning.label_map ({'→'.join((a_, b_) if lm.get(a_) == b_ else (b_, a_))}); "
+                                              "recorded in the manifest."))
         else:
             resolved.append(False)
-            global_warnings.append(f"LABEL MISMATCH: '{a_}' ({r['in_a']}) vs '{b_}' ({r['in_b']}), {r['kind']}, "
-                                   f"similarity {r['similarity']:.2f}. Fix the data (or add a documented "
-                                   "data_cleaning.label_map entry) before any joint analysis.")
+            global_warnings.append(RunWarning("LABEL_MISMATCH",
+                                              f"LABEL MISMATCH: '{a_}' ({r['in_a']}) vs '{b_}' ({r['in_b']}), {r['kind']}, "
+                                              f"similarity {r['similarity']:.2f}. Fix the data (or add a documented "
+                                              "data_cleaning.label_map entry) before any joint analysis."))
     labels["resolved_by_label_map"] = resolved
     if plan is not None:
         errors, warns = validate_data(long, plan, fmt)
@@ -134,13 +137,16 @@ def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False
     alpha = eff["analysis"]["alpha"]
     if len(fams) > 1 and eff["families"]["alpha_scope"] == "across_families":
         eff = {**eff, "analysis": {**eff["analysis"], "alpha": alpha / len(fams)}}
-        global_warnings.append(f"α controlled across {len(fams)} families: each family is tested at "
-                               f"α/{len(fams)} = {alpha / len(fams):.4g} (Bonferroni).")
+        global_warnings.append(RunWarning("ALPHA_ACROSS_FAMILIES",
+                                          f"α controlled across {len(fams)} families: each family is tested at "
+                                          f"α/{len(fams)} = {alpha / len(fams):.4g} (Bonferroni)."))
     elif len(fams) > 1:
-        global_warnings.append(f"α = {alpha} per family: the error rate across the {len(fams)} families is "
-                               "not controlled.")
+        global_warnings.append(RunWarning("ALPHA_PER_FAMILY",
+                                          f"α = {alpha} per family: the error rate across the {len(fams)} families is "
+                                          "not controlled."))
     if len(fams) > 1:
-        global_warnings.append(report.BETWEEN_FAMILY_WARNING)
+        global_warnings.append(RunWarning("ALPHA_BETWEEN_FAMILIES_NOT_TESTED",
+                                          report.BETWEEN_FAMILY_WARNING))
 
     streams = Streams(eff["analysis"]["seed"])
     results = []
