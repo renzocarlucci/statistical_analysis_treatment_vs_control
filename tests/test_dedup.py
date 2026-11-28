@@ -151,17 +151,20 @@ def test_validation_warning_kept_without_counterpart(tmp_path, case, silent_bloc
     assert txt.count(f" - {v_msg}\n") == 1
 
 
-def test_plan_no_delta_kept_when_run_has_delta(tmp_path):
-    """A valid input: a SENSITIVITY run that sets δ on a plan without δ. The run
-    has δ, so INFER_NO_DELTA is not emitted and PLAN_NO_DELTA is kept."""
-    _, _, spec, path = _setup(tmp_path, "no_delta", overrides={"analysis.delta": 5,
-                                                               "analysis.delta_justification_biology": "b"})
+def test_sensitivity_with_delta_reports_no_delta_warning(tmp_path):
+    """A SENSITIVITY run that sets δ on a plan without δ. Plan-level warnings
+    come from the run's effective config (RunSpec.warnings), so the run has
+    neither PLAN_NO_DELTA nor INFER_NO_DELTA."""
+    _, plan, spec, path = _setup(tmp_path, "no_delta", overrides={"analysis.delta": 5,
+                                                                  "analysis.delta_justification_biology": "b"})
     assert spec.label.startswith("SENSITIVITY")
+    assert "PLAN_NO_DELTA" in [w.code for w in plan.warnings]          # the plan file still has no δ
     rd = run(spec, [DataSpec(path)], tmp_path / "runs")
     txt, wlist, xl = _outputs(rd)
-    assert list(xl["code"]).count("PLAN_NO_DELTA") == 1 and "INFER_NO_DELTA" not in set(xl["code"])
-    assert wlist.count(html.escape(NO_DELTA)) == 1
-    assert txt.count(f" - {NO_DELTA}") == 1
+    assert not {"PLAN_NO_DELTA", "INFER_NO_DELTA"} & set(xl["code"])
+    assert NO_DELTA not in list(xl["warning"])
+    assert html.escape(NO_DELTA) not in wlist
+    assert NO_DELTA not in txt
 
 
 # ---------------------------------------------------------------------------

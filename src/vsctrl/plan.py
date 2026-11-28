@@ -363,6 +363,8 @@ class RunSpec:
     label: str
     kind: str                # primary | primary_post | sensitivity | exploratory
     sensitivity_name: str | None = None
+    # plan-level warnings of this run: validate_plan on the effective config (empty for EXPLORATORY)
+    warnings: list[RunWarning] = field(default_factory=list)
 
     @property
     def is_primary(self):
@@ -401,15 +403,18 @@ def resolve_run(plan: Plan | None, overrides: dict | None = None, reason: str = 
         a = eff["analysis"]
         if a["direction"] != "two-sided" and not str(a["direction_justification"]).strip():
             a["direction_justification"] = f"(sensitivity run) {reason}"
-        e2, _ = validate_plan(eff, check_sensitivity=False)
+        e2, run_warnings = validate_plan(eff, check_sensitivity=False)
         if e2:
             raise PlanError("The overridden configuration is invalid:\n  - " + "\n  - ".join(e2))
         name = sensitivity or ", ".join(f"{k}={v}" for k, v in overrides.items())
         label = f"SENSITIVITY{' (POST HOC)' if post_hoc or sensitivity is None else ''}: {name}"
-        return RunSpec(plan, eff, overrides, reason, label, "sensitivity", sensitivity)
+        return RunSpec(plan, eff, overrides, reason, label, "sensitivity", sensitivity, run_warnings)
+    # no overrides: eff equals the plan, which load_plan already validated (errors raised there)
+    _, run_warnings = validate_plan(eff, check_sensitivity=False)
     if plan.data["study"]["data_seen"]:
-        return RunSpec(plan, eff, {}, reason, "PRIMARY (PLAN WRITTEN AFTER DATA WERE SEEN)", "primary_post")
-    return RunSpec(plan, eff, {}, reason, "PRIMARY", "primary")
+        return RunSpec(plan, eff, {}, reason, "PRIMARY (PLAN WRITTEN AFTER DATA WERE SEEN)", "primary_post",
+                       warnings=run_warnings)
+    return RunSpec(plan, eff, {}, reason, "PRIMARY", "primary", warnings=run_warnings)
 
 
 def cli_conflicts(plan: Plan, cli_values: dict) -> list:
