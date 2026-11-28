@@ -203,14 +203,30 @@ def encode(v):
     raise TypeError(f"Cannot encode {type(v).__name__}: {v!r}")
 
 
+def value_kind(col: pd.Series) -> str:
+    """Coarse kind of a column as read back: empty (no non-missing value),
+    bool, numeric, datetime or string. Kinds instead of pandas dtype names, so
+    that a pandas upgrade (e.g. object -> str, int64 -> Int64) does not change
+    the snapshots; the values themselves are compared cell by cell."""
+    if col.notna().sum() == 0:
+        return "empty"
+    if pd.api.types.is_bool_dtype(col):
+        return "bool"
+    if pd.api.types.is_numeric_dtype(col):
+        return "numeric"
+    if pd.api.types.is_datetime64_any_dtype(col):
+        return "datetime"
+    return "string"
+
+
 def read_workbook(path: Path) -> list:
-    """Every sheet: name, column names and dtypes in order, values row by row,
-    as pandas reads them back (this is what scripts outside the repo see)."""
+    """Every sheet: name, column names and value kinds in order, values row by
+    row, as pandas reads them back (this is what scripts outside the repo see)."""
     sheets = pd.read_excel(path, sheet_name=None, keep_default_na=False, na_values=[""])
     out = []
     for name, df in sheets.items():
         out.append({"name": name,
-                    "columns": [[encode(c), str(t)] for c, t in df.dtypes.items()],
+                    "columns": [[encode(c), value_kind(df.iloc[:, i])] for i, c in enumerate(df.columns)],
                     "rows": [[encode(v) for v in row] for row in df.to_numpy(dtype=object)]})
     return out
 
@@ -343,7 +359,7 @@ def compare_sheet(exp, got, where, out, col_rtol):
         out.append(f"{where}: got sheet {got.get('name') if isinstance(got, dict) else got!r}")
         return
     if got["columns"] != exp["columns"]:
-        out.append(f"{where}: columns/dtypes expected {exp['columns']}, got {got['columns']}")
+        out.append(f"{where}: columns/kinds expected {exp['columns']}, got {got['columns']}")
         return
     if len(got["rows"]) != len(exp["rows"]):
         out.append(f"{where}: expected {len(exp['rows'])} rows, got {len(got['rows'])}")

@@ -4,11 +4,11 @@
   {
    "name": "Sheet1",
    "columns": [
-    ["DMSO", "float64"],
-    ["Compound A", "float64"],
-    ["Compound B", "float64"],
-    ["Compound C", "float64"],
-    ["Compound D", "float64"]
+    ["DMSO", "numeric"],
+    ["Compound A", "numeric"],
+    ["Compound B", "numeric"],
+    ["Compound C", "numeric"],
+    ["Compound D", "numeric"]
    ],
    "rows": [
     [{"f": "95.58"}, {"f": "93.76"}, {"f": "81.15"}, {"f": "51.06"}, {"f": "89.63"}],
@@ -127,9 +127,9 @@
       {
        "name": "README",
        "columns": [
-        ["sheet", "str"],
-        ["content", "str"],
-        ["how_to_read", "str"]
+        ["sheet", "string"],
+        ["content", "string"],
+        ["how_to_read", "string"]
        ],
        "rows": [
         ["run", "Run label, plan hash and date, data hashes, overrides, versions, seed.", "Paste into the analysis record. Only a PRIMARY run is the pre-specified result; 'PLAN WRITTEN AFTER DATA WERE SEEN' cannot be called pre-specified; SENSITIVITY runs are never primary."],
@@ -156,8 +156,8 @@
       {
        "name": "run",
        "columns": [
-        ["field", "str"],
-        ["value", "str"]
+        ["field", "string"],
+        ["value", "string"]
        ],
        "rows": [
         ["run_label", "PRIMARY"],
@@ -195,38 +195,38 @@
       {
        "name": "plan_vs_run",
        "columns": [
-        ["field", "object"],
-        ["plan", "object"],
-        ["run", "object"]
+        ["field", "empty"],
+        ["plan", "empty"],
+        ["run", "empty"]
        ],
        "rows": []
       },
       {
        "name": "comparisons",
        "columns": [
-        ["treatment", "str"],
-        ["n_trt", "int64"],
-        ["n_ctrl", "int64"],
-        ["mean_trt", "float64"],
-        ["mean_ctrl", "float64"],
-        ["difference", "float64"],
-        ["se", "float64"],
-        ["df", "float64"],
-        ["t", "float64"],
-        ["p_raw", "float64"],
-        ["ci_ind_lower", "float64"],
-        ["ci_ind_upper", "float64"],
-        ["p_delta_raw", "float64"],
-        ["p_adj", "float64"],
-        ["p_delta_adj", "float64"],
-        ["ci_sim_lower", "float64"],
-        ["ci_sim_upper", "float64"],
-        ["eq_lower", "float64"],
-        ["eq_upper", "float64"],
-        ["sidedness", "str"],
+        ["treatment", "string"],
+        ["n_trt", "numeric"],
+        ["n_ctrl", "numeric"],
+        ["mean_trt", "numeric"],
+        ["mean_ctrl", "numeric"],
+        ["difference", "numeric"],
+        ["se", "numeric"],
+        ["df", "numeric"],
+        ["t", "numeric"],
+        ["p_raw", "numeric"],
+        ["ci_ind_lower", "numeric"],
+        ["ci_ind_upper", "numeric"],
+        ["p_delta_raw", "numeric"],
+        ["p_adj", "numeric"],
+        ["p_delta_adj", "numeric"],
+        ["ci_sim_lower", "numeric"],
+        ["ci_sim_upper", "numeric"],
+        ["eq_lower", "numeric"],
+        ["eq_upper", "numeric"],
+        ["sidedness", "string"],
         ["significant", "bool"],
-        ["max_compatible_effect", "float64"],
-        ["classification", "str"]
+        ["max_compatible_effect", "numeric"],
+        ["classification", "string"]
        ],
        "rows": [
         ["Compound A", 12, 12, {"f": "99.1183333333333"}, {"f": "99.915"}, {"f": "-0.7966666666667095"}, {"f": "2.903688180660081"}, {"f": "18.32496116130513"}, {"f": "-0.2743637116316006"}, {"f": "0.7868741643230458"}, {"f": "-6.88934408543704"}, {"f": "5.296010752103621"}, {"f": "1.0"}, {"f": "0.7868741643230458"}, {"f": "1.0"}, {"f": "-8.837382374175245"}, {"f": "7.244049040841826"}, {"f": "-7.884853140614029"}, {"f": "6.29151980728061"}, "two-sided", false, {"f": "8.837382374175245"}, "NEGLIGIBLE (equivalence within δ)"],
@@ -238,15 +238,15 @@
       {
        "name": "concordance",
        "columns": [
-        ["treatment", "str"],
-        ["p_adj_welch", "float64"],
+        ["treatment", "string"],
+        ["p_adj_welch", "numeric"],
         ["significant_welch", "bool"],
-        ["p_adj_brunner_munzel", "float64"],
+        ["p_adj_brunner_munzel", "numeric"],
         ["significant_brunner_munzel", "bool"],
-        ["p_adj_dunnett", "float64"],
+        ["p_adj_dunnett", "numeric"],
         ["significant_dunnett", "bool"],
         ["concordant", "bool"],
-        ["note_dunnett", "str"]
+        ["note_dunnett", "string"]
        ],
        "rows": [
         ["Compound A", {"f": "0.7868741643230458"}, false, {"f": "0.6311036889631104"}, false, {"f": "0.9975134228633724"}, false, true, "not counted: variance ratio max/min = 4.43 > 4"],
@@ -258,15 +258,15 @@
       {
        "name": "sens_flagged",
        "columns": [
-        ["treatment", "str"],
-        ["removed_trt", "int64"],
-        ["removed_ctrl", "int64"],
-        ["difference_primary", "float64"],
-        ["difference_sensitivity", "float64"],
-        ["p_adj_primary", "float64"],
-        ["p_adj_sensitivity", "float64"],
-        ["class_primary", "str"],
-        ["class_sensitivity", "str"],
+        ["treatment", "string"],
+        ["removed_trt", "numeric"],
+        ["removed_ctrl", "numeric"],
+        ["difference_primary", "numeric"],
+        ["difference_sensitivity", "numeric"],
+        ["p_adj_primary", "numeric"],
+        ["p_adj_sensitivity", "numeric"],
+        ["class_primary", "string"],
+        ["class_sensitivity", "string"],
         ["conclusion_changes", "bool"]
        ],
        "rows": [
@@ -279,11 +279,11 @@
       {
        "name": "omnibus",
        "columns": [
-        ["test", "str"],
-        ["statistic", "float64"],
-        ["df1", "int64"],
-        ["df2", "float64"],
-        ["p", "float64"]
+        ["test", "string"],
+        ["statistic", "numeric"],
+        ["df1", "numeric"],
+        ["df2", "numeric"],
+        ["p", "numeric"]
        ],
        "rows": [
         ["Welch ANOVA", {"f": "46.91995319654355"}, 4, {"f": "26.65496431666495"}, {"f": "1.089469959963322e-11"}]
@@ -292,13 +292,13 @@
       {
        "name": "variances",
        "columns": [
-        ["group", "str"],
-        ["n", "int64"],
-        ["variance", "float64"],
-        ["sd", "float64"],
-        ["variance_ratio_vs_control", "float64"],
-        ["bf_vs_control_F", "float64"],
-        ["bf_vs_control_p", "float64"]
+        ["group", "string"],
+        ["n", "numeric"],
+        ["variance", "numeric"],
+        ["sd", "numeric"],
+        ["variance_ratio_vs_control", "numeric"],
+        ["bf_vs_control_F", "numeric"],
+        ["bf_vs_control_p", "numeric"]
        ],
        "rows": [
         ["DMSO", 12, {"f": "27.9336090909091"}, {"f": "5.285225547780255"}, {"f": "1.0"}, {"f": "nan"}, {"f": "nan"}],
@@ -311,9 +311,9 @@
       {
        "name": "variances_global",
        "columns": [
-        ["bf_global_F", "float64"],
-        ["bf_global_p", "float64"],
-        ["variance_ratio_max_min", "float64"]
+        ["bf_global_F", "numeric"],
+        ["bf_global_p", "numeric"],
+        ["variance_ratio_max_min", "numeric"]
        ],
        "rows": [
         [{"f": "1.154670832429093"}, {"f": "0.3410665493224248"}, {"f": "4.425742895139567"}]
@@ -322,10 +322,10 @@
       {
        "name": "mean_variance",
        "columns": [
-        ["spearman_abs_mean_vs_sd", "float64"],
-        ["p_spearman", "float64"],
-        ["slope_log_sd_on_log_mean", "float64"],
-        ["note", "str"]
+        ["spearman_abs_mean_vs_sd", "numeric"],
+        ["p_spearman", "numeric"],
+        ["slope_log_sd_on_log_mean", "numeric"],
+        ["note", "string"]
        ],
        "rows": [
         [{"f": "-0.7"}, {"f": "0.1881204043741873"}, {"f": "-0.9012174648904434"}, "Descriptive only. A transformation must be pre-specified."]
@@ -334,11 +334,11 @@
       {
        "name": "normality",
        "columns": [
-        ["on", "str"],
-        ["n", "int64"],
-        ["W", "float64"],
-        ["p_classical", "float64"],
-        ["p_calibrated", "float64"]
+        ["on", "string"],
+        ["n", "numeric"],
+        ["W", "numeric"],
+        ["p_classical", "numeric"],
+        ["p_calibrated", "numeric"]
        ],
        "rows": [
         ["DMSO", 12, {"f": "0.9419464804263022"}, {"f": "0.5236933427582144"}, {"f": "nan"}],
@@ -352,12 +352,12 @@
       {
        "name": "normality_global",
        "columns": [
-        ["W", "float64"],
-        ["p_classical", "float64"],
-        ["p_calibrated", "float64"],
-        ["frac_outside_pointwise_band", "int64"],
-        ["expected_frac_outside_pointwise_under_normality", "float64"],
-        ["n_outside_simultaneous_envelope", "int64"]
+        ["W", "numeric"],
+        ["p_classical", "numeric"],
+        ["p_calibrated", "numeric"],
+        ["frac_outside_pointwise_band", "numeric"],
+        ["expected_frac_outside_pointwise_under_normality", "numeric"],
+        ["n_outside_simultaneous_envelope", "numeric"]
        ],
        "rows": [
         [{"f": "0.9891067440502811"}, {"f": "0.8764452876758781"}, {"f": "0.9125218695326168"}, 0, {"f": "0.05"}, 0]
@@ -366,14 +366,14 @@
       {
        "name": "gaps",
        "columns": [
-        ["group", "str"],
-        ["n", "int64"],
-        ["largest_gap", "float64"],
-        ["split", "str"],
-        ["gap_between", "str"],
-        ["G", "float64"],
-        ["p_calibrated", "float64"],
-        ["pattern", "str"],
+        ["group", "string"],
+        ["n", "numeric"],
+        ["largest_gap", "numeric"],
+        ["split", "string"],
+        ["gap_between", "string"],
+        ["G", "numeric"],
+        ["p_calibrated", "numeric"],
+        ["pattern", "string"],
         ["flag_calibrated", "bool"],
         ["flag_gap_ge_relevant", "bool"]
        ],
@@ -388,11 +388,11 @@
       {
        "name": "outliers",
        "columns": [
-        ["group", "str"],
-        ["value", "float64"],
-        ["robust_z", "float64"],
-        ["group_median", "float64"],
-        ["source_row", "int64"]
+        ["group", "string"],
+        ["value", "numeric"],
+        ["robust_z", "numeric"],
+        ["group_median", "numeric"],
+        ["source_row", "numeric"]
        ],
        "rows": [
         ["Compound C", {"f": "77.91"}, {"f": "4.444119412515964"}, {"f": "52.115"}, 9]
@@ -401,12 +401,12 @@
       {
        "name": "range",
        "columns": [
-        ["group", "str"],
-        ["median", "float64"],
-        ["frac_near_floor", "int64"],
-        ["frac_near_ceiling", "int64"],
-        ["frac_outside_bounds", "int64"],
-        ["n_beyond_tolerance", "int64"]
+        ["group", "string"],
+        ["median", "numeric"],
+        ["frac_near_floor", "numeric"],
+        ["frac_near_ceiling", "numeric"],
+        ["frac_outside_bounds", "numeric"],
+        ["n_beyond_tolerance", "numeric"]
        ],
        "rows": [
         ["DMSO", {"f": "99.32"}, 0, 0, 0, 0],
@@ -419,15 +419,15 @@
       {
        "name": "precision",
        "columns": [
-        ["treatment", "str"],
-        ["sd_type", "str"],
-        ["sd_trt", "float64"],
-        ["sd_ctrl", "float64"],
-        ["n_per_group", "int64"],
-        ["mde", "float64"],
-        ["sidedness", "str"],
-        ["adjustment", "str"],
-        ["true_effect_needed_to_show_gt_delta", "float64"]
+        ["treatment", "string"],
+        ["sd_type", "string"],
+        ["sd_trt", "numeric"],
+        ["sd_ctrl", "numeric"],
+        ["n_per_group", "numeric"],
+        ["mde", "numeric"],
+        ["sidedness", "string"],
+        ["adjustment", "string"],
+        ["true_effect_needed_to_show_gt_delta", "numeric"]
        ],
        "rows": [
         ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 3, {"f": "36.59681579583163"}, "two-sided", "Holm first step (α/m)", {"f": "46.59681579583163"}],
@@ -523,17 +523,17 @@
       {
        "name": "descriptives",
        "columns": [
-        ["group", "str"],
-        ["n", "int64"],
-        ["mean", "float64"],
-        ["sd", "float64"],
-        ["se", "float64"],
-        ["ci95_mean_lower", "float64"],
-        ["ci95_mean_upper", "float64"],
-        ["median", "float64"],
-        ["mad_scaled", "float64"],
-        ["min", "float64"],
-        ["max", "float64"]
+        ["group", "string"],
+        ["n", "numeric"],
+        ["mean", "numeric"],
+        ["sd", "numeric"],
+        ["se", "numeric"],
+        ["ci95_mean_lower", "numeric"],
+        ["ci95_mean_upper", "numeric"],
+        ["median", "numeric"],
+        ["mad_scaled", "numeric"],
+        ["min", "numeric"],
+        ["max", "numeric"]
        ],
        "rows": [
         ["DMSO", 12, {"f": "99.915"}, {"f": "5.285225547780255"}, {"f": "1.525713196369409"}, {"f": "96.55692789623495"}, {"f": "103.2730721037651"}, {"f": "99.32"}, {"f": "3.995606999999989"}, {"f": "89.56"}, {"f": "111.29"}],
@@ -546,7 +546,7 @@
       {
        "name": "warnings",
        "columns": [
-        ["warning", "str"]
+        ["warning", "string"]
        ],
        "rows": [
         ["The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Compound D. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 4.43 > 4.)"],
@@ -661,9 +661,9 @@
       {
        "name": "README",
        "columns": [
-        ["sheet", "str"],
-        ["content", "str"],
-        ["how_to_read", "str"]
+        ["sheet", "string"],
+        ["content", "string"],
+        ["how_to_read", "string"]
        ],
        "rows": [
         ["run", "Run label, plan hash and date, data hashes, overrides, versions, seed.", "Paste into the analysis record. Only a PRIMARY run is the pre-specified result; 'PLAN WRITTEN AFTER DATA WERE SEEN' cannot be called pre-specified; SENSITIVITY runs are never primary."],
@@ -690,8 +690,8 @@
       {
        "name": "run",
        "columns": [
-        ["field", "str"],
-        ["value", "str"]
+        ["field", "string"],
+        ["value", "string"]
        ],
        "rows": [
         ["run_label", "SENSITIVITY: maxt_adjustment"],
@@ -729,9 +729,9 @@
       {
        "name": "plan_vs_run",
        "columns": [
-        ["field", "str"],
-        ["plan", "str"],
-        ["run", "str"]
+        ["field", "string"],
+        ["plan", "string"],
+        ["run", "string"]
        ],
        "rows": [
         ["analysis.adjustment", "'holm'", "'maxt'"]
@@ -740,29 +740,29 @@
       {
        "name": "comparisons",
        "columns": [
-        ["treatment", "str"],
-        ["n_trt", "int64"],
-        ["n_ctrl", "int64"],
-        ["mean_trt", "float64"],
-        ["mean_ctrl", "float64"],
-        ["difference", "float64"],
-        ["se", "float64"],
-        ["df", "float64"],
-        ["t", "float64"],
-        ["p_raw", "float64"],
-        ["ci_ind_lower", "float64"],
-        ["ci_ind_upper", "float64"],
-        ["p_delta_raw", "float64"],
-        ["p_adj", "float64"],
-        ["p_delta_adj", "float64"],
-        ["ci_sim_lower", "float64"],
-        ["ci_sim_upper", "float64"],
-        ["eq_lower", "float64"],
-        ["eq_upper", "float64"],
-        ["sidedness", "str"],
+        ["treatment", "string"],
+        ["n_trt", "numeric"],
+        ["n_ctrl", "numeric"],
+        ["mean_trt", "numeric"],
+        ["mean_ctrl", "numeric"],
+        ["difference", "numeric"],
+        ["se", "numeric"],
+        ["df", "numeric"],
+        ["t", "numeric"],
+        ["p_raw", "numeric"],
+        ["ci_ind_lower", "numeric"],
+        ["ci_ind_upper", "numeric"],
+        ["p_delta_raw", "numeric"],
+        ["p_adj", "numeric"],
+        ["p_delta_adj", "numeric"],
+        ["ci_sim_lower", "numeric"],
+        ["ci_sim_upper", "numeric"],
+        ["eq_lower", "numeric"],
+        ["eq_upper", "numeric"],
+        ["sidedness", "string"],
         ["significant", "bool"],
-        ["max_compatible_effect", "float64"],
-        ["classification", "str"]
+        ["max_compatible_effect", "numeric"],
+        ["classification", "string"]
        ],
        "rows": [
         ["Compound A", 12, 12, {"f": "99.1183333333333"}, {"f": "99.915"}, {"f": "-0.7966666666667095"}, {"f": "2.903688180660081"}, {"f": "18.32496116130513"}, {"f": "-0.2743637116316006"}, {"f": "0.7868741643230458"}, {"f": "-6.88934408543704"}, {"f": "5.296010752103621"}, {"f": "1.0"}, {"f": "0.9974001299935004"}, {"f": "1.0"}, {"f": "-8.67996621865024"}, {"f": "7.086632885316821"}, {"f": "-7.677832714453583"}, {"f": "6.160578286256379"}, "two-sided", false, {"f": "8.67996621865024"}, "NEGLIGIBLE (equivalence within δ)"],
@@ -774,15 +774,15 @@
       {
        "name": "concordance",
        "columns": [
-        ["treatment", "str"],
-        ["p_adj_welch", "float64"],
+        ["treatment", "string"],
+        ["p_adj_welch", "numeric"],
         ["significant_welch", "bool"],
-        ["p_adj_brunner_munzel", "float64"],
+        ["p_adj_brunner_munzel", "numeric"],
         ["significant_brunner_munzel", "bool"],
-        ["p_adj_dunnett", "float64"],
+        ["p_adj_dunnett", "numeric"],
         ["significant_dunnett", "bool"],
         ["concordant", "bool"],
-        ["note_dunnett", "str"]
+        ["note_dunnett", "string"]
        ],
        "rows": [
         ["Compound A", {"f": "0.9974001299935004"}, false, {"f": "0.6311036889631104"}, false, {"f": "0.9975134228633724"}, false, true, "not counted: variance ratio max/min = 4.43 > 4"],
@@ -794,15 +794,15 @@
       {
        "name": "sens_flagged",
        "columns": [
-        ["treatment", "str"],
-        ["removed_trt", "int64"],
-        ["removed_ctrl", "int64"],
-        ["difference_primary", "float64"],
-        ["difference_sensitivity", "float64"],
-        ["p_adj_primary", "float64"],
-        ["p_adj_sensitivity", "float64"],
-        ["class_primary", "str"],
-        ["class_sensitivity", "str"],
+        ["treatment", "string"],
+        ["removed_trt", "numeric"],
+        ["removed_ctrl", "numeric"],
+        ["difference_primary", "numeric"],
+        ["difference_sensitivity", "numeric"],
+        ["p_adj_primary", "numeric"],
+        ["p_adj_sensitivity", "numeric"],
+        ["class_primary", "string"],
+        ["class_sensitivity", "string"],
         ["conclusion_changes", "bool"]
        ],
        "rows": [
@@ -815,11 +815,11 @@
       {
        "name": "omnibus",
        "columns": [
-        ["test", "str"],
-        ["statistic", "float64"],
-        ["df1", "int64"],
-        ["df2", "float64"],
-        ["p", "float64"]
+        ["test", "string"],
+        ["statistic", "numeric"],
+        ["df1", "numeric"],
+        ["df2", "numeric"],
+        ["p", "numeric"]
        ],
        "rows": [
         ["Welch ANOVA", {"f": "46.91995319654355"}, 4, {"f": "26.65496431666495"}, {"f": "1.089469959963322e-11"}]
@@ -828,13 +828,13 @@
       {
        "name": "variances",
        "columns": [
-        ["group", "str"],
-        ["n", "int64"],
-        ["variance", "float64"],
-        ["sd", "float64"],
-        ["variance_ratio_vs_control", "float64"],
-        ["bf_vs_control_F", "float64"],
-        ["bf_vs_control_p", "float64"]
+        ["group", "string"],
+        ["n", "numeric"],
+        ["variance", "numeric"],
+        ["sd", "numeric"],
+        ["variance_ratio_vs_control", "numeric"],
+        ["bf_vs_control_F", "numeric"],
+        ["bf_vs_control_p", "numeric"]
        ],
        "rows": [
         ["DMSO", 12, {"f": "27.9336090909091"}, {"f": "5.285225547780255"}, {"f": "1.0"}, {"f": "nan"}, {"f": "nan"}],
@@ -847,9 +847,9 @@
       {
        "name": "variances_global",
        "columns": [
-        ["bf_global_F", "float64"],
-        ["bf_global_p", "float64"],
-        ["variance_ratio_max_min", "float64"]
+        ["bf_global_F", "numeric"],
+        ["bf_global_p", "numeric"],
+        ["variance_ratio_max_min", "numeric"]
        ],
        "rows": [
         [{"f": "1.154670832429093"}, {"f": "0.3410665493224248"}, {"f": "4.425742895139567"}]
@@ -858,10 +858,10 @@
       {
        "name": "mean_variance",
        "columns": [
-        ["spearman_abs_mean_vs_sd", "float64"],
-        ["p_spearman", "float64"],
-        ["slope_log_sd_on_log_mean", "float64"],
-        ["note", "str"]
+        ["spearman_abs_mean_vs_sd", "numeric"],
+        ["p_spearman", "numeric"],
+        ["slope_log_sd_on_log_mean", "numeric"],
+        ["note", "string"]
        ],
        "rows": [
         [{"f": "-0.7"}, {"f": "0.1881204043741873"}, {"f": "-0.9012174648904434"}, "Descriptive only. A transformation must be pre-specified."]
@@ -870,11 +870,11 @@
       {
        "name": "normality",
        "columns": [
-        ["on", "str"],
-        ["n", "int64"],
-        ["W", "float64"],
-        ["p_classical", "float64"],
-        ["p_calibrated", "float64"]
+        ["on", "string"],
+        ["n", "numeric"],
+        ["W", "numeric"],
+        ["p_classical", "numeric"],
+        ["p_calibrated", "numeric"]
        ],
        "rows": [
         ["DMSO", 12, {"f": "0.9419464804263022"}, {"f": "0.5236933427582144"}, {"f": "nan"}],
@@ -888,12 +888,12 @@
       {
        "name": "normality_global",
        "columns": [
-        ["W", "float64"],
-        ["p_classical", "float64"],
-        ["p_calibrated", "float64"],
-        ["frac_outside_pointwise_band", "int64"],
-        ["expected_frac_outside_pointwise_under_normality", "float64"],
-        ["n_outside_simultaneous_envelope", "int64"]
+        ["W", "numeric"],
+        ["p_classical", "numeric"],
+        ["p_calibrated", "numeric"],
+        ["frac_outside_pointwise_band", "numeric"],
+        ["expected_frac_outside_pointwise_under_normality", "numeric"],
+        ["n_outside_simultaneous_envelope", "numeric"]
        ],
        "rows": [
         [{"f": "0.9891067440502811"}, {"f": "0.8764452876758781"}, {"f": "0.9125218695326168"}, 0, {"f": "0.05"}, 0]
@@ -902,14 +902,14 @@
       {
        "name": "gaps",
        "columns": [
-        ["group", "str"],
-        ["n", "int64"],
-        ["largest_gap", "float64"],
-        ["split", "str"],
-        ["gap_between", "str"],
-        ["G", "float64"],
-        ["p_calibrated", "float64"],
-        ["pattern", "str"],
+        ["group", "string"],
+        ["n", "numeric"],
+        ["largest_gap", "numeric"],
+        ["split", "string"],
+        ["gap_between", "string"],
+        ["G", "numeric"],
+        ["p_calibrated", "numeric"],
+        ["pattern", "string"],
         ["flag_calibrated", "bool"],
         ["flag_gap_ge_relevant", "bool"]
        ],
@@ -924,11 +924,11 @@
       {
        "name": "outliers",
        "columns": [
-        ["group", "str"],
-        ["value", "float64"],
-        ["robust_z", "float64"],
-        ["group_median", "float64"],
-        ["source_row", "int64"]
+        ["group", "string"],
+        ["value", "numeric"],
+        ["robust_z", "numeric"],
+        ["group_median", "numeric"],
+        ["source_row", "numeric"]
        ],
        "rows": [
         ["Compound C", {"f": "77.91"}, {"f": "4.444119412515964"}, {"f": "52.115"}, 9]
@@ -937,12 +937,12 @@
       {
        "name": "range",
        "columns": [
-        ["group", "str"],
-        ["median", "float64"],
-        ["frac_near_floor", "int64"],
-        ["frac_near_ceiling", "int64"],
-        ["frac_outside_bounds", "int64"],
-        ["n_beyond_tolerance", "int64"]
+        ["group", "string"],
+        ["median", "numeric"],
+        ["frac_near_floor", "numeric"],
+        ["frac_near_ceiling", "numeric"],
+        ["frac_outside_bounds", "numeric"],
+        ["n_beyond_tolerance", "numeric"]
        ],
        "rows": [
         ["DMSO", {"f": "99.32"}, 0, 0, 0, 0],
@@ -955,15 +955,15 @@
       {
        "name": "precision",
        "columns": [
-        ["treatment", "str"],
-        ["sd_type", "str"],
-        ["sd_trt", "float64"],
-        ["sd_ctrl", "float64"],
-        ["n_per_group", "int64"],
-        ["mde", "float64"],
-        ["sidedness", "str"],
-        ["adjustment", "str"],
-        ["true_effect_needed_to_show_gt_delta", "float64"]
+        ["treatment", "string"],
+        ["sd_type", "string"],
+        ["sd_trt", "numeric"],
+        ["sd_ctrl", "numeric"],
+        ["n_per_group", "numeric"],
+        ["mde", "numeric"],
+        ["sidedness", "string"],
+        ["adjustment", "string"],
+        ["true_effect_needed_to_show_gt_delta", "numeric"]
        ],
        "rows": [
         ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 3, {"f": "32.98373963311007"}, "two-sided", "max-t", {"f": "42.98373963311007"}],
@@ -1059,17 +1059,17 @@
       {
        "name": "descriptives",
        "columns": [
-        ["group", "str"],
-        ["n", "int64"],
-        ["mean", "float64"],
-        ["sd", "float64"],
-        ["se", "float64"],
-        ["ci95_mean_lower", "float64"],
-        ["ci95_mean_upper", "float64"],
-        ["median", "float64"],
-        ["mad_scaled", "float64"],
-        ["min", "float64"],
-        ["max", "float64"]
+        ["group", "string"],
+        ["n", "numeric"],
+        ["mean", "numeric"],
+        ["sd", "numeric"],
+        ["se", "numeric"],
+        ["ci95_mean_lower", "numeric"],
+        ["ci95_mean_upper", "numeric"],
+        ["median", "numeric"],
+        ["mad_scaled", "numeric"],
+        ["min", "numeric"],
+        ["max", "numeric"]
        ],
        "rows": [
         ["DMSO", 12, {"f": "99.915"}, {"f": "5.285225547780255"}, {"f": "1.525713196369409"}, {"f": "96.55692789623495"}, {"f": "103.2730721037651"}, {"f": "99.32"}, {"f": "3.995606999999989"}, {"f": "89.56"}, {"f": "111.29"}],
@@ -1082,7 +1082,7 @@
       {
        "name": "warnings",
        "columns": [
-        ["warning", "str"]
+        ["warning", "string"]
        ],
        "rows": [
         ["1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded."],
