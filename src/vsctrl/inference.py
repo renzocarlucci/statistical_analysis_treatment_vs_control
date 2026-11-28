@@ -28,6 +28,8 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from .warn import RunWarning
+
 DIRECTIONS = ("two-sided", "greater", "less")
 MAX_EXACT_PERMUTATIONS = 200_000
 
@@ -421,7 +423,7 @@ def compare(groups, control, method, cfg, rng) -> pd.DataFrame:
     return classify(METHODS[method](groups, control, cfg, rng), cfg)
 
 
-def bound_consistency_warnings(res: pd.DataFrame, cfg: InferenceConfig) -> list:
+def bound_consistency_warnings(res: pd.DataFrame, cfg: InferenceConfig) -> list[RunWarning]:
     """Holm decisions vs Bonferroni simultaneous bounds, with matched sidedness.
     (Holm is more powerful than Bonferroni, so they can disagree.)"""
     if "ci_sim_lower" not in res or not str(res["adjustment"].iloc[0]).startswith("Holm"):
@@ -432,15 +434,19 @@ def bound_consistency_warnings(res: pd.DataFrame, cfg: InferenceConfig) -> list:
     bad = res[res["significant"] & ~excl0]
     if len(bad):
         side = "bound" if cfg.direction != "two-sided" else "interval"
-        w.append(f"Holm declares significant but the {cfg.sidedness} Bonferroni simultaneous {side} "
-                 f"does not exclude 0 for: {', '.join(bad['treatment'])}. A consequence of Holm being "
-                 "more powerful; pre-specify max-t for decisions and bounds that always agree.")
+        w.append(RunWarning("INFER_HOLM_BOUND_ZERO",
+                            f"Holm declares significant but the {cfg.sidedness} Bonferroni simultaneous {side} "
+                            f"does not exclude 0 for: {', '.join(bad['treatment'])}. A consequence of Holm being "
+                            "more powerful; pre-specify max-t for decisions and bounds that always agree.",
+                            treatments=tuple(bad["treatment"])))
     if cfg.delta is not None and "p_delta_adj" in res:
         beyond = (lo > cfg.delta) | (hi < -cfg.delta)
         bad = res[(res["p_delta_adj"] < cfg.alpha) & ~beyond]
         if len(bad):
-            w.append(f"Holm declares 'effect > δ' but the simultaneous bound does not exceed δ for: "
-                     f"{', '.join(bad['treatment'])}.")
+            w.append(RunWarning("INFER_HOLM_BOUND_DELTA",
+                                f"Holm declares 'effect > δ' but the simultaneous bound does not exceed δ for: "
+                                f"{', '.join(bad['treatment'])}.",
+                                treatments=tuple(bad["treatment"])))
     return w
 
 

@@ -13,6 +13,7 @@ from . import inference as I
 from .io import FamilyData, to_family
 from .precision import precision
 from .rng import Streams
+from .warn import RunWarning
 
 
 @dataclass
@@ -58,21 +59,24 @@ def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, c
                                            resp["out_of_range_tolerance"], th["ceiling_floor_fraction"],
                                            warnings)
     if min(len(x) for x in groups.values()) < 5:
-        warnings.append("Some group has n < 5: diagnostics are almost blind and only very large effects "
-                        "are detectable.")
+        warnings.append(RunWarning("DIAG_SMALL_N",
+                                   "Some group has n < 5: diagnostics are almost blind and only very large effects "
+                                   "are detectable."))
     var_tab, var_glob = D.variances(groups, ctrl)
     mv = D.mean_variance_relation(groups)
     norm_tab, norm_glob, qq = D.normality(groups, a["n_sim"]["normality"], rngs.get("normality"))
     n_env = norm_glob["n_outside_simultaneous_envelope"]
     if norm_glob["p_calibrated"] < 0.05:
-        warnings.append(f"Normality doubtful (calibrated Shapiro p = {norm_glob['p_calibrated']:.3g}). Look at "
-                        "the Q–Q plot and the concordance sheet; do not change the primary method.")
+        warnings.append(RunWarning("DIAG_NORMALITY_DOUBTFUL",
+                                   f"Normality doubtful (calibrated Shapiro p = {norm_glob['p_calibrated']:.3g}). Look at "
+                                   "the Q–Q plot and the concordance sheet; do not change the primary method."))
     if n_env > 0:
-        warnings.append(f"{n_env} standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global "
-                        "check at 5 %): the most extreme values are more extreme than normal tails predict"
-                        + (f", although Shapiro is unremarkable (calibrated p = {norm_glob['p_calibrated']:.3g})"
-                           if norm_glob["p_calibrated"] >= 0.05 else "")
-                        + ". Check the concordance and outlier sensitivity; do not change the primary method.")
+        warnings.append(RunWarning("DIAG_QQ_ENVELOPE",
+                                   f"{n_env} standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global "
+                                   "check at 5 %): the most extreme values are more extreme than normal tails predict"
+                                   + (f", although Shapiro is unremarkable (calibrated p = {norm_glob['p_calibrated']:.3g})"
+                                      if norm_glob["p_calibrated"] >= 0.05 else "")
+                                   + ". Check the concordance and outlier sensitivity; do not change the primary method."))
     relevant_gap = a["relevant_gap"] if a["relevant_gap"] is not None else a["delta"]
     gap_tab = D.gaps(groups, th["gap_p_calibrated"], relevant_gap, a["n_sim"]["gap"], a["seed"], warnings)
     if relevant_gap is None:
@@ -95,14 +99,17 @@ def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, c
         invalid["dunnett"] = f"variance ratio max/min = {vr:.3g} > {th['variance_ratio_dunnett_invalid']:g}"
     if method in invalid:
         invalid.pop(method)
-        warnings.append(f"Primary method Dunnett with variance ratio max/min = {vr:.3g}: bounds are falsely "
-                        "narrow for the dispersed groups.")
+        warnings.append(RunWarning("METHOD_DUNNETT_VARIANCE_RATIO",
+                                   f"Primary method Dunnett with variance ratio max/min = {vr:.3g}: bounds are falsely "
+                                   "narrow for the dispersed groups."))
     conc = I.concordance(results, invalid) if len(results) > 1 else None
     if conc is not None and not conc["concordant"].all():
-        warnings.append("The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: "
-                        + ", ".join(conc.loc[~conc["concordant"], "treatment"])
-                        + ". Report the primary and declare the disagreement."
-                        + (f" (Dunnett not counted: {invalid['dunnett']}.)" if "dunnett" in invalid else ""))
+        warnings.append(RunWarning("METHOD_DISCORDANT",
+                                   "The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: "
+                                   + ", ".join(conc.loc[~conc["concordant"], "treatment"])
+                                   + ". Report the primary and declare the disagreement."
+                                   + (f" (Dunnett not counted: {invalid['dunnett']}.)" if "dunnett" in invalid else ""),
+                                   treatments=tuple(conc.loc[~conc["concordant"], "treatment"])))
     warnings += I.bound_consistency_warnings(primary, cfg)
     omni = I.omnibus(groups, method)
 
@@ -113,7 +120,9 @@ def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, c
         for g, x in groups.items():
             xr = x[~masks[g]]
             if len(xr) < 3 or np.var(xr, ddof=1) == 0:
-                warnings.append(f"Sensitivity: '{g}' would keep n < 3 or zero variance; all its values used.")
+                warnings.append(RunWarning("SENS_FLAGGED_KEPT_ALL",
+                                           f"Sensitivity: '{g}' would keep n < 3 or zero variance; all its values used.",
+                                           treatments=() if g == ctrl else (g,)))
                 xr = x
             g2[g] = xr
         s = I.compare(g2, ctrl, method, cfg, rngs.get("sens:flagged"))
@@ -127,12 +136,15 @@ def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, c
             "class_primary": primary["classification"], "class_sensitivity": s["classification"]})
         sens["conclusion_changes"] = sens["class_primary"] != sens["class_sensitivity"]
         if sens["conclusion_changes"].any():
-            warnings.append("The conclusion CHANGES without the flagged values for: "
-                            + ", ".join(sens.loc[sens["conclusion_changes"], "treatment"])
-                            + " (fragile result).")
+            warnings.append(RunWarning("SENS_FLAGGED_CHANGES",
+                                       "The conclusion CHANGES without the flagged values for: "
+                                       + ", ".join(sens.loc[sens["conclusion_changes"], "treatment"])
+                                       + " (fragile result).",
+                                       treatments=tuple(sens.loc[sens["conclusion_changes"], "treatment"])))
     if len(outl):
-        warnings.append(f"{len(outl)} value(s) flagged by robust z: look for a common technical cause "
-                        "(day/batch/plate/session). They were not excluded.")
+        warnings.append(RunWarning("DIAG_ROBUST_Z_FLAGGED",
+                                   f"{len(outl)} value(s) flagged by robust z: look for a common technical cause "
+                                   "(day/batch/plate/session). They were not excluded."))
 
     # ---- sensitivity including technically excluded rows
     sens_excl = None
@@ -146,9 +158,11 @@ def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, c
                                   "p_adj_primary": primary["p_adj"], "p_adj_including_excluded": s["p_adj"]})
         sens_excl["conclusion_changes"] = sens_excl["class_primary"] != sens_excl["class_including_excluded"]
         if sens_excl["conclusion_changes"].any():
-            warnings.append("Including the technically excluded measurements CHANGES the conclusion for: "
-                            + ", ".join(sens_excl.loc[sens_excl["conclusion_changes"], "treatment"])
-                            + ". The exclusions are decisive here: report them and their documented cause.")
+            warnings.append(RunWarning("SENS_EXCLUDED_CHANGES",
+                                       "Including the technically excluded measurements CHANGES the conclusion for: "
+                                       + ", ".join(sens_excl.loc[sens_excl["conclusion_changes"], "treatment"])
+                                       + ". The exclusions are decisive here: report them and their documented cause.",
+                                       treatments=tuple(sens_excl.loc[sens_excl["conclusion_changes"], "treatment"])))
         extras.append(f"{n_excl} measurement(s) excluded by pre-specified technical criteria: "
                       + ", ".join(f"{k}: {v}" for k, v in long.loc[long['excluded'].astype(bool), 'exclusion_reason']
                                   .value_counts().items()))
@@ -165,19 +179,23 @@ def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, c
             prim_sig = primary.set_index("treatment")["significant"]
             changed = [t for t, s in zip(wbc.loc[ok, "treatment"], wbc.loc[ok, "significant"]) if s != prim_sig[t]]
             if changed:
-                warnings.append("With the block as experimental unit the conclusion (H0: Δ = 0) changes for: "
-                                + ", ".join(changed) + ". The primary result depends on assuming independence.")
+                warnings.append(RunWarning("BLOCK_WITHIN_CHANGES",
+                                           "With the block as experimental unit the conclusion (H0: Δ = 0) changes for: "
+                                           + ", ".join(changed) + ". The primary result depends on assuming independence.",
+                                           treatments=tuple(changed)))
             if cfg.adjustment == "maxt":
                 extras.append("Within-block contrasts use Holm (max-t is not implemented for them).")
         else:
-            warnings.append("No treatment shares ≥ 3 blocks with the control: the within-block analysis "
-                            "is not possible.")
+            warnings.append(RunWarning("BLOCK_WITHIN_NOT_POSSIBLE",
+                                       "No treatment shares ≥ 3 blocks with the control: the within-block analysis "
+                                       "is not possible."))
         extras.append(f"Blocks: {bglob['n_blocks']} | ICC ≈ {bglob['icc_approx']:.3g} | "
                       f"design effect ≈ {bglob['design_effect']:.3g}")
         blk["_long"] = blong
     else:
-        warnings.append("No block information: each measurement is assumed to be an independent "
-                        "experimental unit. This is the most influential assumption and it was not verified.")
+        warnings.append(RunWarning("BLOCK_NONE",
+                                   "No block information: each measurement is assumed to be an independent "
+                                   "experimental unit. This is the most influential assumption and it was not verified."))
 
     # ---- co-location of flagged values
     flags = {g: masks[g] | out_masks.get(g, np.zeros(len(x), bool)) for g, x in groups.items()}
@@ -197,14 +215,17 @@ def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, c
 
     # ---- more warnings
     if method == "brunner_munzel" and (primary["p_min_attainable"] * len(primary) > cfg.alpha).any():
-        warnings.append("With these n, some permutation p cannot reach significance after Holm even under "
-                        "complete separation.")
+        warnings.append(RunWarning("INFER_BM_P_MIN_UNATTAINABLE",
+                                   "With these n, some permutation p cannot reach significance after Holm even under "
+                                   "complete separation."))
     if cfg.direction != "two-sided":
-        warnings.append(f"One-sided tests ({cfg.direction}); bounds are one-sided too. Valid only if the "
-                        "direction was fixed before seeing the data.")
+        warnings.append(RunWarning("INFER_ONE_SIDED",
+                                   f"One-sided tests ({cfg.direction}); bounds are one-sided too. Valid only if the "
+                                   "direction was fixed before seeing the data."))
     if cfg.delta is None:
-        warnings.append("No δ: 'inactive' cannot be distinguished from 'inconclusive', and relevance cannot "
-                        "be decided.")
+        warnings.append(RunWarning("INFER_NO_DELTA",
+                                   "No δ: 'inactive' cannot be distinguished from 'inconclusive', and relevance cannot "
+                                   "be decided."))
 
     tables = {"comparisons": primary.drop(columns=[c for c in ("adjustment",) if c in primary]),
               "concordance": conc, "sens_flagged": sens, "sens_excluded": sens_excl, **blk,
