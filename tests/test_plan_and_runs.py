@@ -248,6 +248,25 @@ def test_figures_false_omits_only_figures(tmp_path, monkeypatch):
             assert a.read_bytes() == b.read_bytes(), f
 
 
+@pytest.mark.real_git
+def test_manifest_records_real_git_commit(tmp_path):
+    """The only run in the suite with the real families._git_commit (conftest
+    stubs it elsewhere): the short HEAD of the package's checkout, plus
+    "+dirty" iff tracked files have changes (untracked files are ignored,
+    as in _git_commit)."""
+    import subprocess
+    from vsctrl import families
+
+    here = Path(families.__file__).resolve().parent
+    git = lambda *a: subprocess.run(["git", "-C", str(here), *a], capture_output=True, text=True,
+                                    check=True).stdout.strip()
+    _long_df().to_excel(tmp_path / "d.xlsx", index=False)
+    rd = run(resolve_run(load_plan(_write_plan(tmp_path))), [DataSpec(tmp_path / "d.xlsx")], tmp_path / "runs")
+    commit = json.loads((rd / "run_manifest.json").read_text())["vsctrl_git_commit"]
+    dirty = git("status", "--porcelain", "--untracked-files=no") != ""
+    assert commit == git("rev-parse", "--short", "HEAD") + ("+dirty" if dirty else "")
+
+
 def test_validation_failure_stops_run(tmp_path):
     p = _write_plan(tmp_path)
     df = _long_df()

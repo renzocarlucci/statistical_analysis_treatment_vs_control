@@ -46,6 +46,30 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(skip)
 
 
+# --- git commit in run manifests ---------------------------------------------
+# families._git_commit runs two git subprocesses per run (slow on WSL drives).
+# Every run in the suite records GIT_COMMIT_STUB instead; the value is masked
+# in all snapshot comparisons. Session scope, so that the session fixtures
+# below are covered too. A test marked real_git gets the real function back.
+GIT_COMMIT_STUB = "0000000-test"
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _stub_git_commit():
+    from vsctrl import families
+    with pytest.MonkeyPatch.context() as mp:
+        real = families._git_commit
+        mp.setattr(families, "_git_commit", lambda: GIT_COMMIT_STUB)
+        yield real
+
+
+@pytest.fixture(autouse=True)
+def _real_git_opt_out(request, _stub_git_commit, monkeypatch):
+    if request.node.get_closest_marker("real_git"):
+        from vsctrl import families
+        monkeypatch.setattr(families, "_git_commit", _stub_git_commit)
+
+
 # --- analyses run once per session and shared between tests -----------------
 # Each fixture runs one distinct analysis once. Tests that use it only read
 # its run folder and returned values; they must not mutate them.
