@@ -6,6 +6,8 @@ dist/
 .pytest_cache/
 .venv/
 venv/
+# Claude Code keeps worktrees here, inside the repository
+.claude/
 # study data and run outputs never belong in the software repository
 runs/
 *.xlsx

@@ -29,6 +29,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 markers = [
     "slow: long Monte Carlo checks (familywise error, coverage)",
     "regression: needs the external Cav3 data (VSCTRL_REGRESSION_DATA)",
