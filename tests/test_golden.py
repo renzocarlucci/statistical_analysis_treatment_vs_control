@@ -127,3 +127,23 @@ def test_stream_names_frozen(demo_long):
     seed = load_plan(DEMO_PLAN).data["analysis"]["seed"]
     assert len(rec.gap_seeds) == len(demo_long["runs"])
     assert all(type(s) is int and s == seed for s in rec.gap_seeds), rec.gap_seeds
+
+
+# ---------------------------------------------------------------------------
+# 2. CLI options map onto plan keys
+# ---------------------------------------------------------------------------
+def _leaf_paths(d, prefix=""):
+    for k, v in d.items():
+        p = f"{prefix}.{k}" if prefix else k
+        if isinstance(v, dict) and v:
+            yield from _leaf_paths(v, p)
+        else:
+            yield p
+
+
+def test_cli_to_plan_keys_exist():
+    from vsctrl.cli import CLI_TO_PLAN
+    from vsctrl.plan import DEFAULT_PLAN
+    leaves = set(_leaf_paths(DEFAULT_PLAN))
+    missing = {opt: key for opt, key in CLI_TO_PLAN.items() if key not in leaves}
+    assert not missing, f"CLI_TO_PLAN values that are not plan keys: {missing}"
