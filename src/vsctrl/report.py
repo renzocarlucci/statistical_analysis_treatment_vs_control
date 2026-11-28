@@ -105,7 +105,9 @@ def _fmt(v, nd=3):
     return str(v)
 
 
-def interpretation_lines(fr, label):
+def interpretation_lines(fr, label, warnings: bool = True):
+    """Interpretation text of one family. warnings=False (report.html) replaces
+    the WARNINGS section by a pointer to the page's warnings list."""
     cfg = fr.cfg
     P = round(100 * (1 - cfg.alpha))
     L = [f"Family: {fr.name}" if fr.name else "",
@@ -124,8 +126,10 @@ def interpretation_lines(fr, label):
                      f"adjusted p = {r['p_adj']:.3g} -> {r['classification']}. At family level, "
                      f"{'|Δ|' if cfg.direction == 'two-sided' else 'the effect'} ≤ {_fmt(r['max_compatible_effect'])}.")
     L += [""] + fr.extras
-    if fr.warnings:
+    if fr.warnings and warnings:
         L += warning_section("WARNINGS", fr.warnings)
+    elif fr.warnings:
+        L += ["", "Warnings: see 'Warnings (read first)'."]
     return [l for l in L]
 
 
@@ -227,7 +231,7 @@ def write_html(path, title, spec, manifest, diff, fam_results, figs, summary, gl
             parts.append("<h3>Gaps</h3>" + _table(fr.tables["gaps"]))
         for key, p in figs.get(fr.name, {}).items():
             parts.append(_img(p))
-        parts.append("<h3>Interpretation</h3><pre>" + html.escape("\n".join(interpretation_lines(fr, spec.label))) + "</pre>")
+        parts.append("<h3>Interpretation</h3><pre>" + html.escape("\n".join(interpretation_lines(fr, spec.label, warnings=False))) + "</pre>")
     parts.append("<h2>Checklist</h2><pre>" + html.escape(CHECKLIST) + "</pre>")
     if spec.plan is not None and spec.plan.raw_text:
         parts.append("<h2>Plan file (verbatim)</h2><pre>" + html.escape(spec.plan.raw_text) + "</pre>")

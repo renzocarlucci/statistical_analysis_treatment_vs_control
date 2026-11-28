@@ -22,7 +22,7 @@ from .pipeline import analyze_family
 from .plan import RunSpec
 from .rng import Streams
 from .validate import validate_data
-from .warn import RunWarning
+from .warn import RunWarning, drop_superseded
 
 
 @dataclass
@@ -101,7 +101,7 @@ def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False
     plan = spec.plan
     label_map = eff["data_cleaning"]["label_map"] or {}
     long, fmt = load_inputs(data_specs, label_map, eff["families"]["variable"])
-    global_warnings = [w for w in (plan.warnings if plan else []) if w.code != "PLAN_NO_DELTA"]
+    global_warnings = list(plan.warnings if plan else [])
 
     # label consistency across sources and families, on the labels as found in the files
     srcs = raw_labels(data_specs)
@@ -153,6 +153,8 @@ def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False
     for f in fams:
         sub = long if f is None else long[long["family"] == f]
         results.append(analyze_family(sub, eff, streams, name=f, control=control, order=order, fmt=fmt))
+    # a run-level warning whose condition a family-level warning reports again is dropped (warn.SUPERSEDED_BY)
+    global_warnings = drop_superseded(global_warnings, [(fr.name, w) for fr in results for w in fr.warnings])
 
     # ---- outputs
     rd = new_run_dir(Path(outdir), spec.label, plan.sha256 if plan else None)
@@ -188,7 +190,7 @@ def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False
         sub = rd if fr.name is None else (rd / _slug(fr.name))
         sub.mkdir(exist_ok=True)
         stem = _slug(fr.name) if fr.name else "results"
-        allw = global_warnings + fr.warnings
+        allw = [w for w in global_warnings if w.family is None or w.family == fr.name] + fr.warnings
         report.write_excel(sub / f"{stem}_results.xlsx", fr, mrows, diff, allw)
         figs[fr.name] = plots.all_figures(fr, eff, sub, stem)
         if write_r and fr.fam.blocks is not None:

@@ -315,6 +315,77 @@ def test_block_design_effect():
 
 
 # ---------------------------------------------------------------------------
+# De-duplication: SUPERSEDED_BY (families.run), per-family Excel, HTML
+# ---------------------------------------------------------------------------
+def test_drop_superseded_rules():
+    from vsctrl.warn import RunWarning, SUPERSEDED_BY, drop_superseded
+    assert SUPERSEDED_BY == {"VALIDATE_BLOCKS_NO_CONTROL": "BLOCK_NO_CONTROL",
+                             "VALIDATE_CONFOUNDED": "BLOCK_CONFOUNDED",
+                             "VALIDATE_FEW_SHARED_BLOCKS": "BLOCK_FEW_SHARED",
+                             "PLAN_NO_DELTA": "INFER_NO_DELTA"}
+    v_few = RunWarning("VALIDATE_FEW_SHARED_BLOCKS", "v", family="HEK", treatments=("A",))
+    v_conf = RunWarning("VALIDATE_CONFOUNDED", "c", family=None, treatments=("B",))
+    v_noc = RunWarning("VALIDATE_BLOCKS_NO_CONTROL", "n", family="HEK")
+    p_nod = RunWarning("PLAN_NO_DELTA", "d")
+    other = RunWarning("ALPHA_PER_FAMILY", "a")
+    run_level = [other, v_few, v_conf, v_noc, p_nod]
+    b_few = RunWarning("BLOCK_FEW_SHARED", "b", treatments=("A",))
+    # superseding code emitted for the same family (and treatments): dropped
+    got = drop_superseded(run_level, [("HEK", b_few), ("HEK", RunWarning("BLOCK_NO_CONTROL", "x")),
+                                      (None, RunWarning("BLOCK_CONFOUNDED", "y", treatments=("B",))),
+                                      ("CHO", RunWarning("INFER_NO_DELTA", "z"))])
+    assert got == [other]
+    # superseding code absent, in another family, or for another treatment: kept
+    assert drop_superseded(run_level, []) == run_level
+    assert drop_superseded([v_few], [("CHO", b_few)]) == [v_few]
+    assert drop_superseded([v_few], [("HEK", RunWarning("BLOCK_FEW_SHARED", "b", treatments=("Z",)))]) == [v_few]
+
+
+def _few_shared_run(tmp_path):
+    df = long_df()
+    df = df[~((df["group"] == "DrugB") & df["block"].isin(["d2", "d3", "d4"]))]
+    p = tmp_path / "fewshared.xlsx"
+    df.to_excel(p, index=False)
+    plan = plan_from_dict(plan_dict(block__variable="day"))
+    return resolve_run(plan), [DataSpec(p)]
+
+
+def test_validation_warning_superseded_in_run_outputs(tmp_path, run_level):
+    spec, specs = _few_shared_run(tmp_path)
+    long, _ = read(pd.read_excel(specs[0].path), tmp_path, "v.xlsx")
+    assert find(validate_data(long, spec.plan, "long")[1], "VALIDATE_FEW_SHARED_BLOCKS")   # still emitted
+    w = run_level(spec, specs, tmp_path / "runs")
+    assert not any(x.code in ("VALIDATE_FEW_SHARED_BLOCKS", "PLAN_NO_DELTA") for x in w)
+    rd = next((tmp_path / "runs").iterdir())
+    xl = pd.read_excel(rd / "results_results.xlsx", sheet_name="warnings")
+    assert list(xl["code"]).count("BLOCK_FEW_SHARED") == 1 and "VALIDATE_FEW_SHARED_BLOCKS" not in set(xl["code"])
+    page = (rd / "report.html").read_text(encoding="utf-8")
+    assert page.count("shares only 2 block(s) with the control") == 1      # list only, not the embedded text
+    assert "Warnings: see &#x27;Warnings (read first)&#x27;." in page
+    txt = (rd / "interpretation.txt").read_text(encoding="utf-8")
+    assert txt.count("shares only 2 block(s) with the control") == 1
+
+
+def test_excel_gets_only_own_family_run_level_warnings(tmp_path, monkeypatch):
+    """A family-tagged run-level warning that nothing supersedes (injected)."""
+    from vsctrl import families
+    from vsctrl.warn import RunWarning
+    real = families.validate_data
+
+    def extra(long, plan, fmt):
+        errors, warns = real(long, plan, fmt)
+        return errors, warns + [RunWarning("VALIDATE_FEW_SHARED_BLOCKS", "only for Cav3.1", family="Cav3.1",
+                                           treatments=("Ghost",))]
+    monkeypatch.setattr(families, "validate_data", extra)
+    plan = plan_from_dict(plan_dict(families={"variable": "channel", "levels": ["Cav3.1", "Cav3.2"]}))
+    rd = run(resolve_run(plan), _two_family_files(tmp_path), tmp_path / "runs")
+    m1 = list(pd.read_excel(rd / "Cav3-1" / "Cav3-1_results.xlsx", sheet_name="warnings")["warning"])
+    m2 = list(pd.read_excel(rd / "Cav3-2" / "Cav3-2_results.xlsx", sheet_name="warnings")["warning"])
+    assert "only for Cav3.1" in m1 and "only for Cav3.1" not in m2
+    assert report.BETWEEN_FAMILY_WARNING in m1 and report.BETWEEN_FAMILY_WARNING in m2   # family None: both
+
+
+# ---------------------------------------------------------------------------
 # Coverage
 # ---------------------------------------------------------------------------
 def snapshot_codes() -> set:

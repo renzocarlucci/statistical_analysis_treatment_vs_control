@@ -37,7 +37,7 @@ CODES: dict[str, tuple[str, str]] = {
     "PLAN_DELTA_BELOW_DRIFT": ("context", "δ is not larger than the declared between-session SD of the vehicle mean."),
     "PLAN_DUNNETT_EQUAL_VARIANCES": ("assumption", "The primary method is Dunnett, which assumes equal variances."),
     "PLAN_DELTA_NOT_FOR_BM": ("context", "δ is declared but the primary method is Brunner–Munzel (p̂ scale)."),
-    "PLAN_NO_DELTA": ("context", "The plan declares no δ (dropped from run outputs; the family-level INFER_NO_DELTA replaces it)."),
+    "PLAN_NO_DELTA": ("context", "The plan declares no δ (superseded in run outputs by the family-level INFER_NO_DELTA)."),
     "PLAN_SIMILAR_GROUP_NAMES": ("context", "Two plan group names are very similar."),
     # validate.validate_data
     "VALIDATE_REASON_NOT_EXCLUDED": ("assumption", "Rows have an exclusion_reason but excluded = N; they were kept."),
@@ -87,6 +87,17 @@ CODES: dict[str, tuple[str, str]] = {
     "BLOCK_NONE": ("context", "No block information: independence assumed, not verified."),
 }
 
+# Run-level code -> family-level code that reports the same condition after the
+# analysis. families.run drops the run-level warning only when the superseding
+# code was emitted for the same family (PLAN_NO_DELTA: in any family), so a
+# condition is never lost. `vsctrl validate` still shows the run-level ones.
+SUPERSEDED_BY: dict[str, str] = {
+    "VALIDATE_BLOCKS_NO_CONTROL": "BLOCK_NO_CONTROL",
+    "VALIDATE_CONFOUNDED": "BLOCK_CONFOUNDED",
+    "VALIDATE_FEW_SHARED_BLOCKS": "BLOCK_FEW_SHARED",
+    "PLAN_NO_DELTA": "INFER_NO_DELTA",
+}
+
 
 @dataclass(frozen=True)
 class RunWarning:
@@ -103,3 +114,19 @@ class RunWarning:
     def category(self) -> str:
         """The code's fixed category (a key of CATEGORIES)."""
         return CODES[self.code][0]
+
+
+def drop_superseded(run_level: list, emitted: list) -> list:
+    """run_level without the warnings that SUPERSEDED_BY lets a family-level
+    warning replace. emitted: (family name, RunWarning) for every family-level
+    warning of the run. A run-level warning is dropped only if its superseding
+    code was emitted for the same family and the same treatments; PLAN_NO_DELTA
+    only needs INFER_NO_DELTA in any family. Order is kept."""
+    def superseded(w):
+        new = SUPERSEDED_BY.get(w.code)
+        if new is None:
+            return False
+        if w.code == "PLAN_NO_DELTA":
+            return any(x.code == new for _, x in emitted)
+        return any(x.code == new and fam == w.family and x.treatments == w.treatments for fam, x in emitted)
+    return [w for w in run_level if not superseded(w)]
