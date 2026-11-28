@@ -108,22 +108,16 @@ def demo_plan(case: str) -> Path:
     return DEMO_PLAN if case == "long" else DEMO_PLAN_WIDE
 
 
-def run_demo(case: str, tmp: Path) -> dict:
-    """Generate the demo data into tmp and run the case with all sensitivities."""
-    data = make_demo_data(tmp / "data")
+def run_demo(case: str, tmp: Path, generate: bool = True) -> dict:
+    """Generate the demo data into tmp and run the case with all sensitivities.
+    generate=False: the data are already in tmp/data (conftest.demo_root)."""
+    data = make_demo_data(tmp / "data") if generate else tmp / "data"
     runs = analyze_all_sensitivities(demo_plan(case), data / f"demo_data_{case}.xlsx", tmp / "runs")
     return {"case": case, "tmp": tmp, "data": data / f"demo_data_{case}.xlsx", "runs": runs}
 
 
-@pytest.fixture(scope="module")
-def demo_long(tmp_path_factory):
-    """The long demo (blocks, one excluded row, δ = 10) with all sensitivities,
-    run once with the stream recorder installed."""
-    rec = Recorder()
-    with pytest.MonkeyPatch.context() as mp:
-        rec.install(mp)
-        demo = run_demo("long", tmp_path_factory.mktemp("demo_long"))
-    return {**demo, "recorder": rec}
+# The demo runs (demo_long, with the stream recorder, and demo_wide) are
+# session fixtures in conftest.py.
 
 
 # ---------------------------------------------------------------------------
@@ -397,11 +391,6 @@ def dumps(obj, ind=0, row=False) -> str:
         return "{\n" + body + "\n" + " " * ind + "}"
     body = ",\n".join(pad + dumps(v, ind + 1, row=True) for v in obj)
     return "[\n" + body + "\n" + " " * ind + "]"
-
-
-@pytest.fixture(scope="module")
-def demo_wide(tmp_path_factory):
-    return run_demo("wide", tmp_path_factory.mktemp("demo_wide"))
 
 
 @pytest.mark.parametrize("case", ["long", "wide"])

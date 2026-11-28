@@ -105,7 +105,7 @@ def _cli_validate(tmp_path, plan_d, path, capsys):
 # 1. Each pair: once, under the superseding code; validation unchanged
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("case", list(CASES))
-def test_condition_reported_once_under_superseding_code(tmp_path, case, capsys):
+def test_condition_reported_once_under_superseding_code(tmp_path, case, capsys, request):
     _, _, v_code, v_msg, f_code, f_msg = CASES[case]
     plan_d, plan, spec, path = _setup(tmp_path, case)
 
@@ -113,7 +113,14 @@ def test_condition_reported_once_under_superseding_code(tmp_path, case, capsys):
     assert _validation_codes(plan, path).count(v_code) == 1
     assert f"WARNING: {v_msg}" in _cli_validate(tmp_path, plan_d, path, capsys).splitlines()
 
-    rd = run(spec, [DataSpec(path)], tmp_path / "runs")
+    if case == "few_shared":
+        # the same analysis as test_warning_codes._few_shared_run: run once per session (conftest)
+        shared = request.getfixturevalue("few_shared_run")
+        assert shared["spec"].effective == spec.effective and shared["spec"].label == spec.label
+        assert pd.read_excel(shared["specs"][0].path).equals(pd.read_excel(path))
+        rd = shared["run_dir"]
+    else:
+        rd = run(spec, [DataSpec(path)], tmp_path / "runs")
     txt, wlist, xl = _outputs(rd)
     codes = list(xl["code"])
     assert codes.count(f_code) == 1 and v_code not in codes

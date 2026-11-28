@@ -350,13 +350,14 @@ def _few_shared_run(tmp_path):
     return resolve_run(plan), [DataSpec(p)]
 
 
-def test_validation_warning_superseded_in_run_outputs(tmp_path, run_level):
-    spec, specs = _few_shared_run(tmp_path)
+def test_validation_warning_superseded_in_run_outputs(tmp_path, few_shared_run):
+    """_few_shared_run, run once per session (conftest.few_shared_run)."""
+    spec, specs = few_shared_run["spec"], few_shared_run["specs"]
     long, _ = read(pd.read_excel(specs[0].path), tmp_path, "v.xlsx")
     assert find(validate_data(long, spec.plan, "long")[1], "VALIDATE_FEW_SHARED_BLOCKS")   # still emitted
-    w = run_level(spec, specs, tmp_path / "runs")
+    w = few_shared_run["global_warnings"]
     assert not any(x.code in ("VALIDATE_FEW_SHARED_BLOCKS", "PLAN_NO_DELTA") for x in w)
-    rd = next((tmp_path / "runs").iterdir())
+    rd = few_shared_run["run_dir"]
     xl = pd.read_excel(rd / "results_results.xlsx", sheet_name="warnings")
     assert list(xl["code"]).count("BLOCK_FEW_SHARED") == 1 and "VALIDATE_FEW_SHARED_BLOCKS" not in set(xl["code"])
     page = (rd / "report.html").read_text(encoding="utf-8")

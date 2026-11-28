@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -43,3 +44,59 @@ def pytest_collection_modifyitems(config, items):
     for item in items:
         if "slow" in item.keywords:
             item.add_marker(skip)
+
+
+# --- analyses run once per session and shared between tests -----------------
+# Each fixture runs one distinct analysis once. Tests that use it only read
+# its run folder and returned values; they must not mutate them.
+@pytest.fixture(scope="session")
+def demo_root(tmp_path_factory):
+    """examples/make_demo_data.py, run once: <root>/data holds demo_data_long.xlsx
+    and demo_data_wide.xlsx; both demo cases write their runs to <root>/runs."""
+    from test_golden import make_demo_data
+    root = tmp_path_factory.mktemp("demo")
+    make_demo_data(root / "data")
+    return root
+
+
+@pytest.fixture(scope="session")
+def demo_long(demo_root):
+    """The long demo (blocks, one excluded row, δ = 10) with all sensitivities,
+    run once with the stream recorder installed; the recorder keeps the
+    recorded (prefix, name) list and gap seeds as tuples."""
+    from test_golden import Recorder, run_demo
+    rec = Recorder()
+    with pytest.MonkeyPatch.context() as mp:
+        rec.install(mp)
+        demo = run_demo("long", demo_root, generate=False)
+    rec.streams, rec.gap_seeds = tuple(rec.streams), tuple(rec.gap_seeds)
+    return {**demo, "recorder": rec}
+
+
+@pytest.fixture(scope="session")
+def demo_wide(demo_root):
+    from test_golden import run_demo
+    return run_demo("wide", demo_root, generate=False)
+
+
+@pytest.fixture(scope="session")
+def few_shared_run(tmp_path_factory):
+    """test_warning_codes._few_shared_run (DrugB shares 2 blocks with the
+    control), run once. Keeps the RunSpec, the data specs, the run folder and
+    the run-level warnings families.run passes to the reports (as a tuple)."""
+    from test_warning_codes import _few_shared_run
+    from vsctrl import report
+    from vsctrl.families import run
+    tmp = tmp_path_factory.mktemp("few_shared")
+    spec, specs = _few_shared_run(tmp)
+    seen = {}
+    real = report.write_interpretation
+
+    def spy(path, header_lines, fam_results, label, diff, global_warnings):
+        seen["global"] = tuple(global_warnings)
+        return real(path, header_lines, fam_results, label, diff, global_warnings)
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(report, "write_interpretation", spy)
+        rd = run(spec, specs, tmp / "runs")
+    return {"spec": spec, "specs": specs, "run_dir": rd, "global_warnings": seen["global"]}
