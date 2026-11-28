@@ -152,7 +152,7 @@ def test_holm_bound_warning_respects_sidedness():
         one = I.classify(I.compare_welch(g, "control", cfg, rng), cfg)
         r1, r2 = one.iloc[0], two.iloc[0]
         if r1["significant"] and r1["ci_sim_lower"] > 0 and r2["ci_sim_lower"] < 0:
-            assert not any("A" in w for w in I.bound_consistency_warnings(one, cfg))
+            assert not any("A" in getattr(w, "message", w) for w in I.bound_consistency_warnings(one, cfg))
             return
     pytest.skip("no suitable sample found")
 

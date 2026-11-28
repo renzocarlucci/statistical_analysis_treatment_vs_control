@@ -188,7 +188,7 @@ def run_warnings(fr_dir: Path) -> list:
 
 
 def has(warnings: list, text: str) -> bool:
-    return any(text in w for w in warnings)
+    return any(text in getattr(w, "message", w) for w in warnings)   # Excel strings or RunWarning
 
 
 # Every (prefix, name) requested from rng.Streams by S1 (primary run only: the

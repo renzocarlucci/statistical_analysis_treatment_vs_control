@@ -100,7 +100,7 @@ def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False
     plan = spec.plan
     label_map = eff["data_cleaning"]["label_map"] or {}
     long, fmt = load_inputs(data_specs, label_map, eff["families"]["variable"])
-    global_warnings = [w for w in (plan.warnings if plan else []) if not w.startswith("No δ")]
+    global_warnings = [w for w in (plan.warnings if plan else []) if not report._msg(w).startswith("No δ")]
 
     # label consistency across sources and families, on the labels as found in the files
     srcs = raw_labels(data_specs)
