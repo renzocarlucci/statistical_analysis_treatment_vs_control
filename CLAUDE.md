@@ -52,7 +52,7 @@ Data flow: CLI → plan → run orchestration → per-family analysis → report
 
 Module dependencies (internal imports only):
 - Leaf modules: rng, io, warn, plots, template.
-- warn is imported by inference, diagnostics, blocks, plan, validate, pipeline and families.
+- warn is imported by inference, diagnostics, blocks, plan, validate, pipeline, families and report.
 - diagnostics → io; blocks → inference; precision → inference.
 - plan → io (+ lazy diagnostics); validate → io (+ lazy plan._as_date); report → (lazy plan.get).
 - pipeline → blocks, diagnostics, inference, io, precision, rng.
@@ -77,6 +77,10 @@ External interfaces:
 - The Excel sheet names and column names are read by scripts outside this repo, e.g. the Cav3 presentation reads `comparisons.p_adj`, `concordance.p_adj_brunner_munzel`, `sens_flagged.p_adj_sensitivity`, `variances_global`. Renaming a sheet or column is a breaking change and needs a handoff that says so.
 - Warnings are `warn.RunWarning(code, message, family, treatments)`, in lists that are passed into `diagnostics.check_range`, `diagnostics.gaps`, `diagnostics.colocation` and `blocks.block_design` and appended to in `pipeline.analyze_family` (run level: `plan.validate_plan`, `validate.validate_data`, `families.run`). Select warnings by `code`, never by text.
   - A new warning needs a code in `warn.CODES` (prefixed by origin) and, unless a golden snapshot records it, a trigger test in `tests/test_warning_codes.py` listed in `TRIGGERED`. The meta-test there checks that snapshots and trigger tests cover CODES exactly.
+  - Every code has exactly one category, `CODES[code] = (category, description)`, with category one of `warn.CATEGORIES`: conclusion, assumption or context. `RunWarning.category` reads it. The category of a new code is decided in the design session, and `tests/test_warn.py` pins the mapping and the counts. Changing a category is a behaviour change.
+  - Outputs group warnings by category, in `CATEGORIES` order, keeping the original order within a category: interpretation.txt sections, the report.html "Warnings (read first)" list, and the Excel warnings sheet (columns warning, code, category). `vsctrl validate` prints them ungrouped.
+  - `warn.SUPERSEDED_BY` maps a run-level code to the family-level code that reports the same condition after the analysis. `families.run` drops the run-level warning only if the superseding code was emitted for the same family and treatments (`PLAN_NO_DELTA`: `INFER_NO_DELTA` in any family), so a condition is never lost. Validation keeps emitting it. A new pair needs a handoff.
+  - Each family's warnings sheet gets only the run-level warnings whose `family` is None or that family. The family interpretation embedded in report.html omits its WARNINGS section, because the warnings list above it already shows them.
   - Messages (text and order) appear in interpretation.txt, report.html and the Excel warnings sheet, and are part of the golden snapshots, together with each family's codes. Changing a message or a code is a behaviour change.
 
 ## Invariants
