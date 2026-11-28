@@ -16,7 +16,6 @@ from typing import Callable
 
 from .io import label_key, normalize_label
 from .plan import DEFAULT_PLAN, BUILTIN_SENSITIVITY, dump_plan, plan_from_dict, PlanError
-from .report import _msg
 
 WRAP = 92
 
@@ -397,7 +396,7 @@ class Assistant:
             try:
                 p = plan_from_dict(plan)
                 for w in p.warnings:
-                    self.print(f"  warning: {_msg(w)}")
+                    self.print(f"  warning: {w.message}")
             except PlanError as e:
                 self.print(str(e))
             raw = self._read("> Accept (Enter), or type a question key to change it "

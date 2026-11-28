@@ -291,7 +291,7 @@ def demo_snapshot(demo: dict) -> dict:
     runs = []
     for r in demo["runs"]:
         runs.append({"label": r["spec"].label,
-                     "family_warnings": [{"family": fr.name, "warnings": [getattr(w, "message", w) for w in fr.warnings]}
+                     "family_warnings": [{"family": fr.name, "warnings": [w.message for w in fr.warnings]}
                                          for fr in r["results"]],
                      **normalise_run_dir(r["run_dir"], mask_data_sha=True, tmp=demo["tmp"])})
     doc = {"case": demo["case"], "input_data": read_workbook(demo["data"]), "runs": runs}

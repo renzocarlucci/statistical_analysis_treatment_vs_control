@@ -15,7 +15,7 @@ from .io import label_key, normalize_label
 from .warn import RunWarning
 
 
-def validate_data(long: pd.DataFrame, plan, fmt: str) -> tuple[list, list]:
+def validate_data(long: pd.DataFrame, plan, fmt: str) -> tuple[list, list[RunWarning]]:
     P = plan.data
     errors, warnings = [], []
     want = plan.groups

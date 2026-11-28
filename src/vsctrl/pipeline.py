@@ -26,7 +26,7 @@ class FamilyResult:
     primary: pd.DataFrame
     tables: dict = field(default_factory=dict)     # sheet name -> DataFrame
     globals: dict = field(default_factory=dict)    # scalar summaries
-    warnings: list = field(default_factory=list)
+    warnings: list[RunWarning] = field(default_factory=list)
     extras: list = field(default_factory=list)
     plot_data: dict = field(default_factory=dict)
 

@@ -11,13 +11,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .warn import RunWarning
-
-def _msg(w) -> str:
-    """The printed text of a warning (transitional: str or RunWarning)."""
-    return w.message if isinstance(w, RunWarning) else w
-
-
 README_SHEET = [
     ("run", "Run label, plan hash and date, data hashes, overrides, versions, seed.",
      "Paste into the analysis record. Only a PRIMARY run is the pre-specified result; "
@@ -110,7 +103,7 @@ def interpretation_lines(fr, label):
                      f"{'|Δ|' if cfg.direction == 'two-sided' else 'the effect'} ≤ {_fmt(r['max_compatible_effect'])}.")
     L += [""] + fr.extras
     if fr.warnings:
-        L += ["", "WARNINGS"] + [f" - {_msg(w)}" for w in fr.warnings]
+        L += ["", "WARNINGS"] + [f" - {w.message}" for w in fr.warnings]
     return [l for l in L]
 
 
@@ -131,7 +124,7 @@ def write_excel(path, fr, manifest_rows, diff, warnings_all):
         for name, t in fr.tables.items():
             idx = name == "block_table"
             t.to_excel(w, sheet_name=name[:31], index=idx, inf_rep="inf")
-        pd.DataFrame({"warning": [_msg(w) for w in warnings_all]}).to_excel(w, sheet_name="warnings", index=False)
+        pd.DataFrame({"warning": [w.message for w in warnings_all]}).to_excel(w, sheet_name="warnings", index=False)
 
 
 def write_interpretation(path, header_lines, fam_results, label, diff, global_warnings):
@@ -141,7 +134,7 @@ def write_interpretation(path, header_lines, fam_results, label, diff, global_wa
     for fr in fam_results:
         L += ["", "=" * 78] + interpretation_lines(fr, label)
     if global_warnings:
-        L += ["", "RUN-LEVEL WARNINGS"] + [f" - {_msg(w)}" for w in global_warnings]
+        L += ["", "RUN-LEVEL WARNINGS"] + [f" - {w.message}" for w in global_warnings]
     L.append(CHECKLIST)
     Path(path).write_text("\n".join(L), encoding="utf-8")
 
@@ -187,8 +180,8 @@ def write_html(path, title, spec, manifest, diff, fam_results, figs, summary, gl
              "<p class='meta'>" + " · ".join(html.escape(f"{k}: {v}") for k, v in manifest.items()
                                              if k in ("created", "plan_sha256", "plan_date_written", "vsctrl_version", "seed")) + "</p>"]
     parts.append("<h2>Plan vs run</h2>" + (_table(diff) if len(diff) else "<p class='meta'>No differences: this run is the plan's analysis.</p>"))
-    allw = [_msg(w) for w in global_warnings] + [f"[{fr.name}] {_msg(w)}" if fr.name else _msg(w)
-                                              for fr in fam_results for w in fr.warnings]
+    allw = [w.message for w in global_warnings] + [f"[{fr.name}] {w.message}" if fr.name else w.message
+                                                 for fr in fam_results for w in fr.warnings]
     parts.append("<h2>Warnings (read first)</h2>" + "".join(f"<div class='warn'>{html.escape(w)}</div>" for w in allw))
     if summary is not None:
         parts.append("<h2>Summary across families</h2>" + _table(summary))

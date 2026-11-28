@@ -22,7 +22,6 @@ from . import __version__
 from .families import DataSpec, ValidationFailed, load_inputs, run
 from .io import DataError
 from .plan import PlanError, cli_conflicts, dump_plan, load_plan, parse_value, resolve_run
-from .report import _msg
 
 # CLI option -> plan key (used for conflict detection and exploratory runs)
 CLI_TO_PLAN = {
@@ -87,7 +86,7 @@ def cmd_validate(a):
                             plan.data["families"]["variable"])
     errors, warnings = validate_data(long, plan, fmt)
     for w in plan.warnings + warnings:
-        print(f"WARNING: {_msg(w)}")
+        print(f"WARNING: {w.message}")
     for e in errors:
         print(f"ERROR: {e}")
     print(f"\n{len(errors)} error(s), {len(plan.warnings) + len(warnings)} warning(s). "

@@ -150,7 +150,7 @@ def set_value(plan: dict, dotted: str, value):
     cur[parts[-1]] = value
 
 
-def validate_plan(plan: dict, check_sensitivity: bool = True) -> tuple[list, list]:
+def validate_plan(plan: dict, check_sensitivity: bool = True) -> tuple[list, list[RunWarning]]:
     """Return (errors, warnings) for a merged plan."""
     errors, warnings = [], []
     for p, v in _walk(plan):
@@ -297,7 +297,7 @@ class Plan:
     path: Path | None
     sha256: str | None
     raw_text: str | None
-    warnings: list = field(default_factory=list)
+    warnings: list[RunWarning] = field(default_factory=list)
 
     @property
     def control(self):
