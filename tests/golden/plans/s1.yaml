@@ -1,0 +1,39 @@
+# Golden scenario S1 (tests/test_golden_scenarios.py). Synthetic data only.
+# Long format with plates as blocks, two families (cell lines) with α
+# controlled across families, one-sided (greater), no δ, and a label map
+# that repairs a misspelled group label in the CHO data.
+schema_version: 3
+study:
+  title: "Golden scenario S1: two cell lines, one-sided, no delta (synthetic)"
+  author: "vsctrl tests"
+  date_written: 2026-11-20
+  data_seen: false
+  data_seen_details: ""
+estimand:
+  statement: "Mean % inhibition under compound i minus mean % inhibition under vehicle, per cell line."
+  protocol: "synthetic"
+response:
+  name: "inhibition"
+  units: "%"
+experimental_unit: "one well; wells on the same plate share a block"
+block:
+  variable: "plate"
+groups:
+  control: "Vehicle"
+  treatments: ["Compound A", "Compound B", "Compound C"]
+families:
+  variable: "cell line"
+  levels: ["HEK", "CHO"]
+  alpha_scope: across_families
+analysis:
+  method: welch
+  adjustment: holm
+  direction: greater
+  direction_justification: "the compounds are channel blockers; only inhibition above vehicle is of interest"
+  alpha: 0.05
+  delta: null
+  seed: 101
+  n_sim: {maxt: 2000, normality: 1000, permutation_mc: 5000, gap: 1000, colocation: 2000}
+data_cleaning:
+  label_map: {"Compund B": "Compound B"}
+claims: "synthetic scenario for the golden tests"

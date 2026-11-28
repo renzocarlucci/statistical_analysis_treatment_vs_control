@@ -1,0 +1,1301 @@
+{
+ "case": "s1",
+ "input_data": [
+  {
+   "name": "data",
+   "columns": [
+    ["family", "string"],
+    ["group", "string"],
+    ["value", "numeric"],
+    ["block", "string"]
+   ],
+   "rows": [
+    ["HEK", "Vehicle", {"f": "12.13"}, "plate1"],
+    ["HEK", "Vehicle", {"f": "9.84"}, "plate1"],
+    ["HEK", "Compound A", {"f": "14.93"}, "plate1"],
+    ["HEK", "Compound A", {"f": "17.82"}, "plate1"],
+    ["HEK", "Compound B", {"f": "27.27"}, "plate1"],
+    ["HEK", "Compound B", {"f": "35.34"}, "plate1"],
+    ["HEK", "Compound C", {"f": "28.4"}, "plate1"],
+    ["HEK", "Vehicle", {"f": "9.21"}, "plate2"],
+    ["HEK", "Vehicle", {"f": "9.57"}, "plate2"],
+    ["HEK", "Compound A", {"f": "17.26"}, "plate2"],
+    ["HEK", "Compound A", {"f": "16.83"}, "plate2"],
+    ["HEK", "Compound B", {"f": "30.16"}, "plate2"],
+    ["HEK", "Compound B", {"f": "23.68"}, "plate2"],
+    ["HEK", "Compound C", {"f": "30.9"}, "plate2"],
+    ["HEK", "Vehicle", {"f": "40.0"}, "plate3"],
+    ["HEK", "Vehicle", {"f": "4.65"}, "plate3"],
+    ["HEK", "Compound A", {"f": "55.0"}, "plate3"],
+    ["HEK", "Compound A", {"f": "9.99"}, "plate3"],
+    ["HEK", "Compound B", {"f": "75.0"}, "plate3"],
+    ["HEK", "Compound B", {"f": "72.0"}, "plate3"],
+    ["HEK", "Compound C", {"f": "29.6"}, "plate3"],
+    ["HEK", "Vehicle", {"f": "11.87"}, "plate4"],
+    ["HEK", "Vehicle", {"f": "12.21"}, "plate4"],
+    ["HEK", "Compound A", {"f": "19.32"}, "plate4"],
+    ["HEK", "Compound A", {"f": "14.56"}, "plate4"],
+    ["HEK", "Compound B", {"f": "32.65"}, "plate4"],
+    ["HEK", "Compound B", {"f": "20.18"}, "plate4"],
+    ["HEK", "Compound C", {"f": "31.8"}, "plate4"],
+    ["HEK", "Vehicle", {"f": "6.22"}, "plate5"],
+    ["HEK", "Vehicle", {"f": "7.1"}, "plate5"],
+    ["HEK", "Compound A", {"f": "10.44"}, "plate5"],
+    ["HEK", "Compound A", {"f": "9.68"}, "plate5"],
+    ["HEK", "Compound B", {"f": "18.51"}, "plate5"],
+    ["HEK", "Compound B", {"f": "14.42"}, "plate5"],
+    ["HEK", "Vehicle", {"f": "6.74"}, "plate6"],
+    ["HEK", "Vehicle", {"f": "10.75"}, "plate6"],
+    ["HEK", "Compound A", {"f": "14.61"}, "plate6"],
+    ["HEK", "Compound A", {"f": "18.84"}, "plate6"],
+    ["HEK", "Compound B", {"f": "27.24"}, "plate6"],
+    ["HEK", "Compound B", {"f": "30.92"}, "plate6"],
+    ["CHO", "Vehicle", {"f": "13.57"}, "plate1"],
+    ["CHO", "Vehicle", {"f": "9.33"}, "plate1"],
+    ["CHO", "Compound A", {"f": "51.68"}, "plate1"],
+    ["CHO", "Compund B", {"f": "20.85"}, "plate1"],
+    ["CHO", "Compund B", {"f": "20.34"}, "plate1"],
+    ["CHO", "Compound C", {"f": "9.19"}, "plate1"],
+    ["CHO", "Compound C", {"f": "13.05"}, "plate1"],
+    ["CHO", "Vehicle", {"f": "11.15"}, "plate2"],
+    ["CHO", "Vehicle", {"f": "13.34"}, "plate2"],
+    ["CHO", "Compound A", {"f": "90.0"}, "plate2"],
+    ["CHO", "Compund B", {"f": "21.82"}, "plate2"],
+    ["CHO", "Compund B", {"f": "11.08"}, "plate2"],
+    ["CHO", "Compound C", {"f": "10.57"}, "plate2"],
+    ["CHO", "Compound C", {"f": "16.59"}, "plate2"],
+    ["CHO", "Vehicle", {"f": "11.88"}, "plate3"],
+    ["CHO", "Vehicle", {"f": "10.85"}, "plate3"],
+    ["CHO", "Compound A", {"f": "52.85"}, "plate3"],
+    ["CHO", "Compund B", {"f": "18.7"}, "plate3"],
+    ["CHO", "Compund B", {"f": "17.95"}, "plate3"],
+    ["CHO", "Compound C", {"f": "13.9"}, "plate3"],
+    ["CHO", "Compound C", {"f": "13.96"}, "plate3"],
+    ["CHO", "Vehicle", {"f": "14.11"}, "plate4"],
+    ["CHO", "Vehicle", {"f": "11.07"}, "plate4"],
+    ["CHO", "Compund B", {"f": "19.74"}, "plate4"],
+    ["CHO", "Compund B", {"f": "19.82"}, "plate4"],
+    ["CHO", "Compound C", {"f": "16.76"}, "plate4"],
+    ["CHO", "Compound C", {"f": "12.22"}, "plate4"],
+    ["CHO", "Vehicle", {"f": "11.14"}, "plate5"],
+    ["CHO", "Vehicle", {"f": "11.56"}, "plate5"],
+    ["CHO", "Compund B", {"f": "-40.0"}, "plate5"],
+    ["CHO", "Compund B", {"f": "20.23"}, "plate5"],
+    ["CHO", "Compound C", {"f": "12.89"}, "plate5"],
+    ["CHO", "Compound C", {"f": "14.63"}, "plate5"],
+    ["CHO", "Vehicle", {"f": "8.23"}, "plate6"],
+    ["CHO", "Vehicle", {"f": "10.91"}, "plate6"],
+    ["CHO", "Compund B", {"f": "22.73"}, "plate6"],
+    ["CHO", "Compund B", {"f": "20.83"}, "plate6"],
+    ["CHO", "Compound C", {"f": "14.09"}, "plate6"],
+    ["CHO", "Compound C", {"f": "12.15"}, "plate6"]
+   ]
+  }
+ ],
+ "runs": [
+  {
+   "label": "PRIMARY",
+   "family_warnings": [
+    {
+     "family": "HEK",
+     "warnings": [
+      "Some group has n < 5: diagnostics are almost blind and only very large effects are detectable.",
+      "Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method.",
+      "18 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method.",
+      "'Vehicle': isolated value (calibrated p = 0.000999); split 11|1 between 12.2 and 40. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause.",
+      "'Compound A': isolated value (calibrated p = 0.000999); split 11|1 between 19.3 and 55. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause.",
+      "'Compound B': two clusters (calibrated p = 0.002); split 10|2 between 35.3 and 72. The mean may not be a meaningful summary of this group: report its individual values and look for a technical or biological cause.",
+      "The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Compound A. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 171 > 4.)",
+      "The conclusion CHANGES without the flagged values for: Compound A (fragile result).",
+      "4 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
+      "With the block as experimental unit the conclusion (H0: Δ = 0) changes for: Compound A. The primary result depends on assuming independence.",
+      "CO-LOCATION: 4 of 4 flagged values sit in the same block (plate3: Compound A, Compound B, Vehicle); chance probability ≈ 0.002. Look for a common technical cause in that session.",
+      "One-sided tests (greater); bounds are one-sided too. Valid only if the direction was fixed before seeing the data.",
+      "No δ: 'inactive' cannot be distinguished from 'inconclusive', and relevance cannot be decided."
+     ]
+    },
+    {
+     "family": "CHO",
+     "warnings": [
+      "Some group has n < 5: diagnostics are almost blind and only very large effects are detectable.",
+      "Normality doubtful (calibrated Shapiro p = 0.00599). Look at the Q–Q plot and the concordance sheet; do not change the primary method.",
+      "5 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method.",
+      "'Compound B': isolated value (calibrated p = 0.000999); split 1|11 between -40 and 11.1. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause.",
+      "The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Compound A, Compound B, Compound C. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 168 > 4.)",
+      "Sensitivity: 'Compound A' would keep n < 3 or zero variance; all its values used.",
+      "The conclusion CHANGES without the flagged values for: Compound B (fragile result).",
+      "3 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
+      "One-sided tests (greater); bounds are one-sided too. Valid only if the direction was fixed before seeing the data.",
+      "No δ: 'inactive' cannot be distinguished from 'inconclusive', and relevance cannot be decided."
+     ]
+    }
+   ],
+   "manifest": {
+    "run_label": "PRIMARY",
+    "run_kind": "primary",
+    "created": "<masked>",
+    "plan_file": "<masked>",
+    "plan_sha256": "3d01e777292bc9c85a5f8730ff66925085dd425a8d57aa50a814cdc4a736904e",
+    "plan_date_written": "2026-11-20",
+    "plan_data_seen": false,
+    "plan_data_seen_details": "",
+    "overrides": {},
+    "override_reason": null,
+    "sensitivity_name": null,
+    "data_files": [
+     {
+      "path": "<masked>",
+      "family": null,
+      "sha256": "<masked>"
+     }
+    ],
+    "data_format": "long",
+    "data_cleaning_label_map": {
+     "Compund B": "Compound B"
+    },
+    "families": [
+     "HEK",
+     "CHO"
+    ],
+    "control": "Vehicle",
+    "method": "welch",
+    "adjustment": "holm",
+    "direction": "greater",
+    "alpha_per_family": 0.025,
+    "delta": null,
+    "seed": 101,
+    "random_streams": "independent per component (SeedSequence(seed, crc32(name)))",
+    "vsctrl_version": "<masked>",
+    "vsctrl_git_commit": "<masked>",
+    "python": "<masked>",
+    "numpy": "<masked>",
+    "scipy": "<masked>",
+    "pandas": "<masked>",
+    "matplotlib": "<masked>"
+   },
+   "figures": [
+    "CHO/CHO_block_means.png",
+    "CHO/CHO_estimates.png",
+    "CHO/CHO_precision.png",
+    "CHO/CHO_qq_calibrated.png",
+    "CHO/CHO_raw_data.png",
+    "CHO/CHO_residuals.png",
+    "HEK/HEK_block_means.png",
+    "HEK/HEK_estimates.png",
+    "HEK/HEK_precision.png",
+    "HEK/HEK_qq_calibrated.png",
+    "HEK/HEK_raw_data.png",
+    "HEK/HEK_residuals.png"
+   ],
+   "interpretation": [
+    "vsctrl <vsctrl_version> | PRIMARY",
+    "Created <created> | plan SHA-256 3d01e777292bc9c85a5f8730ff66925085dd425a8d57aa50a814cdc4a736904e | written 2026-11-20 | data seen before plan: False",
+    "",
+    "==============================================================================",
+    "Family: HEK",
+    "Welch t + holm vs 'Vehicle' | α = 0.025 | one-sided (greater) | δ = not defined",
+    "",
+    "Without δ only 'different from 0' vs 'not detected' can be distinguished. To decide relevance (screening), define δ BEFORE seeing the data.",
+    "- Compound A: Δ = 6.58 [98% individual -2.55, ∞; simultaneous -4.84, ∞], adjusted p = 0.0742 -> NO DIFFERENCE DETECTED. At family level, the effect ≤ 18.",
+    "- Compound B: Δ = 22.3 [98% individual 9.05, ∞; simultaneous 5.6, ∞], adjusted p = 0.00257 -> DIFFERENT FROM CONTROL. At family level, the effect ≤ 38.9.",
+    "- Compound C: Δ = 18.5 [98% individual 12.5, ∞; simultaneous 10.8, ∞], adjusted p = 2.83e-05 -> DIFFERENT FROM CONTROL. At family level, the effect ≤ 26.1.",
+    "",
+    "Gap check: no δ or relevant gap declared, so only the calibrated gap statistic is available, and it has almost no power at n = 5–7.",
+    "Blocks: 6 | ICC ≈ 0.43 | design effect ≈ 1.35",
+    "Co-location chance probability of the most-flagged block: 0.002",
+    "",
+    "WARNINGS",
+    " - Some group has n < 5: diagnostics are almost blind and only very large effects are detectable.",
+    " - Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method.",
+    " - 18 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method.",
+    " - 'Vehicle': isolated value (calibrated p = 0.000999); split 11|1 between 12.2 and 40. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause.",
+    " - 'Compound A': isolated value (calibrated p = 0.000999); split 11|1 between 19.3 and 55. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause.",
+    " - 'Compound B': two clusters (calibrated p = 0.002); split 10|2 between 35.3 and 72. The mean may not be a meaningful summary of this group: report its individual values and look for a technical or biological cause.",
+    " - The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Compound A. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 171 > 4.)",
+    " - The conclusion CHANGES without the flagged values for: Compound A (fragile result).",
+    " - 4 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
+    " - With the block as experimental unit the conclusion (H0: Δ = 0) changes for: Compound A. The primary result depends on assuming independence.",
+    " - CO-LOCATION: 4 of 4 flagged values sit in the same block (plate3: Compound A, Compound B, Vehicle); chance probability ≈ 0.002. Look for a common technical cause in that session.",
+    " - One-sided tests (greater); bounds are one-sided too. Valid only if the direction was fixed before seeing the data.",
+    " - No δ: 'inactive' cannot be distinguished from 'inconclusive', and relevance cannot be decided.",
+    "",
+    "==============================================================================",
+    "Family: CHO",
+    "Welch t + holm vs 'Vehicle' | α = 0.025 | one-sided (greater) | δ = not defined",
+    "",
+    "Without δ only 'different from 0' vs 'not detected' can be distinguished. To decide relevance (screening), define δ BEFORE seeing the data.",
+    "- Compound A: Δ = 53.4 [98% individual -0.611, ∞; simultaneous -42.5, ∞], adjusted p = 0.0511 -> NO DIFFERENCE DETECTED. At family level, the effect ≤ 149.",
+    "- Compound B: Δ = 3.08 [98% individual -8.01, ∞; simultaneous -11.1, ∞], adjusted p = 0.277 -> NO DIFFERENCE DETECTED. At family level, the effect ≤ 17.3.",
+    "- Compound C: Δ = 1.91 [98% individual 0.242, ∞; simultaneous -0.176, ∞], adjusted p = 0.0402 -> NO DIFFERENCE DETECTED. At family level, the effect ≤ 3.99.",
+    "",
+    "Gap check: no δ or relevant gap declared, so only the calibrated gap statistic is available, and it has almost no power at n = 5–7.",
+    "Blocks: 6 | ICC ≈ 0.00348 | design effect ≈ 1",
+    "Co-location chance probability of the most-flagged block: 0.415",
+    "",
+    "WARNINGS",
+    " - Some group has n < 5: diagnostics are almost blind and only very large effects are detectable.",
+    " - Normality doubtful (calibrated Shapiro p = 0.00599). Look at the Q–Q plot and the concordance sheet; do not change the primary method.",
+    " - 5 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method.",
+    " - 'Compound B': isolated value (calibrated p = 0.000999); split 1|11 between -40 and 11.1. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause.",
+    " - The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Compound A, Compound B, Compound C. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 168 > 4.)",
+    " - Sensitivity: 'Compound A' would keep n < 3 or zero variance; all its values used.",
+    " - The conclusion CHANGES without the flagged values for: Compound B (fragile result).",
+    " - 3 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
+    " - One-sided tests (greater); bounds are one-sided too. Valid only if the direction was fixed before seeing the data.",
+    " - No δ: 'inactive' cannot be distinguished from 'inconclusive', and relevance cannot be decided.",
+    "",
+    "RUN-LEVEL WARNINGS",
+    " - Label mismatch 'Compound B' (plan, s1_data.xlsx [HEK]) vs 'Compund B' (s1_data.xlsx [CHO]) resolved by data_cleaning.label_map (Compund B→Compound B); recorded in the manifest.",
+    " - α controlled across 2 families: each family is tested at α/2 = 0.025 (Bonferroni).",
+    " - BETWEEN-FAMILY COMPARISONS WERE NOT TESTED. Each family has its own error control; a treatment that differs from control in one family and not in another has NOT been shown to differ between families. A difference in % effect at a single concentration is not a potency ratio (selectivity in the usual IC50-ratio sense): it depends on where that concentration lies on each concentration–response curve and on ceiling/floor compression, and the assays are comparable only to the extent that protocol and normalization were matched.",
+    "",
+    "CHECKLIST BEFORE REPORTING",
+    " [ ] What is one n? Independent units, or measurements within the same day/batch?",
+    " [ ] Does every treatment share blocks with the control? (design table)",
+    " [ ] Were method, family, δ, direction and exclusions fixed BEFORE seeing the data? (run label)",
+    " [ ] Is δ justified by biology/pharmacology (not by assay noise)?",
+    " [ ] Do exclusions follow documented technical criteria only (never robust z)?",
+    " [ ] Is the conclusion stable across: sensitivity without flagged values, method",
+    "     concordance and (if blocks exist) the within-block analysis?",
+    " [ ] Any group at ceiling/floor? -> not gradable at this concentration.",
+    " [ ] Any group whose mean is not a meaningful summary (gaps)? -> report its values.",
+    " [ ] Nulls reported as 'no effect larger than X', never as 'inactive'.",
+    " [ ] No claim of potency, potency ranking or potency-ratio selectivity from one concentration.",
+    " [ ] Measurement protocol reported (it defines the estimand).",
+    ""
+   ],
+   "workbooks": [
+    {
+     "file": "CHO/CHO_results.xlsx",
+     "sheets": [
+      {
+       "name": "README",
+       "columns": [
+        ["sheet", "string"],
+        ["content", "string"],
+        ["how_to_read", "string"]
+       ],
+       "rows": [
+        ["run", "Run label, plan hash and date, data hashes, overrides, versions, seed.", "Paste into the analysis record. Only a PRIMARY run is the pre-specified result; 'PLAN WRITTEN AFTER DATA WERE SEEN' cannot be called pre-specified; SENSITIVITY runs are never primary."],
+        ["plan_vs_run", "Every plan field that differs in this run.", "Empty for a primary run."],
+        ["comparisons", "PRIMARY analysis of this run.", "difference = Δ in response units. ci_ind_*: individual; ci_sim_*: simultaneous (family). Bounds have the same sidedness as the test (an infinite bound = one-sided). p_adj: H0 Δ = 0. p_delta_adj: H0 effect ≤ δ. eq_lower/eq_upper: one-sided simultaneous bounds used for negligibility (TOST). max_compatible_effect: 'no effect larger than X' at family level. classification: see guide."],
+        ["concordance", "Conclusion for H0: Δ = 0 with Welch, Brunner–Munzel and Dunnett.", "Sensitivity. Methods invalid for these data are shown but not counted. NEVER choose the method by significance."],
+        ["sens_flagged", "Primary repeated without robust-z flagged values.", "conclusion_changes = TRUE -> fragile result. Do not report the version without them unless a technical cause is documented."],
+        ["sens_excluded", "Primary repeated including technically excluded rows.", "Shows the influence of the exclusions."],
+        ["block_table / block_summary / block_global", "Design group × block, ICC, design effect.", "Empty control cells or groups without shared blocks = confounding. Design effect > 1.5 = per-measurement analysis anticonservative."],
+        ["within_block_contrasts", "Block as experimental unit: treatment − control within each block, t across blocks, Holm.", "If it differs from the primary, the conclusion depends on assuming independence."],
+        ["gaps", "Largest gap per group: calibrated statistic and 'gap ≥ relevant gap'.", "A flag means the mean may not summarize the group. Never a reason to exclude."],
+        ["colocation", "Flagged values per block (or spreadsheet row).", "Several flags in one session point to a common technical cause. Rows are meaningful only if they are sessions."],
+        ["omnibus", "ANOVA of the same type.", "Informative; gates nothing."],
+        ["variances / variances_global", "Brown–Forsythe and variance ratios.", "Read the ratios; a non-significant test does not mean equal variances at small n."],
+        ["mean_variance", "SD vs mean.", "For planning a transformation of the next study only."],
+        ["normality / normality_global", "Shapiro: classical and calibrated p; Q–Q band counts.", "Use the calibrated p and the simultaneous envelope; ~5 % of points outside the pointwise band is expected."],
+        ["outliers", "Values with |robust z| > threshold.", "An alert, not a test."],
+        ["range", "Proximity to bounds and values beyond them.", "Ceiling/floor = cannot be graded at this concentration."],
+        ["precision", "Prospective MDE by n, same sidedness and adjustment as the plan.", "Plan with sd_type = cons. For the NEXT experiment, not post hoc power."],
+        ["descriptives", "Mean, SD, 95 % CI of the mean, median, MAD.", {"f": "nan"}],
+        ["warnings", "Everything that needs attention before reporting.", "Always read."]
+       ]
+      },
+      {
+       "name": "run",
+       "columns": [
+        ["field", "string"],
+        ["value", "string"]
+       ],
+       "rows": [
+        ["run_label", "PRIMARY"],
+        ["run_kind", "primary"],
+        ["created", "<masked>"],
+        ["plan_file", "<masked>"],
+        ["plan_sha256", "3d01e777292bc9c85a5f8730ff66925085dd425a8d57aa50a814cdc4a736904e"],
+        ["plan_date_written", "2026-11-20"],
+        ["plan_data_seen", "False"],
+        ["plan_data_seen_details", {"f": "nan"}],
+        ["overrides", "{}"],
+        ["override_reason", "NA"],
+        ["sensitivity_name", "NA"],
+        ["data_files", "[{'path': '<masked>', 'family': None, 'sha256': '<masked>'}]"],
+        ["data_format", "long"],
+        ["data_cleaning_label_map", "{'Compund B': 'Compound B'}"],
+        ["families", "['HEK', 'CHO']"],
+        ["control", "Vehicle"],
+        ["method", "welch"],
+        ["adjustment", "holm"],
+        ["direction", "greater"],
+        ["alpha_per_family", "0.025"],
+        ["delta", "NA"],
+        ["seed", "101"],
+        ["random_streams", "independent per component (SeedSequence(seed, crc32(name)))"],
+        ["vsctrl_version", "<masked>"],
+        ["vsctrl_git_commit", "<masked>"],
+        ["python", "<masked>"],
+        ["numpy", "<masked>"],
+        ["scipy", "<masked>"],
+        ["pandas", "<masked>"],
+        ["matplotlib", "<masked>"]
+       ]
+      },
+      {
+       "name": "plan_vs_run",
+       "columns": [
+        ["field", "empty"],
+        ["plan", "empty"],
+        ["run", "empty"]
+       ],
+       "rows": []
+      },
+      {
+       "name": "comparisons",
+       "columns": [
+        ["treatment", "string"],
+        ["n_trt", "numeric"],
+        ["n_ctrl", "numeric"],
+        ["mean_trt", "numeric"],
+        ["mean_ctrl", "numeric"],
+        ["difference", "numeric"],
+        ["se", "numeric"],
+        ["df", "numeric"],
+        ["t", "numeric"],
+        ["p_raw", "numeric"],
+        ["ci_ind_lower", "numeric"],
+        ["ci_ind_upper", "numeric"],
+        ["p_adj", "numeric"],
+        ["ci_sim_lower", "numeric"],
+        ["ci_sim_upper", "numeric"],
+        ["eq_lower", "numeric"],
+        ["eq_upper", "numeric"],
+        ["sidedness", "string"],
+        ["significant", "bool"],
+        ["max_compatible_effect", "numeric"],
+        ["classification", "string"]
+       ],
+       "rows": [
+        ["Compound A", 3, 12, {"f": "64.84333333333333"}, {"f": "11.42833333333333"}, {"f": "53.415"}, {"f": "12.59224936982742"}, {"f": "2.005970971419411"}, {"f": "4.241895028539452"}, {"f": "0.02553297655579279"}, {"f": "-0.6108232554353776"}, {"f": "inf"}, {"f": "0.05106595311158557"}, {"f": "-42.48769040641407"}, {"f": "inf"}, {"f": "-42.48769040641407"}, {"f": "149.3176904064141"}, "one-sided (greater)", false, {"f": "149.3176904064141"}, "NO DIFFERENCE DETECTED"],
+        ["Compound B", 12, 12, {"f": "14.5075"}, {"f": "11.42833333333333"}, {"f": "3.079166666666664"}, {"f": "5.050556368741803"}, {"f": "11.2056013386417"}, {"f": "0.609668805148639"}, {"f": "0.2771212183644531"}, {"f": "-8.012199026889373"}, {"f": "inf"}, {"f": "0.2771212183644531"}, {"f": "-11.1180255150028"}, {"f": "inf"}, {"f": "-11.1180255150028"}, {"f": "17.27635884833613"}, "one-sided (greater)", false, {"f": "17.27635884833613"}, "NO DIFFERENCE DETECTED"],
+        ["Compound C", 12, 12, {"f": "13.33333333333334"}, {"f": "11.42833333333333"}, {"f": "1.905000000000001"}, {"f": "0.7987387469370607"}, {"f": "20.61155415468508"}, {"f": "2.385010126659239"}, {"f": "0.01338657762925513"}, {"f": "0.242023649577954"}, {"f": "inf"}, {"f": "0.04015973288776539"}, {"f": "-0.1761733543645381"}, {"f": "inf"}, {"f": "-0.1761733543645381"}, {"f": "3.98617335436454"}, "one-sided (greater)", false, {"f": "3.98617335436454"}, "NO DIFFERENCE DETECTED"]
+       ]
+      },
+      {
+       "name": "concordance",
+       "columns": [
+        ["treatment", "string"],
+        ["p_adj_welch", "numeric"],
+        ["significant_welch", "bool"],
+        ["p_adj_brunner_munzel", "numeric"],
+        ["significant_brunner_munzel", "bool"],
+        ["p_adj_dunnett", "numeric"],
+        ["significant_dunnett", "bool"],
+        ["concordant", "bool"],
+        ["note_dunnett", "string"]
+       ],
+       "rows": [
+        ["Compound A", {"f": "0.05106595311158557"}, false, {"f": "0.00599880023995201"}, true, {"f": "4.895874039512194e-09"}, true, false, "not counted: variance ratio max/min = 168 > 4"],
+        ["Compound B", {"f": "0.2771212183644531"}, false, {"f": "0.00599880023995201"}, true, {"f": "0.4932150391990361"}, false, false, "not counted: variance ratio max/min = 168 > 4"],
+        ["Compound C", {"f": "0.04015973288776539"}, false, {"f": "0.01639672065586882"}, true, {"f": "0.6119710650056919"}, false, false, "not counted: variance ratio max/min = 168 > 4"]
+       ]
+      },
+      {
+       "name": "sens_flagged",
+       "columns": [
+        ["treatment", "string"],
+        ["removed_trt", "numeric"],
+        ["removed_ctrl", "numeric"],
+        ["difference_primary", "numeric"],
+        ["difference_sensitivity", "numeric"],
+        ["p_adj_primary", "numeric"],
+        ["p_adj_sensitivity", "numeric"],
+        ["class_primary", "string"],
+        ["class_sensitivity", "string"],
+        ["conclusion_changes", "bool"]
+       ],
+       "rows": [
+        ["Compound A", 1, 0, {"f": "53.415"}, {"f": "53.415"}, {"f": "0.05106595311158557"}, {"f": "0.02677315525851026"}, "NO DIFFERENCE DETECTED", "NO DIFFERENCE DETECTED", false],
+        ["Compound B", 2, 0, {"f": "3.079166666666664"}, {"f": "8.872666666666664"}, {"f": "0.2771212183644531"}, {"f": "2.371728621462968e-11"}, "NO DIFFERENCE DETECTED", "DIFFERENT FROM CONTROL", true],
+        ["Compound C", 0, 0, {"f": "1.905000000000001"}, {"f": "1.905000000000001"}, {"f": "0.04015973288776539"}, {"f": "0.02677315525851026"}, "NO DIFFERENCE DETECTED", "NO DIFFERENCE DETECTED", false]
+       ]
+      },
+      {
+       "name": "block_table",
+       "columns": [
+        ["group", "string"],
+        ["plate1", "numeric"],
+        ["plate2", "numeric"],
+        ["plate3", "numeric"],
+        ["plate4", "numeric"],
+        ["plate5", "numeric"],
+        ["plate6", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 2, 2, 2, 2, 2, 2],
+        ["Compound A", 1, 1, 1, 0, 0, 0],
+        ["Compound B", 2, 2, 2, 2, 2, 2],
+        ["Compound C", 2, 2, 2, 2, 2, 2]
+       ]
+      },
+      {
+       "name": "block_summary",
+       "columns": [
+        ["group", "string"],
+        ["n", "numeric"],
+        ["n_blocks", "numeric"],
+        ["blocks_shared_with_control", "numeric"],
+        ["mean_measurements_per_block", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 12, 6, 6, 2],
+        ["Compound A", 3, 3, 3, 1],
+        ["Compound B", 12, 6, 6, 2],
+        ["Compound C", 12, 6, 6, 2]
+       ]
+      },
+      {
+       "name": "block_global",
+       "columns": [
+        ["n_blocks", "numeric"],
+        ["icc_approx", "numeric"],
+        ["measurements_per_group_block_cell", "numeric"],
+        ["design_effect", "numeric"]
+       ],
+       "rows": [
+        [6, {"f": "0.003484189949833108"}, {"f": "1.857142857142857"}, {"f": "1.002986448528428"}]
+       ]
+      },
+      {
+       "name": "within_block_contrasts",
+       "columns": [
+        ["treatment", "string"],
+        ["n_blocks_used", "numeric"],
+        ["blocks_used", "string"],
+        ["n_measurements_ignored", "numeric"],
+        ["difference", "numeric"],
+        ["se", "numeric"],
+        ["df", "numeric"],
+        ["t", "numeric"],
+        ["p_raw", "numeric"],
+        ["p_adj", "numeric"],
+        ["ci_sim_lower", "numeric"],
+        ["ci_sim_upper", "numeric"],
+        ["significant", "bool"],
+        ["adjustment", "string"]
+       ],
+       "rows": [
+        ["Compound A", 3, "plate1, plate2, plate3", 0, {"f": "53.15666666666667"}, {"f": "12.30450132178374"}, 2, {"f": "4.320099228447297"}, {"f": "0.0248132369147949"}, {"f": "0.04962647382958979"}, {"f": "-40.95805149747991"}, {"f": "inf"}, false, "Holm (simultaneous bounds: Bonferroni), block = experimental unit"],
+        ["Compound B", 6, "plate1, plate2, plate3, plate4, plate5, plate6", 0, {"f": "3.079166666666666"}, {"f": "4.981875385947657"}, 5, {"f": "0.6180738031609645"}, {"f": "0.2817948206680109"}, {"f": "0.2817948206680109"}, {"f": "-14.52733246109587"}, {"f": "inf"}, false, "Holm (simultaneous bounds: Bonferroni), block = experimental unit"],
+        ["Compound C", 6, "plate1, plate2, plate3, plate4, plate5, plate6", 0, {"f": "1.905"}, {"f": "0.5390361768935363"}, 5, {"f": "3.534085617367111"}, {"f": "0.008333555832820918"}, {"f": "0.02500066749846275"}, {"f": "-1.352263414733379e-05"}, {"f": "inf"}, false, "Holm (simultaneous bounds: Bonferroni), block = experimental unit"]
+       ]
+      },
+      {
+       "name": "omnibus",
+       "columns": [
+        ["test", "string"],
+        ["statistic", "numeric"],
+        ["df1", "numeric"],
+        ["df2", "numeric"],
+        ["p", "numeric"]
+       ],
+       "rows": [
+        ["Welch ANOVA", {"f": "6.675041387202753"}, 3, {"f": "7.836867225456398"}, {"f": "0.01491146381705995"}]
+       ]
+      },
+      {
+       "name": "variances",
+       "columns": [
+        ["group", "string"],
+        ["n", "numeric"],
+        ["variance", "numeric"],
+        ["sd", "numeric"],
+        ["variance_ratio_vs_control", "numeric"],
+        ["bf_vs_control_F", "numeric"],
+        ["bf_vs_control_p", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 12, {"f": "2.834396969696969"}, {"f": "1.683566740493815"}, {"f": "1.0"}, {"f": "nan"}, {"f": "nan"}],
+        ["Compound A", 3, {"f": "474.9856333333333"}, {"f": "21.79416512127348"}, {"f": "167.5790788698574"}, {"f": "4.625489452426231"}, {"f": "0.05089168469043253"}],
+        ["Compound B", 12, {"f": "303.2630386363637"}, {"f": "17.41444913387626"}, {"f": "106.9938480313808"}, {"f": "1.230193625595917"}, {"f": "0.279347128221576"}],
+        ["Compound C", 12, {"f": "4.821406060606062"}, {"f": "2.19577003818844"}, {"f": "1.701034157230816"}, {"f": "0.8499882040013875"}, {"f": "0.3665564245257966"}]
+       ]
+      },
+      {
+       "name": "variances_global",
+       "columns": [
+        ["bf_global_F", "numeric"],
+        ["bf_global_p", "numeric"],
+        ["variance_ratio_max_min", "numeric"]
+       ],
+       "rows": [
+        [{"f": "1.351006769754689"}, {"f": "0.2737395726693965"}, {"f": "167.5790788698574"}]
+       ]
+      },
+      {
+       "name": "mean_variance",
+       "columns": [
+        ["spearman_abs_mean_vs_sd", "numeric"],
+        ["p_spearman", "numeric"],
+        ["slope_log_sd_on_log_mean", "numeric"],
+        ["note", "string"]
+       ],
+       "rows": [
+        [1, 0, {"f": "1.170751515948566"}, "Descriptive only. A transformation must be pre-specified."]
+       ]
+      },
+      {
+       "name": "normality",
+       "columns": [
+        ["on", "string"],
+        ["n", "numeric"],
+        ["W", "numeric"],
+        ["p_classical", "numeric"],
+        ["p_calibrated", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 12, {"f": "0.9396788412702093"}, {"f": "0.4939226077674281"}, {"f": "nan"}],
+        ["Compound A", 3, {"f": "0.7728772708844739"}, {"f": "0.05127069113189076"}, {"f": "nan"}],
+        ["Compound B", 12, {"f": "0.4559226167237256"}, {"f": "8.514510918134214e-06"}, {"f": "nan"}],
+        ["Compound C", 12, {"f": "0.9638264488892141"}, {"f": "0.83673123003643"}, {"f": "nan"}],
+        ["STANDARDIZED RESIDUALS (pooled)", 39, {"f": "0.9143960619093392"}, {"f": "0.005860356301441445"}, {"f": "0.005994005994005994"}]
+       ]
+      },
+      {
+       "name": "normality_global",
+       "columns": [
+        ["W", "numeric"],
+        ["p_classical", "numeric"],
+        ["p_calibrated", "numeric"],
+        ["frac_outside_pointwise_band", "numeric"],
+        ["expected_frac_outside_pointwise_under_normality", "numeric"],
+        ["n_outside_simultaneous_envelope", "numeric"]
+       ],
+       "rows": [
+        [{"f": "0.9143960619093392"}, {"f": "0.005860356301441445"}, {"f": "0.005994005994005994"}, {"f": "0.4102564102564102"}, {"f": "0.05"}, 5]
+       ]
+      },
+      {
+       "name": "gaps",
+       "columns": [
+        ["group", "string"],
+        ["n", "numeric"],
+        ["largest_gap", "numeric"],
+        ["split", "string"],
+        ["gap_between", "string"],
+        ["G", "numeric"],
+        ["p_calibrated", "numeric"],
+        ["pattern", "string"],
+        ["flag_calibrated", "bool"],
+        ["flag_gap_ge_relevant", "bool"]
+       ],
+       "rows": [
+        ["Vehicle", 12, {"f": "1.459999999999999"}, "9|3", "11.88 → 13.34", {"f": "1.390900990039752"}, {"f": "0.4905094905094905"}, "two clusters", false, false],
+        ["Compound A", 3, {"f": "37.15"}, "2|1", "52.85 → 90", {"f": "44.90430242919692"}, {"f": "0.05694305694305694"}, "isolated value", false, false],
+        ["Compound B", 12, {"f": "51.08"}, "1|11", "-40 → 11.08", {"f": "16.59624467846013"}, {"f": "0.000999000999000999"}, "isolated value", true, false],
+        ["Compound C", 12, {"f": "1.959999999999999"}, "10|2", "14.63 → 16.59", {"f": "1.21007713274828"}, {"f": "0.6563436563436563"}, "two clusters", false, false]
+       ]
+      },
+      {
+       "name": "outliers",
+       "columns": [
+        ["group", "string"],
+        ["value", "numeric"],
+        ["robust_z", "numeric"],
+        ["group_median", "numeric"],
+        ["source_row", "numeric"],
+        ["block", "string"]
+       ],
+       "rows": [
+        ["Compound A", {"f": "90.0"}, {"f": "21.41681623931621"}, {"f": "52.85"}, 51, "plate2"],
+        ["Compound B", {"f": "11.08"}, {"f": "-5.612467441860458"}, {"f": "20.025"}, 53, "plate2"],
+        ["Compound B", {"f": "-40.0"}, {"f": "-37.66219767441857"}, {"f": "20.025"}, 71, "plate5"]
+       ]
+      },
+      {
+       "name": "colocation",
+       "columns": [
+        ["block", "string"],
+        ["n_measurements", "numeric"],
+        ["n_flagged", "numeric"],
+        ["groups_flagged", "string"]
+       ],
+       "rows": [
+        ["plate2", 7, 2, "Compound A, Compound B"],
+        ["plate5", 6, 1, "Compound B"]
+       ]
+      },
+      {
+       "name": "precision",
+       "columns": [
+        ["treatment", "string"],
+        ["sd_type", "string"],
+        ["sd_trt", "numeric"],
+        ["sd_ctrl", "numeric"],
+        ["n_per_group", "numeric"],
+        ["mde", "numeric"],
+        ["sidedness", "string"],
+        ["adjustment", "string"]
+       ],
+       "rows": [
+        ["Compound A", "obs", {"f": "21.79416512127348"}, {"f": "1.683566740493815"}, 3, {"f": "121.7946886335209"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "21.79416512127348"}, {"f": "1.683566740493815"}, 4, {"f": "67.6252426424665"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "21.79416512127348"}, {"f": "1.683566740493815"}, 5, {"f": "49.76254101946722"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "21.79416512127348"}, {"f": "1.683566740493815"}, 6, {"f": "40.82318336711005"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "21.79416512127348"}, {"f": "1.683566740493815"}, 8, {"f": "31.60215707128573"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "21.79416512127348"}, {"f": "1.683566740493815"}, 10, {"f": "26.68134696288145"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "21.79416512127348"}, {"f": "1.683566740493815"}, 12, {"f": "23.51898544353953"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "21.79416512127348"}, {"f": "1.683566740493815"}, 15, {"f": "20.36342278015286"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "21.79416512127348"}, {"f": "1.683566740493815"}, 20, {"f": "17.11050786995645"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "21.79416512127348"}, {"f": "1.683566740493815"}, 25, {"f": "15.04454049848173"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "21.79416512127348"}, {"f": "1.683566740493815"}, 30, {"f": "13.58342756434158"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "46.1368634916824"}, {"f": "2.112172111439698"}, 3, {"f": "260.1789920145722"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "46.1368634916824"}, {"f": "2.112172111439698"}, 4, {"f": "143.7909227316962"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "46.1368634916824"}, {"f": "2.112172111439698"}, 5, {"f": "105.5919722921828"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "46.1368634916824"}, {"f": "2.112172111439698"}, 6, {"f": "86.52795637175153"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "46.1368634916824"}, {"f": "2.112172111439698"}, 8, {"f": "66.90865977788472"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "46.1368634916824"}, {"f": "2.112172111439698"}, 10, {"f": "56.45930745068129"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "46.1368634916824"}, {"f": "2.112172111439698"}, 12, {"f": "49.75157117754533"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "46.1368634916824"}, {"f": "2.112172111439698"}, 15, {"f": "43.06386625023449"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "46.1368634916824"}, {"f": "2.112172111439698"}, 20, {"f": "36.17524723993181"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "46.1368634916824"}, {"f": "2.112172111439698"}, 25, {"f": "31.80275847564414"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "46.1368634916824"}, {"f": "2.112172111439698"}, 30, {"f": "28.71147612304906"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "17.41444913387626"}, {"f": "1.683566740493815"}, 3, {"f": "96.56714232064944"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "17.41444913387626"}, {"f": "1.683566740493815"}, 4, {"f": "53.83259193520355"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "17.41444913387626"}, {"f": "1.683566740493815"}, 5, {"f": "39.68313965300263"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "17.41444913387626"}, {"f": "1.683566740493815"}, 6, {"f": "32.58523613928071"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "17.41444913387626"}, {"f": "1.683566740493815"}, 8, {"f": "25.24909294448392"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "17.41444913387626"}, {"f": "1.683566740493815"}, 10, {"f": "21.3275430318754"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "17.41444913387626"}, {"f": "1.683566740493815"}, 12, {"f": "18.80491842778828"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "17.41444913387626"}, {"f": "1.683566740493815"}, 15, {"f": "16.28590161091318"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "17.41444913387626"}, {"f": "1.683566740493815"}, 20, {"f": "13.68741786472782"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "17.41444913387626"}, {"f": "1.683566740493815"}, 25, {"f": "12.0362572631787"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "17.41444913387626"}, {"f": "1.683566740493815"}, 30, {"f": "10.86816024805374"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "21.84785011010008"}, {"f": "2.112172111439698"}, 3, {"f": "121.1513746293644"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "21.84785011010008"}, {"f": "2.112172111439698"}, 4, {"f": "67.53738752210057"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "21.84785011010008"}, {"f": "2.112172111439698"}, 5, {"f": "49.78574288350102"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "21.84785011010008"}, {"f": "2.112172111439698"}, 6, {"f": "40.88084265544359"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "21.84785011010008"}, {"f": "2.112172111439698"}, 8, {"f": "31.67705127083061"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "21.84785011010008"}, {"f": "2.112172111439698"}, 10, {"f": "26.75714630965221"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "21.84785011010008"}, {"f": "2.112172111439698"}, 12, {"f": "23.59230751340611"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "21.84785011010008"}, {"f": "2.112172111439698"}, 15, {"f": "20.43199498116245"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "21.84785011010008"}, {"f": "2.112172111439698"}, 20, {"f": "17.1719846894931"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "21.84785011010008"}, {"f": "2.112172111439698"}, 25, {"f": "15.10046872863663"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "21.84785011010008"}, {"f": "2.112172111439698"}, 30, {"f": "13.6349955285191"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "2.19577003818844"}, {"f": "1.683566740493815"}, 3, {"f": "8.506177856578166"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "2.19577003818844"}, {"f": "1.683566740493815"}, 4, {"f": "6.077836254787522"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "2.19577003818844"}, {"f": "1.683566740493815"}, 5, {"f": "4.986723899588367"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "2.19577003818844"}, {"f": "1.683566740493815"}, 6, {"f": "4.336355104365982"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "2.19577003818844"}, {"f": "1.683566740493815"}, 8, {"f": "3.562908368541749"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "2.19577003818844"}, {"f": "1.683566740493815"}, 10, {"f": "3.099056339534254"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "2.19577003818844"}, {"f": "1.683566740493815"}, 12, {"f": "2.780589117269368"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "2.19577003818844"}, {"f": "1.683566740493815"}, 15, {"f": "2.446816069183207"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "2.19577003818844"}, {"f": "1.683566740493815"}, 20, {"f": "2.086610939984071"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "2.19577003818844"}, {"f": "1.683566740493815"}, 25, {"f": "1.849896108370075"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "2.19577003818844"}, {"f": "1.683566740493815"}, 30, {"f": "1.679061750946992"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.754773022206505"}, {"f": "2.112172111439698"}, 3, {"f": "10.67169552086807"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.754773022206505"}, {"f": "2.112172111439698"}, 4, {"f": "7.625142458857256"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.754773022206505"}, {"f": "2.112172111439698"}, 5, {"f": "6.256252808291362"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.754773022206505"}, {"f": "2.112172111439698"}, 6, {"f": "5.44031198552574"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.754773022206505"}, {"f": "2.112172111439698"}, 8, {"f": "4.469959824367677"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.754773022206505"}, {"f": "2.112172111439698"}, 10, {"f": "3.888019532997357"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.754773022206505"}, {"f": "2.112172111439698"}, 12, {"f": "3.48847636723117"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.754773022206505"}, {"f": "2.112172111439698"}, 15, {"f": "3.069730791685393"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.754773022206505"}, {"f": "2.112172111439698"}, 20, {"f": "2.617824009499385"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.754773022206505"}, {"f": "2.112172111439698"}, 25, {"f": "2.320845901252499"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.754773022206505"}, {"f": "2.112172111439698"}, 30, {"f": "2.106520233759853"}, "one-sided (greater)", "Holm first step (α/m)"]
+       ]
+      },
+      {
+       "name": "descriptives",
+       "columns": [
+        ["group", "string"],
+        ["n", "numeric"],
+        ["mean", "numeric"],
+        ["sd", "numeric"],
+        ["se", "numeric"],
+        ["ci95_mean_lower", "numeric"],
+        ["ci95_mean_upper", "numeric"],
+        ["median", "numeric"],
+        ["mad_scaled", "numeric"],
+        ["min", "numeric"],
+        ["max", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 12, {"f": "11.42833333333333"}, {"f": "1.683566740493815"}, {"f": "0.4860038554114026"}, {"f": "10.35864605982552"}, {"f": "12.49802060684115"}, {"f": "11.145"}, {"f": "0.8524950000000016"}, {"f": "8.23"}, {"f": "14.11"}],
+        ["Compound A", 3, {"f": "64.84333333333333"}, {"f": "21.79416512127348"}, {"f": "12.58286709953039"}, {"f": "10.70362585946419"}, {"f": "118.9830408072025"}, {"f": "52.85"}, {"f": "1.734642000000002"}, {"f": "51.68"}, {"f": "90.0"}],
+        ["Compound B", 12, {"f": "14.5075"}, {"f": "17.41444913387626"}, {"f": "5.027118447616252"}, {"f": "3.442886898773711"}, {"f": "25.57211310122629"}, {"f": "20.025"}, {"f": "1.593795000000001"}, {"f": "-40.0"}, {"f": "22.73"}],
+        ["Compound C", 12, {"f": "13.33333333333334"}, {"f": "2.19577003818844"}, {"f": "0.6338642113133053"}, {"f": "11.93820761071956"}, {"f": "14.72845905594711"}, {"f": "13.475"}, {"f": "1.786533"}, {"f": "9.19"}, {"f": "16.76"}]
+       ]
+      },
+      {
+       "name": "warnings",
+       "columns": [
+        ["warning", "string"]
+       ],
+       "rows": [
+        ["Label mismatch 'Compound B' (plan, s1_data.xlsx [HEK]) vs 'Compund B' (s1_data.xlsx [CHO]) resolved by data_cleaning.label_map (Compund B→Compound B); recorded in the manifest."],
+        ["α controlled across 2 families: each family is tested at α/2 = 0.025 (Bonferroni)."],
+        ["BETWEEN-FAMILY COMPARISONS WERE NOT TESTED. Each family has its own error control; a treatment that differs from control in one family and not in another has NOT been shown to differ between families. A difference in % effect at a single concentration is not a potency ratio (selectivity in the usual IC50-ratio sense): it depends on where that concentration lies on each concentration–response curve and on ceiling/floor compression, and the assays are comparable only to the extent that protocol and normalization were matched."],
+        ["Some group has n < 5: diagnostics are almost blind and only very large effects are detectable."],
+        ["Normality doubtful (calibrated Shapiro p = 0.00599). Look at the Q–Q plot and the concordance sheet; do not change the primary method."],
+        ["5 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method."],
+        ["'Compound B': isolated value (calibrated p = 0.000999); split 1|11 between -40 and 11.1. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause."],
+        ["The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Compound A, Compound B, Compound C. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 168 > 4.)"],
+        ["Sensitivity: 'Compound A' would keep n < 3 or zero variance; all its values used."],
+        ["The conclusion CHANGES without the flagged values for: Compound B (fragile result)."],
+        ["3 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded."],
+        ["One-sided tests (greater); bounds are one-sided too. Valid only if the direction was fixed before seeing the data."],
+        ["No δ: 'inactive' cannot be distinguished from 'inconclusive', and relevance cannot be decided."]
+       ]
+      }
+     ]
+    },
+    {
+     "file": "HEK/HEK_results.xlsx",
+     "sheets": [
+      {
+       "name": "README",
+       "columns": [
+        ["sheet", "string"],
+        ["content", "string"],
+        ["how_to_read", "string"]
+       ],
+       "rows": [
+        ["run", "Run label, plan hash and date, data hashes, overrides, versions, seed.", "Paste into the analysis record. Only a PRIMARY run is the pre-specified result; 'PLAN WRITTEN AFTER DATA WERE SEEN' cannot be called pre-specified; SENSITIVITY runs are never primary."],
+        ["plan_vs_run", "Every plan field that differs in this run.", "Empty for a primary run."],
+        ["comparisons", "PRIMARY analysis of this run.", "difference = Δ in response units. ci_ind_*: individual; ci_sim_*: simultaneous (family). Bounds have the same sidedness as the test (an infinite bound = one-sided). p_adj: H0 Δ = 0. p_delta_adj: H0 effect ≤ δ. eq_lower/eq_upper: one-sided simultaneous bounds used for negligibility (TOST). max_compatible_effect: 'no effect larger than X' at family level. classification: see guide."],
+        ["concordance", "Conclusion for H0: Δ = 0 with Welch, Brunner–Munzel and Dunnett.", "Sensitivity. Methods invalid for these data are shown but not counted. NEVER choose the method by significance."],
+        ["sens_flagged", "Primary repeated without robust-z flagged values.", "conclusion_changes = TRUE -> fragile result. Do not report the version without them unless a technical cause is documented."],
+        ["sens_excluded", "Primary repeated including technically excluded rows.", "Shows the influence of the exclusions."],
+        ["block_table / block_summary / block_global", "Design group × block, ICC, design effect.", "Empty control cells or groups without shared blocks = confounding. Design effect > 1.5 = per-measurement analysis anticonservative."],
+        ["within_block_contrasts", "Block as experimental unit: treatment − control within each block, t across blocks, Holm.", "If it differs from the primary, the conclusion depends on assuming independence."],
+        ["gaps", "Largest gap per group: calibrated statistic and 'gap ≥ relevant gap'.", "A flag means the mean may not summarize the group. Never a reason to exclude."],
+        ["colocation", "Flagged values per block (or spreadsheet row).", "Several flags in one session point to a common technical cause. Rows are meaningful only if they are sessions."],
+        ["omnibus", "ANOVA of the same type.", "Informative; gates nothing."],
+        ["variances / variances_global", "Brown–Forsythe and variance ratios.", "Read the ratios; a non-significant test does not mean equal variances at small n."],
+        ["mean_variance", "SD vs mean.", "For planning a transformation of the next study only."],
+        ["normality / normality_global", "Shapiro: classical and calibrated p; Q–Q band counts.", "Use the calibrated p and the simultaneous envelope; ~5 % of points outside the pointwise band is expected."],
+        ["outliers", "Values with |robust z| > threshold.", "An alert, not a test."],
+        ["range", "Proximity to bounds and values beyond them.", "Ceiling/floor = cannot be graded at this concentration."],
+        ["precision", "Prospective MDE by n, same sidedness and adjustment as the plan.", "Plan with sd_type = cons. For the NEXT experiment, not post hoc power."],
+        ["descriptives", "Mean, SD, 95 % CI of the mean, median, MAD.", {"f": "nan"}],
+        ["warnings", "Everything that needs attention before reporting.", "Always read."]
+       ]
+      },
+      {
+       "name": "run",
+       "columns": [
+        ["field", "string"],
+        ["value", "string"]
+       ],
+       "rows": [
+        ["run_label", "PRIMARY"],
+        ["run_kind", "primary"],
+        ["created", "<masked>"],
+        ["plan_file", "<masked>"],
+        ["plan_sha256", "3d01e777292bc9c85a5f8730ff66925085dd425a8d57aa50a814cdc4a736904e"],
+        ["plan_date_written", "2026-11-20"],
+        ["plan_data_seen", "False"],
+        ["plan_data_seen_details", {"f": "nan"}],
+        ["overrides", "{}"],
+        ["override_reason", "NA"],
+        ["sensitivity_name", "NA"],
+        ["data_files", "[{'path': '<masked>', 'family': None, 'sha256': '<masked>'}]"],
+        ["data_format", "long"],
+        ["data_cleaning_label_map", "{'Compund B': 'Compound B'}"],
+        ["families", "['HEK', 'CHO']"],
+        ["control", "Vehicle"],
+        ["method", "welch"],
+        ["adjustment", "holm"],
+        ["direction", "greater"],
+        ["alpha_per_family", "0.025"],
+        ["delta", "NA"],
+        ["seed", "101"],
+        ["random_streams", "independent per component (SeedSequence(seed, crc32(name)))"],
+        ["vsctrl_version", "<masked>"],
+        ["vsctrl_git_commit", "<masked>"],
+        ["python", "<masked>"],
+        ["numpy", "<masked>"],
+        ["scipy", "<masked>"],
+        ["pandas", "<masked>"],
+        ["matplotlib", "<masked>"]
+       ]
+      },
+      {
+       "name": "plan_vs_run",
+       "columns": [
+        ["field", "empty"],
+        ["plan", "empty"],
+        ["run", "empty"]
+       ],
+       "rows": []
+      },
+      {
+       "name": "comparisons",
+       "columns": [
+        ["treatment", "string"],
+        ["n_trt", "numeric"],
+        ["n_ctrl", "numeric"],
+        ["mean_trt", "numeric"],
+        ["mean_ctrl", "numeric"],
+        ["difference", "numeric"],
+        ["se", "numeric"],
+        ["df", "numeric"],
+        ["t", "numeric"],
+        ["p_raw", "numeric"],
+        ["ci_ind_lower", "numeric"],
+        ["ci_ind_upper", "numeric"],
+        ["p_adj", "numeric"],
+        ["ci_sim_lower", "numeric"],
+        ["ci_sim_upper", "numeric"],
+        ["eq_lower", "numeric"],
+        ["eq_upper", "numeric"],
+        ["sidedness", "string"],
+        ["significant", "bool"],
+        ["max_compatible_effect", "numeric"],
+        ["classification", "string"]
+       ],
+       "rows": [
+        ["Compound A", 12, 12, {"f": "18.27333333333333"}, {"f": "11.69083333333333"}, {"f": "6.582500000000001"}, {"f": "4.384669883511613"}, {"f": "20.63055115651632"}, {"f": "1.501253269887716"}, {"f": "0.07422056990050088"}, {"f": "-2.545873216548701"}, {"f": "inf"}, {"f": "0.07422056990050088"}, {"f": "-4.841160873067642"}, {"f": "inf"}, {"f": "-4.841160873067642"}, {"f": "18.00616087306764"}, "one-sided (greater)", false, {"f": "18.00616087306764"}, "NO DIFFERENCE DETECTED"],
+        ["Compound B", 12, 12, {"f": "33.9475"}, {"f": "11.69083333333333"}, {"f": "22.25666666666667"}, {"f": "6.219821270857721"}, {"f": "15.73380520272202"}, {"f": "3.578345051641242"}, {"f": "0.001284828018521316"}, {"f": "9.053081044633407"}, {"f": "inf"}, {"f": "0.002569656037042633"}, {"f": "5.598365318665291"}, {"f": "inf"}, {"f": "5.598365318665291"}, {"f": "38.91496801466805"}, "one-sided (greater)", true, {"f": "38.91496801466805"}, "DIFFERENT FROM CONTROL"],
+        ["Compound C", 4, 12, {"f": "30.175"}, {"f": "11.69083333333333"}, {"f": "18.48416666666667"}, {"f": "2.773083547445175"}, {"f": "12.49795707793058"}, {"f": "6.665564289866427"}, {"f": "9.433667202731788e-06"}, {"f": "12.46872850996165"}, {"f": "inf"}, {"f": "2.830100160819537e-05"}, {"f": "10.82486871532823"}, {"f": "inf"}, {"f": "10.82486871532823"}, {"f": "26.1434646180051"}, "one-sided (greater)", true, {"f": "26.1434646180051"}, "DIFFERENT FROM CONTROL"]
+       ]
+      },
+      {
+       "name": "concordance",
+       "columns": [
+        ["treatment", "string"],
+        ["p_adj_welch", "numeric"],
+        ["significant_welch", "bool"],
+        ["p_adj_brunner_munzel", "numeric"],
+        ["significant_brunner_munzel", "bool"],
+        ["p_adj_dunnett", "numeric"],
+        ["significant_dunnett", "bool"],
+        ["concordant", "bool"],
+        ["note_dunnett", "string"]
+       ],
+       "rows": [
+        ["Compound A", {"f": "0.07422056990050088"}, false, {"f": "0.007198560287942412"}, true, {"f": "0.2721968001658014"}, false, false, "not counted: variance ratio max/min = 171 > 4"],
+        ["Compound B", {"f": "0.002569656037042633"}, true, {"f": "0.001199760047990402"}, true, {"f": "0.0004532990120917901"}, true, true, "not counted: variance ratio max/min = 171 > 4"],
+        ["Compound C", {"f": "2.830100160819537e-05"}, true, {"f": "0.007198560287942412"}, true, {"f": "0.03301330982376016"}, false, true, "not counted: variance ratio max/min = 171 > 4"]
+       ]
+      },
+      {
+       "name": "sens_flagged",
+       "columns": [
+        ["treatment", "string"],
+        ["removed_trt", "numeric"],
+        ["removed_ctrl", "numeric"],
+        ["difference_primary", "numeric"],
+        ["difference_sensitivity", "numeric"],
+        ["p_adj_primary", "numeric"],
+        ["p_adj_sensitivity", "numeric"],
+        ["class_primary", "string"],
+        ["class_sensitivity", "string"],
+        ["conclusion_changes", "bool"]
+       ],
+       "rows": [
+        ["Compound A", 1, 1, {"f": "6.582500000000001"}, {"f": "5.817272727272728"}, {"f": "0.07422056990050088"}, {"f": "0.0001636360385069732"}, "NO DIFFERENCE DETECTED", "DIFFERENT FROM CONTROL", true],
+        ["Compound B", 2, 1, {"f": "22.25666666666667"}, {"f": "16.91972727272727"}, {"f": "0.002569656037042633"}, {"f": "9.889766218952982e-06"}, "DIFFERENT FROM CONTROL", "DIFFERENT FROM CONTROL", false],
+        ["Compound C", 0, 1, {"f": "18.48416666666667"}, {"f": "21.05772727272727"}, {"f": "2.830100160819537e-05"}, {"f": "5.876058595196945e-09"}, "DIFFERENT FROM CONTROL", "DIFFERENT FROM CONTROL", false]
+       ]
+      },
+      {
+       "name": "block_table",
+       "columns": [
+        ["group", "string"],
+        ["plate1", "numeric"],
+        ["plate2", "numeric"],
+        ["plate3", "numeric"],
+        ["plate4", "numeric"],
+        ["plate5", "numeric"],
+        ["plate6", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 2, 2, 2, 2, 2, 2],
+        ["Compound A", 2, 2, 2, 2, 2, 2],
+        ["Compound B", 2, 2, 2, 2, 2, 2],
+        ["Compound C", 1, 1, 1, 1, 0, 0]
+       ]
+      },
+      {
+       "name": "block_summary",
+       "columns": [
+        ["group", "string"],
+        ["n", "numeric"],
+        ["n_blocks", "numeric"],
+        ["blocks_shared_with_control", "numeric"],
+        ["mean_measurements_per_block", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 12, 6, 6, 2],
+        ["Compound A", 12, 6, 6, 2],
+        ["Compound B", 12, 6, 6, 2],
+        ["Compound C", 4, 4, 4, 1]
+       ]
+      },
+      {
+       "name": "block_global",
+       "columns": [
+        ["n_blocks", "numeric"],
+        ["icc_approx", "numeric"],
+        ["measurements_per_group_block_cell", "numeric"],
+        ["design_effect", "numeric"]
+       ],
+       "rows": [
+        [6, {"f": "0.4300859112792476"}, {"f": "1.818181818181818"}, {"f": "1.351888472864839"}]
+       ]
+      },
+      {
+       "name": "within_block_contrasts",
+       "columns": [
+        ["treatment", "string"],
+        ["n_blocks_used", "numeric"],
+        ["blocks_used", "string"],
+        ["n_measurements_ignored", "numeric"],
+        ["difference", "numeric"],
+        ["se", "numeric"],
+        ["df", "numeric"],
+        ["t", "numeric"],
+        ["p_raw", "numeric"],
+        ["p_adj", "numeric"],
+        ["ci_sim_lower", "numeric"],
+        ["ci_sim_upper", "numeric"],
+        ["significant", "bool"],
+        ["adjustment", "string"]
+       ],
+       "rows": [
+        ["Compound A", 6, "plate1, plate2, plate3, plate4, plate5, plate6", 0, {"f": "6.5825"}, {"f": "1.005892431293393"}, 5, {"f": "6.543940281503176"}, {"f": "0.000623914859189308"}, {"f": "0.001871744577567924"}, {"f": "3.027564791434722"}, {"f": "inf"}, true, "Holm (simultaneous bounds: Bonferroni), block = experimental unit"],
+        ["Compound B", 6, "plate1, plate2, plate3, plate4, plate5, plate6", 0, {"f": "22.25666666666667"}, {"f": "6.008936493072445"}, 5, {"f": "3.703927756987586"}, {"f": "0.006971222958353999"}, {"f": "0.013942445916708"}, {"f": "1.02041988649238"}, {"f": "inf"}, true, "Holm (simultaneous bounds: Bonferroni), block = experimental unit"],
+        ["Compound C", 4, "plate1, plate2, plate3, plate4", 0, {"f": "16.49"}, {"f": "3.184142349204884"}, 3, {"f": "5.178788568958841"}, {"f": "0.006987623565490069"}, {"f": "0.013942445916708"}, {"f": "1.02571190220239"}, {"f": "inf"}, true, "Holm (simultaneous bounds: Bonferroni), block = experimental unit"]
+       ]
+      },
+      {
+       "name": "omnibus",
+       "columns": [
+        ["test", "string"],
+        ["statistic", "numeric"],
+        ["df1", "numeric"],
+        ["df2", "numeric"],
+        ["p", "numeric"]
+       ],
+       "rows": [
+        ["Welch ANOVA", {"f": "16.92825287775177"}, 3, {"f": "19.53601544342628"}, {"f": "1.166665282264311e-05"}]
+       ]
+      },
+      {
+       "name": "variances",
+       "columns": [
+        ["group", "string"],
+        ["n", "numeric"],
+        ["variance", "numeric"],
+        ["sd", "numeric"],
+        ["variance_ratio_vs_control", "numeric"],
+        ["bf_vs_control_F", "numeric"],
+        ["bf_vs_control_p", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 12, {"f": "85.63240833333336"}, {"f": "9.253778057276572"}, {"f": "1.0"}, {"f": "nan"}, {"f": "nan"}],
+        ["Compound A", 12, {"f": "145.0715515151515"}, {"f": "12.0445652273194"}, {"f": "1.694119718675258"}, {"f": "0.141270620428134"}, {"f": "0.7106210505445827"}],
+        ["Compound B", 12, {"f": "378.6017113636364"}, {"f": "19.45769028851154"}, {"f": "4.421243297162547"}, {"f": "2.191386859694399"}, {"f": "0.1529639197054657"}],
+        ["Compound C", 4, {"f": "2.215833333333335"}, {"f": "1.488567544095106"}, {"f": "0.02587610668040498"}, {"f": "0.595033587095273"}, {"f": "0.4533029262446551"}]
+       ]
+      },
+      {
+       "name": "variances_global",
+       "columns": [
+        ["bf_global_F", "numeric"],
+        ["bf_global_p", "numeric"],
+        ["variance_ratio_max_min", "numeric"]
+       ],
+       "rows": [
+        [{"f": "1.353480175650235"}, {"f": "0.2725022226132712"}, {"f": "170.8619983589182"}]
+       ]
+      },
+      {
+       "name": "mean_variance",
+       "columns": [
+        ["spearman_abs_mean_vs_sd", "numeric"],
+        ["p_spearman", "numeric"],
+        ["slope_log_sd_on_log_mean", "numeric"],
+        ["note", "string"]
+       ],
+       "rows": [
+        [{"f": "0.4"}, {"f": "0.6"}, {"f": "-0.4408418151478081"}, "Descriptive only. A transformation must be pre-specified."]
+       ]
+      },
+      {
+       "name": "normality",
+       "columns": [
+        ["on", "string"],
+        ["n", "numeric"],
+        ["W", "numeric"],
+        ["p_classical", "numeric"],
+        ["p_calibrated", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 12, {"f": "0.5870968118725859"}, {"f": "8.390119918012134e-05"}, {"f": "nan"}],
+        ["Compound A", 12, {"f": "0.5907372799428139"}, {"f": "8.988442153270049e-05"}, {"f": "nan"}],
+        ["Compound B", 12, {"f": "0.762765617618568"}, {"f": "0.00364424336307952"}, {"f": "nan"}],
+        ["Compound C", 4, {"f": "0.9804410286461055"}, {"f": "0.9046012650927673"}, {"f": "nan"}],
+        ["STANDARDIZED RESIDUALS (pooled)", 40, {"f": "0.7314302292510811"}, {"f": "3.323023596607334e-07"}, {"f": "0.000999000999000999"}]
+       ]
+      },
+      {
+       "name": "normality_global",
+       "columns": [
+        ["W", "numeric"],
+        ["p_classical", "numeric"],
+        ["p_calibrated", "numeric"],
+        ["frac_outside_pointwise_band", "numeric"],
+        ["expected_frac_outside_pointwise_under_normality", "numeric"],
+        ["n_outside_simultaneous_envelope", "numeric"]
+       ],
+       "rows": [
+        [{"f": "0.7314302292510811"}, {"f": "3.323023596607334e-07"}, {"f": "0.000999000999000999"}, {"f": "0.675"}, {"f": "0.05"}, 18]
+       ]
+      },
+      {
+       "name": "gaps",
+       "columns": [
+        ["group", "string"],
+        ["n", "numeric"],
+        ["largest_gap", "numeric"],
+        ["split", "string"],
+        ["gap_between", "string"],
+        ["G", "numeric"],
+        ["p_calibrated", "numeric"],
+        ["pattern", "string"],
+        ["flag_calibrated", "bool"],
+        ["flag_gap_ge_relevant", "bool"]
+       ],
+       "rows": [
+        ["Vehicle", 12, {"f": "27.79"}, "11|1", "12.21 → 40", {"f": "10.68117852688734"}, {"f": "0.000999000999000999"}, "isolated value", true, false],
+        ["Compound A", 12, {"f": "35.68"}, "11|1", "19.32 → 55", {"f": "10.11953381781124"}, {"f": "0.000999000999000999"}, "isolated value", true, false],
+        ["Compound B", 12, {"f": "36.66"}, "10|2", "35.34 → 72", {"f": "5.724923725491621"}, {"f": "0.001998001998001998"}, "two clusters", true, false],
+        ["Compound C", 4, {"f": "1.299999999999997"}, "2|2", "29.6 → 30.9", {"f": "1.733333333333325"}, {"f": "0.8561438561438561"}, "two clusters", false, false]
+       ]
+      },
+      {
+       "name": "outliers",
+       "columns": [
+        ["group", "string"],
+        ["value", "numeric"],
+        ["robust_z", "numeric"],
+        ["group_median", "numeric"],
+        ["source_row", "numeric"],
+        ["block", "string"]
+       ],
+       "rows": [
+        ["Vehicle", 40, {"f": "8.289646044624744"}, {"f": "9.705"}, 16, "plate3"],
+        ["Compound A", 55, {"f": "10.76997551020408"}, {"f": "15.88"}, 18, "plate3"],
+        ["Compound B", 75, {"f": "5.354928387650084"}, {"f": "28.715"}, 20, "plate3"],
+        ["Compound B", 72, {"f": "5.00784433962264"}, {"f": "28.715"}, 21, "plate3"]
+       ]
+      },
+      {
+       "name": "colocation",
+       "columns": [
+        ["block", "string"],
+        ["n_measurements", "numeric"],
+        ["n_flagged", "numeric"],
+        ["groups_flagged", "string"]
+       ],
+       "rows": [
+        ["plate3", 7, 4, "Compound A, Compound B, Vehicle"]
+       ]
+      },
+      {
+       "name": "precision",
+       "columns": [
+        ["treatment", "string"],
+        ["sd_type", "string"],
+        ["sd_trt", "numeric"],
+        ["sd_ctrl", "numeric"],
+        ["n_per_group", "numeric"],
+        ["mde", "numeric"],
+        ["sidedness", "string"],
+        ["adjustment", "string"]
+       ],
+       "rows": [
+        ["Compound A", "obs", {"f": "12.0445652273194"}, {"f": "9.253778057276572"}, 3, {"f": "46.6681572687586"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "12.0445652273194"}, {"f": "9.253778057276572"}, 4, {"f": "33.35322222559108"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "12.0445652273194"}, {"f": "9.253778057276572"}, 5, {"f": "27.36830782898662"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "12.0445652273194"}, {"f": "9.253778057276572"}, 6, {"f": "23.80023179480932"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "12.0445652273194"}, {"f": "9.253778057276572"}, 8, {"f": "19.55625711393611"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "12.0445652273194"}, {"f": "9.253778057276572"}, 10, {"f": "17.0107403315012"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "12.0445652273194"}, {"f": "9.253778057276572"}, 12, {"f": "15.2629408063413"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "12.0445652273194"}, {"f": "9.253778057276572"}, 15, {"f": "13.43104550445658"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "12.0445652273194"}, {"f": "9.253778057276572"}, 20, {"f": "11.45398360938697"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "12.0445652273194"}, {"f": "9.253778057276572"}, 25, {"f": "10.15467751308745"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "obs", {"f": "12.0445652273194"}, {"f": "9.253778057276572"}, 30, {"f": "9.216963245764626"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "15.11089174884649"}, {"f": "11.60962109069652"}, 3, {"f": "58.54901852387591"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "15.11089174884649"}, {"f": "11.60962109069652"}, 4, {"f": "41.84434398536573"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "15.11089174884649"}, {"f": "11.60962109069652"}, 5, {"f": "34.33577959417678"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "15.11089174884649"}, {"f": "11.60962109069652"}, 6, {"f": "29.85933651080065"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "15.11089174884649"}, {"f": "11.60962109069652"}, 8, {"f": "24.53492331886073"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "15.11089174884649"}, {"f": "11.60962109069652"}, 10, {"f": "21.34136441338857"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "15.11089174884649"}, {"f": "11.60962109069652"}, 12, {"f": "19.14860702240599"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "15.11089174884649"}, {"f": "11.60962109069652"}, 15, {"f": "16.85034460449709"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "15.11089174884649"}, {"f": "11.60962109069652"}, 20, {"f": "14.36995882773169"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "15.11089174884649"}, {"f": "11.60962109069652"}, 25, {"f": "12.73987310863364"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound A", "cons", {"f": "15.11089174884649"}, {"f": "11.60962109069652"}, 30, {"f": "11.56343389995847"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "19.45769028851154"}, {"f": "9.253778057276572"}, 3, {"f": "80.98016144776378"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "19.45769028851154"}, {"f": "9.253778057276572"}, 4, {"f": "53.16025415122139"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "19.45769028851154"}, {"f": "9.253778057276572"}, 5, {"f": "42.06796798969106"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "19.45769028851154"}, {"f": "9.253778057276572"}, 6, {"f": "35.87715170186281"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "19.45769028851154"}, {"f": "9.253778057276572"}, 8, {"f": "28.89157848161992"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "19.45769028851154"}, {"f": "9.253778057276572"}, 10, {"f": "24.87554276813069"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "19.45769028851154"}, {"f": "9.253778057276572"}, 12, {"f": "22.18303236918674"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "19.45769028851154"}, {"f": "9.253778057276572"}, 15, {"f": "19.41041243174654"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "19.45769028851154"}, {"f": "9.253778057276572"}, 20, {"f": "16.466995004342"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "19.45769028851154"}, {"f": "9.253778057276572"}, 25, {"f": "14.55620438508774"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "obs", {"f": "19.45769028851154"}, {"f": "9.253778057276572"}, 30, {"f": "13.18719609072054"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "24.41126317829876"}, {"f": "11.60962109069652"}, 3, {"f": "101.5962328524506"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "24.41126317829876"}, {"f": "11.60962109069652"}, 4, {"f": "66.69388480691995"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "24.41126317829876"}, {"f": "11.60962109069652"}, 5, {"f": "52.77770499713063"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "24.41126317829876"}, {"f": "11.60962109069652"}, 6, {"f": "45.01081985044375"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "24.41126317829876"}, {"f": "11.60962109069652"}, 8, {"f": "36.24684715881809"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "24.41126317829876"}, {"f": "11.60962109069652"}, 10, {"f": "31.2084020360012"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "24.41126317829876"}, {"f": "11.60962109069652"}, 12, {"f": "27.83042762154902"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "24.41126317829876"}, {"f": "11.60962109069652"}, 15, {"f": "24.35194924191248"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "24.41126317829876"}, {"f": "11.60962109069652"}, 20, {"f": "20.65919144802431"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "24.41126317829876"}, {"f": "11.60962109069652"}, 25, {"f": "18.26194840459994"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound B", "cons", {"f": "24.41126317829876"}, {"f": "11.60962109069652"}, 30, {"f": "16.54441557970945"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "1.488567544095106"}, {"f": "9.253778057276572"}, 3, {"f": "49.50193986852763"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "1.488567544095106"}, {"f": "9.253778057276572"}, 4, {"f": "28.11618079181748"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "1.488567544095106"}, {"f": "9.253778057276572"}, 5, {"f": "20.89755034929908"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "1.488567544095106"}, {"f": "9.253778057276572"}, 6, {"f": "17.23550945404017"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "1.488567544095106"}, {"f": "9.253778057276572"}, 8, {"f": "13.41482042671913"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "1.488567544095106"}, {"f": "9.253778057276572"}, 10, {"f": "11.35618748499396"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "1.488567544095106"}, {"f": "9.253778057276572"}, 12, {"f": "10.02589367010008"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "1.488567544095106"}, {"f": "9.253778057276572"}, 15, {"f": "8.69299528707085"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "1.488567544095106"}, {"f": "9.253778057276572"}, 20, {"f": "7.313684514976121"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "1.488567544095106"}, {"f": "9.253778057276572"}, 25, {"f": "6.435152490239118"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "obs", {"f": "1.488567544095106"}, {"f": "9.253778057276572"}, 30, {"f": "5.812774509556199"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.571630375565909"}, {"f": "11.60962109069652"}, 3, {"f": "59.35405453454721"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.571630375565909"}, {"f": "11.60962109069652"}, 4, {"f": "34.53048056172255"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.571630375565909"}, {"f": "11.60962109069652"}, 5, {"f": "25.93645055011821"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.571630375565909"}, {"f": "11.60962109069652"}, 6, {"f": "21.51197828968727"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.571630375565909"}, {"f": "11.60962109069652"}, 8, {"f": "16.83885860685331"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.571630375565909"}, {"f": "11.60962109069652"}, 10, {"f": "14.29484172564757"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.571630375565909"}, {"f": "11.60962109069652"}, 12, {"f": "12.64118410925504"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.571630375565909"}, {"f": "11.60962109069652"}, 15, {"f": "10.9770087166126"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.571630375565909"}, {"f": "11.60962109069652"}, 20, {"f": "9.247812051038068"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.571630375565909"}, {"f": "11.60962109069652"}, 25, {"f": "8.14305482025389"}, "one-sided (greater)", "Holm first step (α/m)"],
+        ["Compound C", "cons", {"f": "2.571630375565909"}, {"f": "11.60962109069652"}, 30, {"f": "7.358995922070322"}, "one-sided (greater)", "Holm first step (α/m)"]
+       ]
+      },
+      {
+       "name": "descriptives",
+       "columns": [
+        ["group", "string"],
+        ["n", "numeric"],
+        ["mean", "numeric"],
+        ["sd", "numeric"],
+        ["se", "numeric"],
+        ["ci95_mean_lower", "numeric"],
+        ["ci95_mean_upper", "numeric"],
+        ["median", "numeric"],
+        ["mad_scaled", "numeric"],
+        ["min", "numeric"],
+        ["max", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 12, {"f": "11.69083333333333"}, {"f": "9.253778057276572"}, {"f": "2.67133562619484"}, {"f": "5.811263262454383"}, {"f": "17.57040340421228"}, {"f": "9.705"}, {"f": "3.654609000000001"}, {"f": "4.65"}, {"f": "40.0"}],
+        ["Compound A", 12, {"f": "18.27333333333333"}, {"f": "12.0445652273194"}, {"f": "3.47696648813243"}, {"f": "10.62058169081791"}, {"f": "25.92608497584875"}, {"f": "15.88"}, {"f": "3.632370000000001"}, {"f": "9.68"}, {"f": "55.0"}],
+        ["Compound B", 12, {"f": "33.9475"}, {"f": "19.45769028851154"}, {"f": "5.616951362940253"}, {"f": "21.58467340521199"}, {"f": "46.310326594788"}, {"f": "28.715"}, {"f": "8.643558000000002"}, {"f": "14.42"}, {"f": "75.0"}],
+        ["Compound C", 4, {"f": "30.175"}, {"f": "1.488567544095106"}, {"f": "0.7442837720475529"}, {"f": "27.80635685956464"}, {"f": "32.54364314043536"}, {"f": "30.25"}, {"f": "1.630859999999999"}, {"f": "28.4"}, {"f": "31.8"}]
+       ]
+      },
+      {
+       "name": "warnings",
+       "columns": [
+        ["warning", "string"]
+       ],
+       "rows": [
+        ["Label mismatch 'Compound B' (plan, s1_data.xlsx [HEK]) vs 'Compund B' (s1_data.xlsx [CHO]) resolved by data_cleaning.label_map (Compund B→Compound B); recorded in the manifest."],
+        ["α controlled across 2 families: each family is tested at α/2 = 0.025 (Bonferroni)."],
+        ["BETWEEN-FAMILY COMPARISONS WERE NOT TESTED. Each family has its own error control; a treatment that differs from control in one family and not in another has NOT been shown to differ between families. A difference in % effect at a single concentration is not a potency ratio (selectivity in the usual IC50-ratio sense): it depends on where that concentration lies on each concentration–response curve and on ceiling/floor compression, and the assays are comparable only to the extent that protocol and normalization were matched."],
+        ["Some group has n < 5: diagnostics are almost blind and only very large effects are detectable."],
+        ["Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method."],
+        ["18 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method."],
+        ["'Vehicle': isolated value (calibrated p = 0.000999); split 11|1 between 12.2 and 40. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause."],
+        ["'Compound A': isolated value (calibrated p = 0.000999); split 11|1 between 19.3 and 55. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause."],
+        ["'Compound B': two clusters (calibrated p = 0.002); split 10|2 between 35.3 and 72. The mean may not be a meaningful summary of this group: report its individual values and look for a technical or biological cause."],
+        ["The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Compound A. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 171 > 4.)"],
+        ["The conclusion CHANGES without the flagged values for: Compound A (fragile result)."],
+        ["4 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded."],
+        ["With the block as experimental unit the conclusion (H0: Δ = 0) changes for: Compound A. The primary result depends on assuming independence."],
+        ["CO-LOCATION: 4 of 4 flagged values sit in the same block (plate3: Compound A, Compound B, Vehicle); chance probability ≈ 0.002. Look for a common technical cause in that session."],
+        ["One-sided tests (greater); bounds are one-sided too. Valid only if the direction was fixed before seeing the data."],
+        ["No δ: 'inactive' cannot be distinguished from 'inconclusive', and relevance cannot be decided."]
+       ]
+      }
+     ]
+    },
+    {
+     "file": "summary_families.xlsx",
+     "sheets": [
+      {
+       "name": "README",
+       "columns": [
+        ["note", "string"]
+       ],
+       "rows": [
+        ["BETWEEN-FAMILY COMPARISONS WERE NOT TESTED. Each family has its own error control; a treatment that differs from control in one family and not in another has NOT been shown to differ between families. A difference in % effect at a single concentration is not a potency ratio (selectivity in the usual IC50-ratio sense): it depends on where that concentration lies on each concentration–response curve and on ceiling/floor compression, and the assays are comparable only to the extent that protocol and normalization were matched."],
+        ["Run label: PRIMARY"]
+       ]
+      },
+      {
+       "name": "summary",
+       "columns": [
+        ["family", "string"],
+        ["treatment", "string"],
+        ["difference", "numeric"],
+        ["p_hat", "empty"],
+        ["ci_sim_lower", "numeric"],
+        ["ci_sim_upper", "numeric"],
+        ["p_adj", "numeric"],
+        ["classification", "string"],
+        ["max_compatible_effect", "numeric"]
+       ],
+       "rows": [
+        ["HEK", "Compound A", {"f": "6.582500000000001"}, {"f": "nan"}, {"f": "-4.841160873067642"}, {"f": "inf"}, {"f": "0.07422056990050088"}, "NO DIFFERENCE DETECTED", {"f": "18.00616087306764"}],
+        ["HEK", "Compound B", {"f": "22.25666666666667"}, {"f": "nan"}, {"f": "5.598365318665291"}, {"f": "inf"}, {"f": "0.002569656037042633"}, "DIFFERENT FROM CONTROL", {"f": "38.91496801466805"}],
+        ["HEK", "Compound C", {"f": "18.48416666666667"}, {"f": "nan"}, {"f": "10.82486871532823"}, {"f": "inf"}, {"f": "2.830100160819537e-05"}, "DIFFERENT FROM CONTROL", {"f": "26.1434646180051"}],
+        ["CHO", "Compound A", {"f": "53.415"}, {"f": "nan"}, {"f": "-42.48769040641407"}, {"f": "inf"}, {"f": "0.05106595311158557"}, "NO DIFFERENCE DETECTED", {"f": "149.3176904064141"}],
+        ["CHO", "Compound B", {"f": "3.079166666666664"}, {"f": "nan"}, {"f": "-11.1180255150028"}, {"f": "inf"}, {"f": "0.2771212183644531"}, "NO DIFFERENCE DETECTED", {"f": "17.27635884833613"}],
+        ["CHO", "Compound C", {"f": "1.905000000000001"}, {"f": "nan"}, {"f": "-0.1761733543645381"}, {"f": "inf"}, {"f": "0.04015973288776539"}, "NO DIFFERENCE DETECTED", {"f": "3.98617335436454"}]
+       ]
+      },
+      {
+       "name": "classification_by_family",
+       "columns": [
+        ["treatment", "string"],
+        ["CHO", "string"],
+        ["HEK", "string"]
+       ],
+       "rows": [
+        ["Compound A", "NO DIFFERENCE DETECTED", "NO DIFFERENCE DETECTED"],
+        ["Compound B", "NO DIFFERENCE DETECTED", "DIFFERENT FROM CONTROL"],
+        ["Compound C", "NO DIFFERENCE DETECTED", "DIFFERENT FROM CONTROL"]
+       ]
+      },
+      {
+       "name": "label_consistency",
+       "columns": [
+        ["label_a", "string"],
+        ["in_a", "string"],
+        ["label_b", "string"],
+        ["in_b", "string"],
+        ["similarity", "numeric"],
+        ["kind", "string"],
+        ["resolved_by_label_map", "bool"]
+       ],
+       "rows": [
+        ["Compound B", "plan, s1_data.xlsx [HEK]", "Compund B", "s1_data.xlsx [CHO]", {"f": "0.9473684210526315"}, "similar spelling", true]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
