@@ -5,10 +5,16 @@ name, a sheet, a column, a value, a warning or the interpretation text makes
 them fail. They never write reference files; tests/golden/regenerate.py does.
 """
 
+import ast
+import json
+import math
+import re
 import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
 import pytest
 
 from vsctrl import diagnostics, families
@@ -18,6 +24,7 @@ from vsctrl.rng import Streams
 
 REPO = Path(__file__).resolve().parents[1]
 DEMO_PLAN = REPO / "examples" / "plan_demo.yaml"
+GOLDEN = REPO / "tests" / "golden"
 
 
 # ---------------------------------------------------------------------------
@@ -87,17 +94,42 @@ class Recorder:
         mp.setattr(diagnostics, "gaps", gaps_)
 
 
+def demo_plan(case: str, tmp: Path) -> Path:
+    """The plan for one demo case.
+
+    long: examples/plan_demo.yaml as it is.
+    wide: the wide file carries no blocks, and plan_demo.yaml declares
+    block.variable = "plate", which validation rejects for wide data. The wide
+    case therefore uses a copy of plan_demo.yaml whose only change is
+    block.variable: null (wide_rows_are_sessions stays at its default,
+    "unknown", so co-location by spreadsheet row runs with its caveat).
+    """
+    if case == "long":
+        return DEMO_PLAN
+    text = DEMO_PLAN.read_text(encoding="utf-8")
+    old = 'block:\n  variable: "plate"\n'
+    assert text.count(old) == 1, "plan_demo.yaml changed: update demo_plan()"
+    p = tmp / "plan_demo_wide.yaml"
+    p.write_text(text.replace(old, "block:\n  variable: null\n"), encoding="utf-8")
+    return p
+
+
+def run_demo(case: str, tmp: Path) -> dict:
+    """Generate the demo data into tmp and run the case with all sensitivities."""
+    data = make_demo_data(tmp / "data")
+    runs = analyze_all_sensitivities(demo_plan(case, tmp), data / f"demo_data_{case}.xlsx", tmp / "runs")
+    return {"case": case, "tmp": tmp, "data": data / f"demo_data_{case}.xlsx", "runs": runs}
+
+
 @pytest.fixture(scope="module")
 def demo_long(tmp_path_factory):
     """The long demo (blocks, one excluded row, δ = 10) with all sensitivities,
     run once with the stream recorder installed."""
-    tmp = tmp_path_factory.mktemp("demo_long")
-    data = make_demo_data(tmp / "data")
     rec = Recorder()
     with pytest.MonkeyPatch.context() as mp:
         rec.install(mp)
-        runs = analyze_all_sensitivities(DEMO_PLAN, data / "demo_data_long.xlsx", tmp / "runs")
-    return {"tmp": tmp, "data": data, "runs": runs, "recorder": rec}
+        demo = run_demo("long", tmp_path_factory.mktemp("demo_long"))
+    return {**demo, "recorder": rec}
 
 
 # ---------------------------------------------------------------------------
@@ -147,3 +179,224 @@ def test_cli_to_plan_keys_exist():
     leaves = set(_leaf_paths(DEFAULT_PLAN))
     missing = {opt: key for opt, key in CLI_TO_PLAN.items() if key not in leaves}
     assert not missing, f"CLI_TO_PLAN values that are not plan keys: {missing}"
+
+
+# ---------------------------------------------------------------------------
+# 3. Golden snapshots: normalising a run folder to JSON
+# ---------------------------------------------------------------------------
+MASK = "<masked>"
+# Manifest fields that change from one run or machine to the next.
+VOLATILE_MANIFEST = ("created", "vsctrl_version", "vsctrl_git_commit",
+                     "python", "numpy", "scipy", "pandas", "matplotlib")
+PATH_MANIFEST = ("plan_file",)        # plus data_files[].path
+
+
+def encode(v):
+    """One cell as JSON. Floats are stored as {"f": repr} so that NaN and ±inf
+    survive and the comparison can apply a float tolerance."""
+    if v is None:
+        return {"f": "nan"}
+    if isinstance(v, (bool, np.bool_)):
+        return bool(v)
+    if isinstance(v, (int, np.integer)):
+        return int(v)
+    if isinstance(v, (float, np.floating)):
+        return {"f": repr(float(v))}
+    if isinstance(v, str):
+        return v
+    if isinstance(v, (pd.Timestamp, np.datetime64)):
+        return {"datetime": pd.Timestamp(v).isoformat()}
+    raise TypeError(f"Cannot encode {type(v).__name__}: {v!r}")
+
+
+def read_workbook(path: Path) -> list:
+    """Every sheet: name, column names and dtypes in order, values row by row,
+    as pandas reads them back (this is what scripts outside the repo see)."""
+    sheets = pd.read_excel(path, sheet_name=None, keep_default_na=False, na_values=[""])
+    out = []
+    for name, df in sheets.items():
+        out.append({"name": name,
+                    "columns": [[encode(c), str(t)] for c, t in df.dtypes.items()],
+                    "rows": [[encode(v) for v in row] for row in df.to_numpy(dtype=object)]})
+    return out
+
+
+def _mask_data_files(files, mask_sha: bool):
+    return [{**f, "path": MASK, **({"sha256": MASK} if mask_sha else {})} for f in files]
+
+
+def mask_run_sheet(sheet: dict, mask_data_sha: bool) -> None:
+    """The 'run' sheet repeats the manifest as field/value rows: mask the same fields."""
+    cols = [c for c, _ in sheet["columns"]]
+    fi, vi = cols.index("field"), cols.index("value")
+    for row in sheet["rows"]:
+        if row[fi] in VOLATILE_MANIFEST + PATH_MANIFEST:
+            row[vi] = MASK
+        elif row[fi] == "data_files":
+            row[vi] = str(_mask_data_files(ast.literal_eval(row[vi]), mask_data_sha))
+
+
+def mask_manifest(m: dict, mask_data_sha: bool) -> dict:
+    out = {k: (MASK if k in VOLATILE_MANIFEST + PATH_MANIFEST else v) for k, v in m.items()}
+    out["data_files"] = _mask_data_files(m["data_files"], mask_data_sha)
+    return out
+
+
+def mask_text(line: str, manifest: dict, run_dir: Path, tmp: Path | None) -> str:
+    """Mask volatile values in interpretation.txt: tmp paths, run folder name,
+    timestamp, versions and git commit."""
+    if tmp is not None:
+        line = line.replace(str(tmp), "<tmp>")
+    line = line.replace(run_dir.name, "<run_dir>")
+    for k in VOLATILE_MANIFEST:
+        v = manifest.get(k)
+        if v:
+            line = re.sub(rf"(?<![\w.]){re.escape(str(v))}(?![\w.])", f"<{k}>", line)
+    return line
+
+
+def normalise_run_dir(run_dir: Path, mask_data_sha: bool, tmp: Path | None = None) -> dict:
+    """A run folder as a JSON-able document (workbooks, manifest, interpretation, figures)."""
+    manifest = json.loads((run_dir / "run_manifest.json").read_text(encoding="utf-8"))
+    workbooks = []
+    for p in sorted(run_dir.rglob("*.xlsx")):
+        sheets = read_workbook(p)
+        for s in sheets:
+            if s["name"] == "run":
+                mask_run_sheet(s, mask_data_sha)
+        workbooks.append({"file": p.relative_to(run_dir).as_posix(), "sheets": sheets})
+    lines = (run_dir / "interpretation.txt").read_text(encoding="utf-8").split("\n")
+    return {
+        "manifest": mask_manifest(manifest, mask_data_sha),
+        "figures": sorted(p.relative_to(run_dir).as_posix() for p in run_dir.rglob("*.png")),
+        "interpretation": [mask_text(l, manifest, run_dir, tmp) for l in lines],
+        "workbooks": workbooks,
+    }
+
+
+def demo_snapshot(demo: dict) -> dict:
+    """Golden document of one demo case. The demo xlsx files are not
+    byte-reproducible (openpyxl stores the creation time), so their SHA-256s
+    are masked; their content is frozen under input_data instead."""
+    runs = []
+    for r in demo["runs"]:
+        runs.append({"label": r["spec"].label,
+                     "family_warnings": [{"family": fr.name, "warnings": list(fr.warnings)}
+                                         for fr in r["results"]],
+                     **normalise_run_dir(r["run_dir"], mask_data_sha=True, tmp=demo["tmp"])})
+    doc = {"case": demo["case"], "input_data": read_workbook(demo["data"]), "runs": runs}
+    return json.loads(json.dumps(doc))      # plain JSON types, as when read from the file
+
+
+# ---------------------------------------------------------------------------
+# Comparison
+# ---------------------------------------------------------------------------
+RTOL, ATOL = 1e-10, 1e-12
+
+
+def _float_close(e: float, g: float, rtol: float) -> bool:
+    if math.isnan(e) or math.isnan(g):
+        return math.isnan(e) and math.isnan(g)
+    if math.isinf(e) or math.isinf(g):
+        return e == g
+    return abs(e - g) <= ATOL + rtol * abs(e)
+
+
+def _is_float(x) -> bool:
+    return isinstance(x, dict) and set(x) == {"f"}
+
+
+def compare(exp, got, where="", out=None, col_rtol=None):
+    """Mismatches between two documents. Strings, ints, bools, keys and order
+    must be identical; floats ({"f": repr}) agree within RTOL/ATOL, NaN equals
+    NaN and ±inf must match exactly. col_rtol: {(sheet, column): rtol} for
+    explicitly declared exceptions, applied only inside that sheet's column."""
+    out = [] if out is None else out
+    col_rtol = col_rtol or {}
+    if _is_float(exp):
+        if not _is_float(got):
+            out.append(f"{where}: expected float {exp['f']}, got {got!r}")
+        elif not _float_close(float(exp["f"]), float(got["f"]), RTOL):
+            out.append(f"{where}: expected {exp['f']}, got {got['f']}")
+    elif isinstance(exp, dict) and set(exp) == {"name", "columns", "rows"}:
+        compare_sheet(exp, got, where, out, col_rtol)
+    elif isinstance(exp, dict):
+        if not isinstance(got, dict) or list(exp) != list(got):
+            out.append(f"{where}: keys {list(exp)} != {list(got) if isinstance(got, dict) else got!r}")
+        else:
+            for k in exp:
+                compare(exp[k], got[k], f"{where}.{k}", out, col_rtol)
+    elif isinstance(exp, list):
+        if not isinstance(got, list) or len(exp) != len(got):
+            out.append(f"{where}: expected list of {len(exp)}, got "
+                       f"{len(got) if isinstance(got, list) else type(got).__name__}")
+            if isinstance(got, list):
+                for i, (e, g) in enumerate(zip(exp, got)):
+                    if e != g:
+                        out.append(f"{where}[{i}]: first difference: expected {e!r}, got {g!r}")
+                        break
+        else:
+            for i, (e, g) in enumerate(zip(exp, got)):
+                compare(e, g, f"{where}[{i}]", out, col_rtol)
+    elif type(exp) is not type(got) or exp != got:
+        out.append(f"{where}: expected {exp!r}, got {got!r}")
+    return out
+
+
+def compare_sheet(exp, got, where, out, col_rtol):
+    where = f"{where}[sheet {exp['name']!r}]"
+    if not isinstance(got, dict) or got.get("name") != exp["name"]:
+        out.append(f"{where}: got sheet {got.get('name') if isinstance(got, dict) else got!r}")
+        return
+    if got["columns"] != exp["columns"]:
+        out.append(f"{where}: columns/dtypes expected {exp['columns']}, got {got['columns']}")
+        return
+    if len(got["rows"]) != len(exp["rows"]):
+        out.append(f"{where}: expected {len(exp['rows'])} rows, got {len(got['rows'])}")
+        return
+    cols = [c for c, _ in exp["columns"]]
+    for i, (er, gr) in enumerate(zip(exp["rows"], got["rows"])):
+        for c, e, g in zip(cols, er, gr):
+            rtol = col_rtol.get((exp["name"], c), RTOL)
+            w = f"{where}[row {i}][{c!r}]"
+            if _is_float(e) and _is_float(g):
+                if not _float_close(float(e["f"]), float(g["f"]), rtol):
+                    out.append(f"{w}: expected {e['f']}, got {g['f']}")
+            else:
+                compare(e, g, w, out)
+
+
+def assert_same(exp, got, col_rtol=None):
+    bad = compare(exp, got, col_rtol=col_rtol)
+    assert not bad, f"{len(bad)} difference(s) from the golden reference:\n  " + "\n  ".join(bad[:40])
+
+
+def dumps(obj, ind=0, row=False) -> str:
+    """JSON for readable diffs: one table row per line (a list of scalars inside
+    a list), every other list element and dict entry on its own line."""
+    def scalar(x):
+        return not isinstance(x, (dict, list)) or (isinstance(x, dict) and set(x) in ({"f"}, {"datetime"}))
+
+    if scalar(obj) or not obj or (row and isinstance(obj, list) and all(scalar(x) for x in obj)):
+        return json.dumps(obj, ensure_ascii=False)
+    pad = " " * (ind + 1)
+    if isinstance(obj, dict):
+        body = ",\n".join(f"{pad}{json.dumps(k, ensure_ascii=False)}: {dumps(v, ind + 1)}"
+                          for k, v in obj.items())
+        return "{\n" + body + "\n" + " " * ind + "}"
+    body = ",\n".join(pad + dumps(v, ind + 1, row=True) for v in obj)
+    return "[\n" + body + "\n" + " " * ind + "]"
+
+
+@pytest.fixture(scope="module")
+def demo_wide(tmp_path_factory):
+    return run_demo("wide", tmp_path_factory.mktemp("demo_wide"))
+
+
+@pytest.mark.parametrize("case", ["long", "wide"])
+def test_golden_demo(case, request):
+    ref = GOLDEN / f"demo_{case}.json"
+    assert ref.is_file(), f"{ref} missing: write it with tests/golden/regenerate.py"
+    expected = json.loads(ref.read_text(encoding="utf-8"))
+    got = demo_snapshot(request.getfixturevalue(f"demo_{case}"))
+    assert_same(expected, got)

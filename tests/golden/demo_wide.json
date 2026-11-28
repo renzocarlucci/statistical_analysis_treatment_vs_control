@@ -1,0 +1,1097 @@
+{
+ "case": "wide",
+ "input_data": [
+  {
+   "name": "Sheet1",
+   "columns": [
+    ["DMSO", "float64"],
+    ["Compound A", "float64"],
+    ["Compound B", "float64"],
+    ["Compound C", "float64"],
+    ["Compound D", "float64"]
+   ],
+   "rows": [
+    [{"f": "95.58"}, {"f": "93.76"}, {"f": "81.15"}, {"f": "51.06"}, {"f": "89.63"}],
+    [{"f": "98.04"}, {"f": "93.92"}, {"f": "79.92"}, {"f": "50.8"}, {"f": "85.76"}],
+    [{"f": "99.35"}, {"f": "98.44"}, {"f": "78.1"}, {"f": "53.17"}, {"f": "96.17"}],
+    [{"f": "103.16"}, {"f": "93.46"}, {"f": "84.9"}, {"f": "54.18"}, {"f": "102.09"}],
+    [{"f": "89.56"}, {"f": "85.49"}, {"f": "65.4"}, {"f": "57.42"}, {"f": "87.84"}],
+    [{"f": "97.81"}, {"f": "91.11"}, {"f": "80.52"}, {"f": "61.07"}, {"f": "100.55"}],
+    [{"f": "103.51"}, {"f": "105.61"}, {"f": "86.81"}, {"f": "50.67"}, {"f": "101.18"}],
+    [{"f": "103.75"}, {"f": "107.09"}, {"f": "81.82"}, {"f": "77.91"}, {"f": "92.34"}],
+    [{"f": "111.29"}, {"f": "110.79"}, {"f": "92.26"}, {"f": "49.59"}, {"f": "94.44"}],
+    [{"f": "99.29"}, {"f": "113.16"}, {"f": "87.52"}, {"f": "69.49"}, {"f": "86.27"}],
+    [{"f": "97.67"}, {"f": "101.98"}, {"f": "72.92"}, {"f": "42.21"}, {"f": "97.3"}],
+    [{"f": "99.97"}, {"f": "94.61"}, {"f": "72.81"}, {"f": "36.66"}, {"f": "nan"}]
+   ]
+  }
+ ],
+ "runs": [
+  {
+   "label": "PRIMARY",
+   "family_warnings": [
+    {
+     "family": null,
+     "warnings": [
+      "The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Compound D. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 4.43 > 4.)",
+      "Holm declares significant but the two-sided Bonferroni simultaneous interval does not exclude 0 for: Compound D. A consequence of Holm being more powerful; pre-specify max-t for decisions and bounds that always agree.",
+      "1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
+      "No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified."
+     ]
+    }
+   ],
+   "manifest": {
+    "run_label": "PRIMARY",
+    "run_kind": "primary",
+    "created": "<masked>",
+    "plan_file": "<masked>",
+    "plan_sha256": "0e67dc3aa3cf764d111c901095be63cc8e1e2da0bff66fb92925eda5f0c99a87",
+    "plan_date_written": "2026-11-01",
+    "plan_data_seen": false,
+    "plan_data_seen_details": "",
+    "overrides": {},
+    "override_reason": null,
+    "sensitivity_name": null,
+    "data_files": [
+     {
+      "path": "<masked>",
+      "family": null,
+      "sha256": "<masked>"
+     }
+    ],
+    "data_format": "wide",
+    "data_cleaning_label_map": {},
+    "families": [],
+    "control": "DMSO",
+    "method": "welch",
+    "adjustment": "holm",
+    "direction": "two-sided",
+    "alpha_per_family": 0.05,
+    "delta": 10,
+    "seed": 2026,
+    "random_streams": "independent per component (SeedSequence(seed, crc32(name)))",
+    "vsctrl_version": "<masked>",
+    "vsctrl_git_commit": "<masked>",
+    "python": "<masked>",
+    "numpy": "<masked>",
+    "scipy": "<masked>",
+    "pandas": "<masked>",
+    "matplotlib": "<masked>"
+   },
+   "figures": [
+    "results_estimates.png",
+    "results_precision.png",
+    "results_qq_calibrated.png",
+    "results_raw_data.png",
+    "results_residuals.png"
+   ],
+   "interpretation": [
+    "vsctrl <vsctrl_version> | PRIMARY",
+    "Created <created> | plan SHA-256 0e67dc3aa3cf764d111c901095be63cc8e1e2da0bff66fb92925eda5f0c99a87 | written 2026-11-01 | data seen before plan: False",
+    "",
+    "==============================================================================",
+    "",
+    "Welch t + holm vs 'DMSO' | α = 0.05 | two-sided | δ = 10",
+    "",
+    "- Compound A: Δ = -0.797 [95% individual -6.89, 5.3; simultaneous -8.84, 7.24], adjusted p = 0.787 -> NEGLIGIBLE (equivalence within δ). At family level, |Δ| ≤ 8.84.",
+    "- Compound B: Δ = -19.6 [95% individual -25, -14.1; simultaneous -26.8, -12.4], adjusted p = 1.02e-06 -> RELEVANT (effect > δ). At family level, |Δ| ≤ 26.8.",
+    "- Compound C: Δ = -45.4 [95% individual -52.9, -37.9; simultaneous -55.4, -35.4], adjusted p = 4.09e-09 -> RELEVANT (effect > δ). At family level, |Δ| ≤ 55.4.",
+    "- Compound D: Δ = -5.95 [95% individual -10.9, -1.01; simultaneous -12.5, 0.556], adjusted p = 0.0416 -> DIFFERENT; RELEVANCE NOT ESTABLISHED. At family level, |Δ| ≤ 12.5.",
+    "",
+    "",
+    "WARNINGS",
+    " - The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Compound D. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 4.43 > 4.)",
+    " - Holm declares significant but the two-sided Bonferroni simultaneous interval does not exclude 0 for: Compound D. A consequence of Holm being more powerful; pre-specify max-t for decisions and bounds that always agree.",
+    " - 1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
+    " - No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified.",
+    "",
+    "CHECKLIST BEFORE REPORTING",
+    " [ ] What is one n? Independent units, or measurements within the same day/batch?",
+    " [ ] Does every treatment share blocks with the control? (design table)",
+    " [ ] Were method, family, δ, direction and exclusions fixed BEFORE seeing the data? (run label)",
+    " [ ] Is δ justified by biology/pharmacology (not by assay noise)?",
+    " [ ] Do exclusions follow documented technical criteria only (never robust z)?",
+    " [ ] Is the conclusion stable across: sensitivity without flagged values, method",
+    "     concordance and (if blocks exist) the within-block analysis?",
+    " [ ] Any group at ceiling/floor? -> not gradable at this concentration.",
+    " [ ] Any group whose mean is not a meaningful summary (gaps)? -> report its values.",
+    " [ ] Nulls reported as 'no effect larger than X', never as 'inactive'.",
+    " [ ] No claim of potency, potency ranking or potency-ratio selectivity from one concentration.",
+    " [ ] Measurement protocol reported (it defines the estimand).",
+    ""
+   ],
+   "workbooks": [
+    {
+     "file": "results_results.xlsx",
+     "sheets": [
+      {
+       "name": "README",
+       "columns": [
+        ["sheet", "str"],
+        ["content", "str"],
+        ["how_to_read", "str"]
+       ],
+       "rows": [
+        ["run", "Run label, plan hash and date, data hashes, overrides, versions, seed.", "Paste into the analysis record. Only a PRIMARY run is the pre-specified result; 'PLAN WRITTEN AFTER DATA WERE SEEN' cannot be called pre-specified; SENSITIVITY runs are never primary."],
+        ["plan_vs_run", "Every plan field that differs in this run.", "Empty for a primary run."],
+        ["comparisons", "PRIMARY analysis of this run.", "difference = Δ in response units. ci_ind_*: individual; ci_sim_*: simultaneous (family). Bounds have the same sidedness as the test (an infinite bound = one-sided). p_adj: H0 Δ = 0. p_delta_adj: H0 effect ≤ δ. eq_lower/eq_upper: one-sided simultaneous bounds used for negligibility (TOST). max_compatible_effect: 'no effect larger than X' at family level. classification: see guide."],
+        ["concordance", "Conclusion for H0: Δ = 0 with Welch, Brunner–Munzel and Dunnett.", "Sensitivity. Methods invalid for these data are shown but not counted. NEVER choose the method by significance."],
+        ["sens_flagged", "Primary repeated without robust-z flagged values.", "conclusion_changes = TRUE -> fragile result. Do not report the version without them unless a technical cause is documented."],
+        ["sens_excluded", "Primary repeated including technically excluded rows.", "Shows the influence of the exclusions."],
+        ["block_table / block_summary / block_global", "Design group × block, ICC, design effect.", "Empty control cells or groups without shared blocks = confounding. Design effect > 1.5 = per-measurement analysis anticonservative."],
+        ["within_block_contrasts", "Block as experimental unit: treatment − control within each block, t across blocks, Holm.", "If it differs from the primary, the conclusion depends on assuming independence."],
+        ["gaps", "Largest gap per group: calibrated statistic and 'gap ≥ relevant gap'.", "A flag means the mean may not summarize the group. Never a reason to exclude."],
+        ["colocation", "Flagged values per block (or spreadsheet row).", "Several flags in one session point to a common technical cause. Rows are meaningful only if they are sessions."],
+        ["omnibus", "ANOVA of the same type.", "Informative; gates nothing."],
+        ["variances / variances_global", "Brown–Forsythe and variance ratios.", "Read the ratios; a non-significant test does not mean equal variances at small n."],
+        ["mean_variance", "SD vs mean.", "For planning a transformation of the next study only."],
+        ["normality / normality_global", "Shapiro: classical and calibrated p; Q–Q band counts.", "Use the calibrated p and the simultaneous envelope; ~5 % of points outside the pointwise band is expected."],
+        ["outliers", "Values with |robust z| > threshold.", "An alert, not a test."],
+        ["range", "Proximity to bounds and values beyond them.", "Ceiling/floor = cannot be graded at this concentration."],
+        ["precision", "Prospective MDE by n, same sidedness and adjustment as the plan.", "Plan with sd_type = cons. For the NEXT experiment, not post hoc power."],
+        ["descriptives", "Mean, SD, 95 % CI of the mean, median, MAD.", {"f": "nan"}],
+        ["warnings", "Everything that needs attention before reporting.", "Always read."]
+       ]
+      },
+      {
+       "name": "run",
+       "columns": [
+        ["field", "str"],
+        ["value", "str"]
+       ],
+       "rows": [
+        ["run_label", "PRIMARY"],
+        ["run_kind", "primary"],
+        ["created", "<masked>"],
+        ["plan_file", "<masked>"],
+        ["plan_sha256", "0e67dc3aa3cf764d111c901095be63cc8e1e2da0bff66fb92925eda5f0c99a87"],
+        ["plan_date_written", "2026-11-01"],
+        ["plan_data_seen", "False"],
+        ["plan_data_seen_details", {"f": "nan"}],
+        ["overrides", "{}"],
+        ["override_reason", "NA"],
+        ["sensitivity_name", "NA"],
+        ["data_files", "[{'path': '<masked>', 'family': None, 'sha256': '<masked>'}]"],
+        ["data_format", "wide"],
+        ["data_cleaning_label_map", "{}"],
+        ["families", "[]"],
+        ["control", "DMSO"],
+        ["method", "welch"],
+        ["adjustment", "holm"],
+        ["direction", "two-sided"],
+        ["alpha_per_family", "0.05"],
+        ["delta", "10"],
+        ["seed", "2026"],
+        ["random_streams", "independent per component (SeedSequence(seed, crc32(name)))"],
+        ["vsctrl_version", "<masked>"],
+        ["vsctrl_git_commit", "<masked>"],
+        ["python", "<masked>"],
+        ["numpy", "<masked>"],
+        ["scipy", "<masked>"],
+        ["pandas", "<masked>"],
+        ["matplotlib", "<masked>"]
+       ]
+      },
+      {
+       "name": "plan_vs_run",
+       "columns": [
+        ["field", "object"],
+        ["plan", "object"],
+        ["run", "object"]
+       ],
+       "rows": []
+      },
+      {
+       "name": "comparisons",
+       "columns": [
+        ["treatment", "str"],
+        ["n_trt", "int64"],
+        ["n_ctrl", "int64"],
+        ["mean_trt", "float64"],
+        ["mean_ctrl", "float64"],
+        ["difference", "float64"],
+        ["se", "float64"],
+        ["df", "float64"],
+        ["t", "float64"],
+        ["p_raw", "float64"],
+        ["ci_ind_lower", "float64"],
+        ["ci_ind_upper", "float64"],
+        ["p_delta_raw", "float64"],
+        ["p_adj", "float64"],
+        ["p_delta_adj", "float64"],
+        ["ci_sim_lower", "float64"],
+        ["ci_sim_upper", "float64"],
+        ["eq_lower", "float64"],
+        ["eq_upper", "float64"],
+        ["sidedness", "str"],
+        ["significant", "bool"],
+        ["max_compatible_effect", "float64"],
+        ["classification", "str"]
+       ],
+       "rows": [
+        ["Compound A", 12, 12, {"f": "99.1183333333333"}, {"f": "99.915"}, {"f": "-0.7966666666667095"}, {"f": "2.903688180660081"}, {"f": "18.32496116130513"}, {"f": "-0.2743637116316006"}, {"f": "0.7868741643230458"}, {"f": "-6.88934408543704"}, {"f": "5.296010752103621"}, {"f": "1.0"}, {"f": "0.7868741643230458"}, {"f": "1.0"}, {"f": "-8.837382374175245"}, {"f": "7.244049040841826"}, {"f": "-7.884853140614029"}, {"f": "6.29151980728061"}, "two-sided", false, {"f": "8.837382374175245"}, "NEGLIGIBLE (equivalence within δ)"],
+        ["Compound B", 12, 12, {"f": "80.34416666666665"}, {"f": "99.915"}, {"f": "-19.57083333333335"}, {"f": "2.620716695385968"}, {"f": "19.9315340697819"}, {"f": "-7.467740930482776"}, {"f": "3.393196270564989e-07"}, {"f": "-25.038756652937"}, {"f": "-14.10291001372971"}, {"f": "0.001591855113001933"}, {"f": "1.017958881169497e-06"}, {"f": "0.0047755653390058"}, {"f": "-26.76548630073466"}, {"f": "-12.37618036593205"}, {"f": "-25.922894690931"}, {"f": "-13.21877197573571"}, "two-sided", true, {"f": "26.76548630073466"}, "RELEVANT (effect > δ)"],
+        ["Compound C", 12, 12, {"f": "54.51916666666667"}, {"f": "99.915"}, {"f": "-45.39583333333334"}, {"f": "3.553877941308222"}, {"f": "15.72946019229034"}, {"f": "-12.77360508240264"}, {"f": "1.023531475113832e-09"}, {"f": "-52.94026302333315"}, {"f": "-37.85140364333352"}, {"f": "3.404193409270429e-08"}, {"f": "4.094125900455328e-09"}, {"f": "1.361677363708172e-07"}, {"f": "-55.41458459764522"}, {"f": "-35.37708206902145"}, {"f": "-54.19965774532863"}, {"f": "-36.59200892133804"}, "two-sided", true, {"f": "55.41458459764522"}, "RELEVANT (effect > δ)"],
+        ["Compound D", 11, 12, {"f": "93.96090909090908"}, {"f": "99.915"}, {"f": "-5.954090909090922"}, {"f": "2.372542507028779"}, {"f": "20.0238803362242"}, {"f": "-2.509582395869251"}, {"f": "0.02079189585022576"}, {"f": "-10.90274951000517"}, {"f": "-1.005432308176675"}, {"f": "1.0"}, {"f": "0.04158379170045151"}, {"f": "1.0"}, {"f": "-12.46448019332231"}, {"f": "0.5562983751404662"}, {"f": "-11.70248510312583"}, {"f": "-0.2056967150560194"}, "two-sided", true, {"f": "12.46448019332231"}, "DIFFERENT; RELEVANCE NOT ESTABLISHED"]
+       ]
+      },
+      {
+       "name": "concordance",
+       "columns": [
+        ["treatment", "str"],
+        ["p_adj_welch", "float64"],
+        ["significant_welch", "bool"],
+        ["p_adj_brunner_munzel", "float64"],
+        ["significant_brunner_munzel", "bool"],
+        ["p_adj_dunnett", "float64"],
+        ["significant_dunnett", "bool"],
+        ["concordant", "bool"],
+        ["note_dunnett", "str"]
+       ],
+       "rows": [
+        ["Compound A", {"f": "0.7868741643230458"}, false, {"f": "0.6311036889631104"}, false, {"f": "0.9975134228633724"}, false, true, "not counted: variance ratio max/min = 4.43 > 4"],
+        ["Compound B", {"f": "1.017958881169497e-06"}, true, {"f": "3.999960000399996e-05"}, true, {"f": "8.691606364630289e-07"}, true, true, "not counted: variance ratio max/min = 4.43 > 4"],
+        ["Compound C", {"f": "4.094125900455328e-09"}, true, {"f": "3.999960000399996e-05"}, true, {"f": "0.0"}, true, true, "not counted: variance ratio max/min = 4.43 > 4"],
+        ["Compound D", {"f": "0.04158379170045151"}, true, {"f": "0.05521944780552195"}, false, {"f": "0.2333550254520701"}, false, false, "not counted: variance ratio max/min = 4.43 > 4"]
+       ]
+      },
+      {
+       "name": "sens_flagged",
+       "columns": [
+        ["treatment", "str"],
+        ["removed_trt", "int64"],
+        ["removed_ctrl", "int64"],
+        ["difference_primary", "float64"],
+        ["difference_sensitivity", "float64"],
+        ["p_adj_primary", "float64"],
+        ["p_adj_sensitivity", "float64"],
+        ["class_primary", "str"],
+        ["class_sensitivity", "str"],
+        ["conclusion_changes", "bool"]
+       ],
+       "rows": [
+        ["Compound A", 0, 0, {"f": "-0.7966666666667095"}, {"f": "-0.7966666666667095"}, {"f": "0.7868741643230458"}, {"f": "0.7868741643230458"}, "NEGLIGIBLE (equivalence within δ)", "NEGLIGIBLE (equivalence within δ)", false],
+        ["Compound B", 0, 0, {"f": "-19.57083333333335"}, {"f": "-19.57083333333335"}, {"f": "1.017958881169497e-06"}, {"f": "1.017958881169497e-06"}, "RELEVANT (effect > δ)", "RELEVANT (effect > δ)", false],
+        ["Compound C", 1, 0, {"f": "-45.39583333333334"}, {"f": "-47.52227272727274"}, {"f": "4.094125900455328e-09"}, {"f": "1.408944833849309e-10"}, "RELEVANT (effect > δ)", "RELEVANT (effect > δ)", false],
+        ["Compound D", 0, 0, {"f": "-5.954090909090922"}, {"f": "-5.954090909090922"}, {"f": "0.04158379170045151"}, {"f": "0.04158379170045151"}, "DIFFERENT; RELEVANCE NOT ESTABLISHED", "DIFFERENT; RELEVANCE NOT ESTABLISHED", false]
+       ]
+      },
+      {
+       "name": "omnibus",
+       "columns": [
+        ["test", "str"],
+        ["statistic", "float64"],
+        ["df1", "int64"],
+        ["df2", "float64"],
+        ["p", "float64"]
+       ],
+       "rows": [
+        ["Welch ANOVA", {"f": "46.91995319654355"}, 4, {"f": "26.65496431666495"}, {"f": "1.089469959963322e-11"}]
+       ]
+      },
+      {
+       "name": "variances",
+       "columns": [
+        ["group", "str"],
+        ["n", "int64"],
+        ["variance", "float64"],
+        ["sd", "float64"],
+        ["variance_ratio_vs_control", "float64"],
+        ["bf_vs_control_F", "float64"],
+        ["bf_vs_control_p", "float64"]
+       ],
+       "rows": [
+        ["DMSO", 12, {"f": "27.9336090909091"}, {"f": "5.285225547780255"}, {"f": "1.0"}, {"f": "nan"}, {"f": "nan"}],
+        ["Compound A", 12, {"f": "73.24325151515154"}, {"f": "8.558227124536456"}, {"f": "2.622047558436991"}, {"f": "3.570736652019617"}, {"f": "0.07205625262106108"}],
+        ["Compound B", 12, {"f": "54.48426287878786"}, {"f": "7.381345600822919"}, {"f": "1.950491349022264"}, {"f": "1.055661504988914"}, {"f": "0.3153716436032468"}],
+        ["Compound C", 12, {"f": "123.6269719696969"}, {"f": "11.11876665685979"}, {"f": "4.425742895139567"}, {"f": "2.527196962252487"}, {"f": "0.126167590388826"}],
+        ["Compound D", 11, {"f": "36.31272909090909"}, {"f": "6.026004405151816"}, {"f": "1.299965535163408"}, {"f": "1.044117478991888"}, {"f": "0.3184937042496212"}]
+       ]
+      },
+      {
+       "name": "variances_global",
+       "columns": [
+        ["bf_global_F", "float64"],
+        ["bf_global_p", "float64"],
+        ["variance_ratio_max_min", "float64"]
+       ],
+       "rows": [
+        [{"f": "1.154670832429093"}, {"f": "0.3410665493224248"}, {"f": "4.425742895139567"}]
+       ]
+      },
+      {
+       "name": "mean_variance",
+       "columns": [
+        ["spearman_abs_mean_vs_sd", "float64"],
+        ["p_spearman", "float64"],
+        ["slope_log_sd_on_log_mean", "float64"],
+        ["note", "str"]
+       ],
+       "rows": [
+        [{"f": "-0.7"}, {"f": "0.1881204043741873"}, {"f": "-0.9012174648904434"}, "Descriptive only. A transformation must be pre-specified."]
+       ]
+      },
+      {
+       "name": "normality",
+       "columns": [
+        ["on", "str"],
+        ["n", "int64"],
+        ["W", "float64"],
+        ["p_classical", "float64"],
+        ["p_calibrated", "float64"]
+       ],
+       "rows": [
+        ["DMSO", 12, {"f": "0.9419464804263022"}, {"f": "0.5236933427582144"}, {"f": "nan"}],
+        ["Compound A", 12, {"f": "0.9477579086337331"}, {"f": "0.6044725782884601"}, {"f": "nan"}],
+        ["Compound B", 12, {"f": "0.9714404502069738"}, {"f": "0.9252925426358211"}, {"f": "nan"}],
+        ["Compound C", 12, {"f": "0.9422240056114817"}, {"f": "0.5274105647044826"}, {"f": "nan"}],
+        ["Compound D", 11, {"f": "0.9249312686092098"}, {"f": "0.3618726498772175"}, {"f": "nan"}],
+        ["STANDARDIZED RESIDUALS (pooled)", 59, {"f": "0.9891067440502811"}, {"f": "0.8764452876758781"}, {"f": "0.9125218695326168"}]
+       ]
+      },
+      {
+       "name": "normality_global",
+       "columns": [
+        ["W", "float64"],
+        ["p_classical", "float64"],
+        ["p_calibrated", "float64"],
+        ["frac_outside_pointwise_band", "int64"],
+        ["expected_frac_outside_pointwise_under_normality", "float64"],
+        ["n_outside_simultaneous_envelope", "int64"]
+       ],
+       "rows": [
+        [{"f": "0.9891067440502811"}, {"f": "0.8764452876758781"}, {"f": "0.9125218695326168"}, 0, {"f": "0.05"}, 0]
+       ]
+      },
+      {
+       "name": "gaps",
+       "columns": [
+        ["group", "str"],
+        ["n", "int64"],
+        ["largest_gap", "float64"],
+        ["split", "str"],
+        ["gap_between", "str"],
+        ["G", "float64"],
+        ["p_calibrated", "float64"],
+        ["pattern", "str"],
+        ["flag_calibrated", "bool"],
+        ["flag_gap_ge_relevant", "bool"]
+       ],
+       "rows": [
+        ["DMSO", 12, {"f": "7.540000000000006"}, "11|1", "103.8 → 111.3", {"f": "1.849972331718459"}, {"f": "0.2191952011997001"}, "isolated value", false, false],
+        ["Compound A", 12, {"f": "3.540000000000006"}, "7|5", "98.44 → 102", {"f": "0.8570596519946088"}, {"f": "0.9660084978755311"}, "two clusters", false, false],
+        ["Compound B", 12, {"f": "7.409999999999997"}, "1|11", "65.4 → 72.81", {"f": "1.242449037906745"}, {"f": "0.6460884778805299"}, "isolated value", false, false],
+        ["Compound C", 12, {"f": "8.419999999999995"}, "10|2", "61.07 → 69.49", {"f": "1.219232403533961"}, {"f": "0.6713321669582605"}, "two clusters", false, false],
+        ["Compound D", 11, {"f": "2.710000000000008"}, "4|7", "89.63 → 92.34", {"f": "0.8546563424439544"}, {"f": "0.9782554361409648"}, "two clusters", false, false]
+       ]
+      },
+      {
+       "name": "outliers",
+       "columns": [
+        ["group", "str"],
+        ["value", "float64"],
+        ["robust_z", "float64"],
+        ["group_median", "float64"],
+        ["source_row", "int64"]
+       ],
+       "rows": [
+        ["Compound C", {"f": "77.91"}, {"f": "4.444119412515964"}, {"f": "52.115"}, 9]
+       ]
+      },
+      {
+       "name": "range",
+       "columns": [
+        ["group", "str"],
+        ["median", "float64"],
+        ["frac_near_floor", "int64"],
+        ["frac_near_ceiling", "int64"],
+        ["frac_outside_bounds", "int64"],
+        ["n_beyond_tolerance", "int64"]
+       ],
+       "rows": [
+        ["DMSO", {"f": "99.32"}, 0, 0, 0, 0],
+        ["Compound A", {"f": "96.525"}, 0, 0, 0, 0],
+        ["Compound B", {"f": "80.83500000000001"}, 0, 0, 0, 0],
+        ["Compound C", {"f": "52.115"}, 0, 0, 0, 0],
+        ["Compound D", {"f": "94.44"}, 0, 0, 0, 0]
+       ]
+      },
+      {
+       "name": "precision",
+       "columns": [
+        ["treatment", "str"],
+        ["sd_type", "str"],
+        ["sd_trt", "float64"],
+        ["sd_ctrl", "float64"],
+        ["n_per_group", "int64"],
+        ["mde", "float64"],
+        ["sidedness", "str"],
+        ["adjustment", "str"],
+        ["true_effect_needed_to_show_gt_delta", "float64"]
+       ],
+       "rows": [
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 3, {"f": "36.59681579583163"}, "two-sided", "Holm first step (α/m)", {"f": "46.59681579583163"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 4, {"f": "24.70950829366294"}, "two-sided", "Holm first step (α/m)", {"f": "34.70950829366294"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 5, {"f": "19.78375239435528"}, "two-sided", "Holm first step (α/m)", {"f": "29.78375239435528"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 6, {"f": "16.97647689372927"}, "two-sided", "Holm first step (α/m)", {"f": "26.97647689372927"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 8, {"f": "13.75628252515272"}, "two-sided", "Holm first step (α/m)", {"f": "23.75628252515272"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 10, {"f": "11.8806518832426"}, "two-sided", "Holm first step (α/m)", {"f": "21.8806518832426"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 12, {"f": "10.61403941215976"}, "two-sided", "Holm first step (α/m)", {"f": "20.61403941215976"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 15, {"f": "9.302836758959756"}, "two-sided", "Holm first step (α/m)", {"f": "19.30283675895976"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 20, {"f": "7.90407915135309"}, "two-sided", "Holm first step (α/m)", {"f": "17.90407915135309"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 25, {"f": "6.992788486110229"}, "two-sided", "Holm first step (α/m)", {"f": "16.99278848611023"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 30, {"f": "6.33850967170402"}, "two-sided", "Holm first step (α/m)", {"f": "16.33850967170402"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 3, {"f": "45.91369729053836"}, "two-sided", "Holm first step (α/m)", {"f": "55.91369729053836"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 4, {"f": "31.0000982140776"}, "two-sided", "Holm first step (α/m)", {"f": "41.0000982140776"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 5, {"f": "24.820334746414"}, "two-sided", "Holm first step (α/m)", {"f": "34.82033474641401"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 6, {"f": "21.29837812958808"}, "two-sided", "Holm first step (α/m)", {"f": "31.29837812958808"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 8, {"f": "17.25838103584203"}, "two-sided", "Holm first step (α/m)", {"f": "27.25838103584203"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 10, {"f": "14.90524905840568"}, "two-sided", "Holm first step (α/m)", {"f": "24.90524905840568"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 12, {"f": "13.31618016492172"}, "two-sided", "Holm first step (α/m)", {"f": "23.31618016492172"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 15, {"f": "11.67116924262085"}, "two-sided", "Holm first step (α/m)", {"f": "21.67116924262085"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 20, {"f": "9.916313472196014"}, "two-sided", "Holm first step (α/m)", {"f": "19.91631347219602"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 25, {"f": "8.773024832520981"}, "two-sided", "Holm first step (α/m)", {"f": "18.77302483252098"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 30, {"f": "7.952178571036109"}, "two-sided", "Holm first step (α/m)", {"f": "17.95217857103611"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 3, {"f": "31.00186314365815"}, "two-sided", "Holm first step (α/m)", {"f": "41.00186314365816"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 4, {"f": "21.49693011175182"}, "two-sided", "Holm first step (α/m)", {"f": "31.49693011175182"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 5, {"f": "17.40880647715358"}, "two-sided", "Holm first step (α/m)", {"f": "27.40880647715358"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 6, {"f": "15.03050595140855"}, "two-sided", "Holm first step (α/m)", {"f": "25.03050595140855"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 8, {"f": "12.25708229365024"}, "two-sided", "Holm first step (α/m)", {"f": "22.25708229365024"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 10, {"f": "10.62007389409492"}, "two-sided", "Holm first step (α/m)", {"f": "20.62007389409492"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 12, {"f": "9.506290264963255"}, "two-sided", "Holm first step (α/m)", {"f": "19.50629026496325"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 15, {"f": "8.346865273036158"}, "two-sided", "Holm first step (α/m)", {"f": "18.34686527303616"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 20, {"f": "7.103577503607012"}, "two-sided", "Holm first step (α/m)", {"f": "17.10357750360701"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 25, {"f": "6.290431155198516"}, "two-sided", "Holm first step (α/m)", {"f": "16.29043115519852"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 30, {"f": "5.705270343406917"}, "two-sided", "Holm first step (α/m)", {"f": "15.70527034340692"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 3, {"f": "38.89437178801617"}, "two-sided", "Holm first step (α/m)", {"f": "48.89437178801617"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 4, {"f": "26.96965624914427"}, "two-sided", "Holm first step (α/m)", {"f": "36.96965624914427"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 5, {"f": "21.84077093594118"}, "two-sided", "Holm first step (α/m)", {"f": "31.84077093594118"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 6, {"f": "18.85699849480374"}, "two-sided", "Holm first step (α/m)", {"f": "28.85699849480374"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 8, {"f": "15.37751178232216"}, "two-sided", "Holm first step (α/m)", {"f": "25.37751178232216"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 10, {"f": "13.32375091584227"}, "two-sided", "Holm first step (α/m)", {"f": "23.32375091584227"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 12, {"f": "11.92641829869877"}, "two-sided", "Holm first step (α/m)", {"f": "21.92641829869877"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 15, {"f": "10.471824860641"}, "two-sided", "Holm first step (α/m)", {"f": "20.471824860641"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 20, {"f": "8.912018712230127"}, "two-sided", "Holm first step (α/m)", {"f": "18.91201871223013"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 25, {"f": "7.891860141549592"}, "two-sided", "Holm first step (α/m)", {"f": "17.89186014154959"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 30, {"f": "7.157728064901948"}, "two-sided", "Holm first step (α/m)", {"f": "17.15772806490195"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 3, {"f": "51.29374038530453"}, "two-sided", "Holm first step (α/m)", {"f": "61.29374038530453"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 4, {"f": "32.7033030837755"}, "two-sided", "Holm first step (α/m)", {"f": "42.7033030837755"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 5, {"f": "25.54802024735776"}, "two-sided", "Holm first step (α/m)", {"f": "35.54802024735775"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 6, {"f": "21.63552170096749"}, "two-sided", "Holm first step (α/m)", {"f": "31.63552170096749"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 8, {"f": "17.29538241200333"}, "two-sided", "Holm first step (α/m)", {"f": "27.29538241200333"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 10, {"f": "14.83550089762125"}, "two-sided", "Holm first step (α/m)", {"f": "24.83550089762125"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 12, {"f": "13.19979872054253"}, "two-sided", "Holm first step (α/m)", {"f": "23.19979872054253"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 15, {"f": "11.52583192267305"}, "two-sided", "Holm first step (α/m)", {"f": "21.52583192267305"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 20, {"f": "9.759130846624844"}, "two-sided", "Holm first step (α/m)", {"f": "19.75913084662484"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 25, {"f": "8.617291819173484"}, "two-sided", "Holm first step (α/m)", {"f": "18.61729181917348"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 30, {"f": "7.801371115694556"}, "two-sided", "Holm first step (α/m)", {"f": "17.80137111569456"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 3, {"f": "64.35219069574293"}, "two-sided", "Holm first step (α/m)", {"f": "74.35219069574293"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 4, {"f": "41.02896728955916"}, "two-sided", "Holm first step (α/m)", {"f": "51.02896728955916"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 5, {"f": "32.05208001028696"}, "two-sided", "Holm first step (α/m)", {"f": "42.05208001028696"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 6, {"f": "27.14353072799954"}, "two-sided", "Holm first step (α/m)", {"f": "37.14353072799953"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 8, {"f": "21.69847117352952"}, "two-sided", "Holm first step (α/m)", {"f": "31.69847117352952"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 10, {"f": "18.61234871271166"}, "two-sided", "Holm first step (α/m)", {"f": "28.61234871271166"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 12, {"f": "16.5602266091154"}, "two-sided", "Holm first step (α/m)", {"f": "26.5602266091154"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 15, {"f": "14.46009841051551"}, "two-sided", "Holm first step (α/m)", {"f": "24.46009841051551"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 20, {"f": "12.24362747869788"}, "two-sided", "Holm first step (α/m)", {"f": "22.24362747869787"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 25, {"f": "10.81109707076835"}, "two-sided", "Holm first step (α/m)", {"f": "20.81109707076835"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 30, {"f": "9.787457844841986"}, "two-sided", "Holm first step (α/m)", {"f": "19.78745784484199"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 3, {"f": "25.90299589292163"}, "two-sided", "Holm first step (α/m)", {"f": "35.90299589292163"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 4, {"f": "18.37992514807702"}, "two-sided", "Holm first step (α/m)", {"f": "28.37992514807702"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 5, {"f": "15.03202953778784"}, "two-sided", "Holm first step (α/m)", {"f": "25.03202953778784"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 6, {"f": "13.04780647099285"}, "two-sided", "Holm first step (α/m)", {"f": "23.04780647099285"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 8, {"f": "10.69941714367943"}, "two-sided", "Holm first step (α/m)", {"f": "20.69941714367943"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 10, {"f": "9.296730491866924"}, "two-sided", "Holm first step (α/m)", {"f": "19.29673049186692"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 12, {"f": "8.335974232230209"}, "two-sided", "Holm first step (α/m)", {"f": "18.33597423223021"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 15, {"f": "7.330873191767725"}, "two-sided", "Holm first step (α/m)", {"f": "17.33087319176773"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 20, {"f": "6.248066157167679"}, "two-sided", "Holm first step (α/m)", {"f": "16.24806615716768"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 25, {"f": "5.537427452093067"}, "two-sided", "Holm first step (α/m)", {"f": "15.53742745209307"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 30, {"f": "5.024981017695382"}, "two-sided", "Holm first step (α/m)", {"f": "15.02498101769538"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 3, {"f": "32.83236053356146"}, "two-sided", "Holm first step (α/m)", {"f": "42.83236053356146"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 4, {"f": "23.27402607569308"}, "two-sided", "Holm first step (α/m)", {"f": "33.27402607569308"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 5, {"f": "19.02670951585883"}, "two-sided", "Holm first step (α/m)", {"f": "29.02670951585883"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 6, {"f": "16.51144618464603"}, "two-sided", "Holm first step (α/m)", {"f": "26.51144618464603"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 8, {"f": "13.53645765934687"}, "two-sided", "Holm first step (α/m)", {"f": "23.53645765934687"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 10, {"f": "11.76041365702029"}, "two-sided", "Holm first step (α/m)", {"f": "21.76041365702029"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 12, {"f": "10.54428000630089"}, "two-sided", "Holm first step (α/m)", {"f": "20.54428000630089"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 15, {"f": "9.272286066211615"}, "two-sided", "Holm first step (α/m)", {"f": "19.27228606621161"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 20, {"f": "7.902225543911799"}, "two-sided", "Holm first step (α/m)", {"f": "17.9022255439118"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 25, {"f": "7.003198144531782"}, "two-sided", "Holm first step (α/m)", {"f": "17.00319814453178"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 30, {"f": "6.354960750832431"}, "two-sided", "Holm first step (α/m)", {"f": "16.35496075083243"}]
+       ]
+      },
+      {
+       "name": "descriptives",
+       "columns": [
+        ["group", "str"],
+        ["n", "int64"],
+        ["mean", "float64"],
+        ["sd", "float64"],
+        ["se", "float64"],
+        ["ci95_mean_lower", "float64"],
+        ["ci95_mean_upper", "float64"],
+        ["median", "float64"],
+        ["mad_scaled", "float64"],
+        ["min", "float64"],
+        ["max", "float64"]
+       ],
+       "rows": [
+        ["DMSO", 12, {"f": "99.915"}, {"f": "5.285225547780255"}, {"f": "1.525713196369409"}, {"f": "96.55692789623495"}, {"f": "103.2730721037651"}, {"f": "99.32"}, {"f": "3.995606999999989"}, {"f": "89.56"}, {"f": "111.29"}],
+        ["Compound A", 12, {"f": "99.1183333333333"}, {"f": "8.558227124536456"}, {"f": "2.47054736706854"}, {"f": "93.68069524111196"}, {"f": "104.5559714255546"}, {"f": "96.525"}, {"f": "8.057931000000004"}, {"f": "85.49"}, {"f": "113.16"}],
+        ["Compound B", 12, {"f": "80.34416666666665"}, {"f": "7.381345600822919"}, {"f": "2.130810934808386"}, {"f": "75.6542834201924"}, {"f": "85.0340499131409"}, {"f": "80.83500000000001"}, {"f": "7.442651999999994"}, {"f": "65.4"}, {"f": "92.26"}],
+        ["Compound C", 12, {"f": "54.51916666666667"}, {"f": "11.11876665685979"}, {"f": "3.209711461197316"}, {"f": "47.45463937239533"}, {"f": "61.58369396093801"}, {"f": "52.115"}, {"f": "5.804378999999998"}, {"f": "36.66"}, {"f": "77.91"}],
+        ["Compound D", 11, {"f": "93.96090909090908"}, {"f": "6.026004405151816"}, {"f": "1.816908690628851"}, {"f": "89.91258424680743"}, {"f": "98.00923393501074"}, {"f": "94.44"}, {"f": "9.058685999999998"}, {"f": "85.76"}, {"f": "102.09"}]
+       ]
+      },
+      {
+       "name": "warnings",
+       "columns": [
+        ["warning", "str"]
+       ],
+       "rows": [
+        ["The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Compound D. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 4.43 > 4.)"],
+        ["Holm declares significant but the two-sided Bonferroni simultaneous interval does not exclude 0 for: Compound D. A consequence of Holm being more powerful; pre-specify max-t for decisions and bounds that always agree."],
+        ["1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded."],
+        ["No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified."]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "SENSITIVITY: maxt_adjustment",
+   "family_warnings": [
+    {
+     "family": null,
+     "warnings": [
+      "1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
+      "No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified."
+     ]
+    }
+   ],
+   "manifest": {
+    "run_label": "SENSITIVITY: maxt_adjustment",
+    "run_kind": "sensitivity",
+    "created": "<masked>",
+    "plan_file": "<masked>",
+    "plan_sha256": "0e67dc3aa3cf764d111c901095be63cc8e1e2da0bff66fb92925eda5f0c99a87",
+    "plan_date_written": "2026-11-01",
+    "plan_data_seen": false,
+    "plan_data_seen_details": "",
+    "overrides": {
+     "analysis.adjustment": "maxt"
+    },
+    "override_reason": "family-level bounds that agree with decisions",
+    "sensitivity_name": "maxt_adjustment",
+    "data_files": [
+     {
+      "path": "<masked>",
+      "family": null,
+      "sha256": "<masked>"
+     }
+    ],
+    "data_format": "wide",
+    "data_cleaning_label_map": {},
+    "families": [],
+    "control": "DMSO",
+    "method": "welch",
+    "adjustment": "maxt",
+    "direction": "two-sided",
+    "alpha_per_family": 0.05,
+    "delta": 10,
+    "seed": 2026,
+    "random_streams": "independent per component (SeedSequence(seed, crc32(name)))",
+    "vsctrl_version": "<masked>",
+    "vsctrl_git_commit": "<masked>",
+    "python": "<masked>",
+    "numpy": "<masked>",
+    "scipy": "<masked>",
+    "pandas": "<masked>",
+    "matplotlib": "<masked>"
+   },
+   "figures": [
+    "results_estimates.png",
+    "results_precision.png",
+    "results_qq_calibrated.png",
+    "results_raw_data.png",
+    "results_residuals.png"
+   ],
+   "interpretation": [
+    "vsctrl <vsctrl_version> | SENSITIVITY: maxt_adjustment",
+    "Created <created> | plan SHA-256 0e67dc3aa3cf764d111c901095be63cc8e1e2da0bff66fb92925eda5f0c99a87 | written 2026-11-01 | data seen before plan: False",
+    "Reason for deviation: family-level bounds that agree with decisions",
+    "",
+    "PLAN vs RUN DIFFERENCES",
+    " - analysis.adjustment: plan 'holm' -> run 'maxt'",
+    "",
+    "==============================================================================",
+    "",
+    "Welch t + maxt vs 'DMSO' | α = 0.05 | two-sided | δ = 10",
+    "",
+    "- Compound A: Δ = -0.797 [95% individual -6.89, 5.3; simultaneous -8.68, 7.09], adjusted p = 0.997 -> NEGLIGIBLE (equivalence within δ). At family level, |Δ| ≤ 8.68.",
+    "- Compound B: Δ = -19.6 [95% individual -25, -14.1; simultaneous -26.7, -12.5], adjusted p = 5e-05 -> RELEVANT (effect > δ). At family level, |Δ| ≤ 26.7.",
+    "- Compound C: Δ = -45.4 [95% individual -52.9, -37.9; simultaneous -55, -35.7], adjusted p = 5e-05 -> RELEVANT (effect > δ). At family level, |Δ| ≤ 55.",
+    "- Compound D: Δ = -5.95 [95% individual -10.9, -1.01; simultaneous -12.4, 0.487], adjusted p = 0.0769 -> INCONCLUSIVE (compatible with 0 and with δ). At family level, |Δ| ≤ 12.4.",
+    "",
+    "",
+    "WARNINGS",
+    " - 1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
+    " - No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified.",
+    "",
+    "CHECKLIST BEFORE REPORTING",
+    " [ ] What is one n? Independent units, or measurements within the same day/batch?",
+    " [ ] Does every treatment share blocks with the control? (design table)",
+    " [ ] Were method, family, δ, direction and exclusions fixed BEFORE seeing the data? (run label)",
+    " [ ] Is δ justified by biology/pharmacology (not by assay noise)?",
+    " [ ] Do exclusions follow documented technical criteria only (never robust z)?",
+    " [ ] Is the conclusion stable across: sensitivity without flagged values, method",
+    "     concordance and (if blocks exist) the within-block analysis?",
+    " [ ] Any group at ceiling/floor? -> not gradable at this concentration.",
+    " [ ] Any group whose mean is not a meaningful summary (gaps)? -> report its values.",
+    " [ ] Nulls reported as 'no effect larger than X', never as 'inactive'.",
+    " [ ] No claim of potency, potency ranking or potency-ratio selectivity from one concentration.",
+    " [ ] Measurement protocol reported (it defines the estimand).",
+    ""
+   ],
+   "workbooks": [
+    {
+     "file": "results_results.xlsx",
+     "sheets": [
+      {
+       "name": "README",
+       "columns": [
+        ["sheet", "str"],
+        ["content", "str"],
+        ["how_to_read", "str"]
+       ],
+       "rows": [
+        ["run", "Run label, plan hash and date, data hashes, overrides, versions, seed.", "Paste into the analysis record. Only a PRIMARY run is the pre-specified result; 'PLAN WRITTEN AFTER DATA WERE SEEN' cannot be called pre-specified; SENSITIVITY runs are never primary."],
+        ["plan_vs_run", "Every plan field that differs in this run.", "Empty for a primary run."],
+        ["comparisons", "PRIMARY analysis of this run.", "difference = Δ in response units. ci_ind_*: individual; ci_sim_*: simultaneous (family). Bounds have the same sidedness as the test (an infinite bound = one-sided). p_adj: H0 Δ = 0. p_delta_adj: H0 effect ≤ δ. eq_lower/eq_upper: one-sided simultaneous bounds used for negligibility (TOST). max_compatible_effect: 'no effect larger than X' at family level. classification: see guide."],
+        ["concordance", "Conclusion for H0: Δ = 0 with Welch, Brunner–Munzel and Dunnett.", "Sensitivity. Methods invalid for these data are shown but not counted. NEVER choose the method by significance."],
+        ["sens_flagged", "Primary repeated without robust-z flagged values.", "conclusion_changes = TRUE -> fragile result. Do not report the version without them unless a technical cause is documented."],
+        ["sens_excluded", "Primary repeated including technically excluded rows.", "Shows the influence of the exclusions."],
+        ["block_table / block_summary / block_global", "Design group × block, ICC, design effect.", "Empty control cells or groups without shared blocks = confounding. Design effect > 1.5 = per-measurement analysis anticonservative."],
+        ["within_block_contrasts", "Block as experimental unit: treatment − control within each block, t across blocks, Holm.", "If it differs from the primary, the conclusion depends on assuming independence."],
+        ["gaps", "Largest gap per group: calibrated statistic and 'gap ≥ relevant gap'.", "A flag means the mean may not summarize the group. Never a reason to exclude."],
+        ["colocation", "Flagged values per block (or spreadsheet row).", "Several flags in one session point to a common technical cause. Rows are meaningful only if they are sessions."],
+        ["omnibus", "ANOVA of the same type.", "Informative; gates nothing."],
+        ["variances / variances_global", "Brown–Forsythe and variance ratios.", "Read the ratios; a non-significant test does not mean equal variances at small n."],
+        ["mean_variance", "SD vs mean.", "For planning a transformation of the next study only."],
+        ["normality / normality_global", "Shapiro: classical and calibrated p; Q–Q band counts.", "Use the calibrated p and the simultaneous envelope; ~5 % of points outside the pointwise band is expected."],
+        ["outliers", "Values with |robust z| > threshold.", "An alert, not a test."],
+        ["range", "Proximity to bounds and values beyond them.", "Ceiling/floor = cannot be graded at this concentration."],
+        ["precision", "Prospective MDE by n, same sidedness and adjustment as the plan.", "Plan with sd_type = cons. For the NEXT experiment, not post hoc power."],
+        ["descriptives", "Mean, SD, 95 % CI of the mean, median, MAD.", {"f": "nan"}],
+        ["warnings", "Everything that needs attention before reporting.", "Always read."]
+       ]
+      },
+      {
+       "name": "run",
+       "columns": [
+        ["field", "str"],
+        ["value", "str"]
+       ],
+       "rows": [
+        ["run_label", "SENSITIVITY: maxt_adjustment"],
+        ["run_kind", "sensitivity"],
+        ["created", "<masked>"],
+        ["plan_file", "<masked>"],
+        ["plan_sha256", "0e67dc3aa3cf764d111c901095be63cc8e1e2da0bff66fb92925eda5f0c99a87"],
+        ["plan_date_written", "2026-11-01"],
+        ["plan_data_seen", "False"],
+        ["plan_data_seen_details", {"f": "nan"}],
+        ["overrides", "{'analysis.adjustment': 'maxt'}"],
+        ["override_reason", "family-level bounds that agree with decisions"],
+        ["sensitivity_name", "maxt_adjustment"],
+        ["data_files", "[{'path': '<masked>', 'family': None, 'sha256': '<masked>'}]"],
+        ["data_format", "wide"],
+        ["data_cleaning_label_map", "{}"],
+        ["families", "[]"],
+        ["control", "DMSO"],
+        ["method", "welch"],
+        ["adjustment", "maxt"],
+        ["direction", "two-sided"],
+        ["alpha_per_family", "0.05"],
+        ["delta", "10"],
+        ["seed", "2026"],
+        ["random_streams", "independent per component (SeedSequence(seed, crc32(name)))"],
+        ["vsctrl_version", "<masked>"],
+        ["vsctrl_git_commit", "<masked>"],
+        ["python", "<masked>"],
+        ["numpy", "<masked>"],
+        ["scipy", "<masked>"],
+        ["pandas", "<masked>"],
+        ["matplotlib", "<masked>"]
+       ]
+      },
+      {
+       "name": "plan_vs_run",
+       "columns": [
+        ["field", "str"],
+        ["plan", "str"],
+        ["run", "str"]
+       ],
+       "rows": [
+        ["analysis.adjustment", "'holm'", "'maxt'"]
+       ]
+      },
+      {
+       "name": "comparisons",
+       "columns": [
+        ["treatment", "str"],
+        ["n_trt", "int64"],
+        ["n_ctrl", "int64"],
+        ["mean_trt", "float64"],
+        ["mean_ctrl", "float64"],
+        ["difference", "float64"],
+        ["se", "float64"],
+        ["df", "float64"],
+        ["t", "float64"],
+        ["p_raw", "float64"],
+        ["ci_ind_lower", "float64"],
+        ["ci_ind_upper", "float64"],
+        ["p_delta_raw", "float64"],
+        ["p_adj", "float64"],
+        ["p_delta_adj", "float64"],
+        ["ci_sim_lower", "float64"],
+        ["ci_sim_upper", "float64"],
+        ["eq_lower", "float64"],
+        ["eq_upper", "float64"],
+        ["sidedness", "str"],
+        ["significant", "bool"],
+        ["max_compatible_effect", "float64"],
+        ["classification", "str"]
+       ],
+       "rows": [
+        ["Compound A", 12, 12, {"f": "99.1183333333333"}, {"f": "99.915"}, {"f": "-0.7966666666667095"}, {"f": "2.903688180660081"}, {"f": "18.32496116130513"}, {"f": "-0.2743637116316006"}, {"f": "0.7868741643230458"}, {"f": "-6.88934408543704"}, {"f": "5.296010752103621"}, {"f": "1.0"}, {"f": "0.9974001299935004"}, {"f": "1.0"}, {"f": "-8.67996621865024"}, {"f": "7.086632885316821"}, {"f": "-7.677832714453583"}, {"f": "6.160578286256379"}, "two-sided", false, {"f": "8.67996621865024"}, "NEGLIGIBLE (equivalence within δ)"],
+        ["Compound B", 12, 12, {"f": "80.34416666666665"}, {"f": "99.915"}, {"f": "-19.57083333333335"}, {"f": "2.620716695385968"}, {"f": "19.9315340697819"}, {"f": "-7.467740930482776"}, {"f": "3.393196270564989e-07"}, {"f": "-25.038756652937"}, {"f": "-14.10291001372971"}, {"f": "0.001591855113001933"}, {"f": "4.999750012499375e-05"}, {"f": "0.006949652517374131"}, {"f": "-26.68588614383019"}, {"f": "-12.45578052283652"}, {"f": "-25.78141299036066"}, {"f": "-13.2915888457691"}, "two-sided", true, {"f": "26.68588614383019"}, "RELEVANT (effect > δ)"],
+        ["Compound C", 12, 12, {"f": "54.51916666666667"}, {"f": "99.915"}, {"f": "-45.39583333333334"}, {"f": "3.553877941308222"}, {"f": "15.72946019229034"}, {"f": "-12.77360508240264"}, {"f": "1.023531475113832e-09"}, {"f": "-52.94026302333315"}, {"f": "-37.85140364333352"}, {"f": "3.404193409270429e-08"}, {"f": "4.999750012499375e-05"}, {"f": "4.999750012499375e-05"}, {"f": "-55.04435019858106"}, {"f": "-35.74731646808561"}, {"f": "-53.81782037401814"}, {"f": "-36.88073190641267"}, "two-sided", true, {"f": "55.04435019858106"}, "RELEVANT (effect > δ)"],
+        ["Compound D", 11, 12, {"f": "93.96090909090908"}, {"f": "99.915"}, {"f": "-5.954090909090922"}, {"f": "2.372542507028779"}, {"f": "20.0238803362242"}, {"f": "-2.509582395869251"}, {"f": "0.02079189585022576"}, {"f": "-10.90274951000517"}, {"f": "-1.005432308176675"}, {"f": "1.0"}, {"f": "0.07694615269236538"}, {"f": "1.0"}, {"f": "-12.39536907638714"}, {"f": "0.4871872582052932"}, {"f": "-11.57654687906574"}, {"f": "-0.2694724667383595"}, "two-sided", false, {"f": "12.39536907638714"}, "INCONCLUSIVE (compatible with 0 and with δ)"]
+       ]
+      },
+      {
+       "name": "concordance",
+       "columns": [
+        ["treatment", "str"],
+        ["p_adj_welch", "float64"],
+        ["significant_welch", "bool"],
+        ["p_adj_brunner_munzel", "float64"],
+        ["significant_brunner_munzel", "bool"],
+        ["p_adj_dunnett", "float64"],
+        ["significant_dunnett", "bool"],
+        ["concordant", "bool"],
+        ["note_dunnett", "str"]
+       ],
+       "rows": [
+        ["Compound A", {"f": "0.9974001299935004"}, false, {"f": "0.6311036889631104"}, false, {"f": "0.9975134228633724"}, false, true, "not counted: variance ratio max/min = 4.43 > 4"],
+        ["Compound B", {"f": "4.999750012499375e-05"}, true, {"f": "3.999960000399996e-05"}, true, {"f": "8.691606364630289e-07"}, true, true, "not counted: variance ratio max/min = 4.43 > 4"],
+        ["Compound C", {"f": "4.999750012499375e-05"}, true, {"f": "3.999960000399996e-05"}, true, {"f": "0.0"}, true, true, "not counted: variance ratio max/min = 4.43 > 4"],
+        ["Compound D", {"f": "0.07694615269236538"}, false, {"f": "0.05521944780552195"}, false, {"f": "0.2333550254520701"}, false, true, "not counted: variance ratio max/min = 4.43 > 4"]
+       ]
+      },
+      {
+       "name": "sens_flagged",
+       "columns": [
+        ["treatment", "str"],
+        ["removed_trt", "int64"],
+        ["removed_ctrl", "int64"],
+        ["difference_primary", "float64"],
+        ["difference_sensitivity", "float64"],
+        ["p_adj_primary", "float64"],
+        ["p_adj_sensitivity", "float64"],
+        ["class_primary", "str"],
+        ["class_sensitivity", "str"],
+        ["conclusion_changes", "bool"]
+       ],
+       "rows": [
+        ["Compound A", 0, 0, {"f": "-0.7966666666667095"}, {"f": "-0.7966666666667095"}, {"f": "0.9974001299935004"}, {"f": "0.9975501224938753"}, "NEGLIGIBLE (equivalence within δ)", "NEGLIGIBLE (equivalence within δ)", false],
+        ["Compound B", 0, 0, {"f": "-19.57083333333335"}, {"f": "-19.57083333333335"}, {"f": "4.999750012499375e-05"}, {"f": "9.99950002499875e-05"}, "RELEVANT (effect > δ)", "RELEVANT (effect > δ)", false],
+        ["Compound C", 1, 0, {"f": "-45.39583333333334"}, {"f": "-47.52227272727274"}, {"f": "4.999750012499375e-05"}, {"f": "4.999750012499375e-05"}, "RELEVANT (effect > δ)", "RELEVANT (effect > δ)", false],
+        ["Compound D", 0, 0, {"f": "-5.954090909090922"}, {"f": "-5.954090909090922"}, {"f": "0.07694615269236538"}, {"f": "0.07894605269736513"}, "INCONCLUSIVE (compatible with 0 and with δ)", "INCONCLUSIVE (compatible with 0 and with δ)", false]
+       ]
+      },
+      {
+       "name": "omnibus",
+       "columns": [
+        ["test", "str"],
+        ["statistic", "float64"],
+        ["df1", "int64"],
+        ["df2", "float64"],
+        ["p", "float64"]
+       ],
+       "rows": [
+        ["Welch ANOVA", {"f": "46.91995319654355"}, 4, {"f": "26.65496431666495"}, {"f": "1.089469959963322e-11"}]
+       ]
+      },
+      {
+       "name": "variances",
+       "columns": [
+        ["group", "str"],
+        ["n", "int64"],
+        ["variance", "float64"],
+        ["sd", "float64"],
+        ["variance_ratio_vs_control", "float64"],
+        ["bf_vs_control_F", "float64"],
+        ["bf_vs_control_p", "float64"]
+       ],
+       "rows": [
+        ["DMSO", 12, {"f": "27.9336090909091"}, {"f": "5.285225547780255"}, {"f": "1.0"}, {"f": "nan"}, {"f": "nan"}],
+        ["Compound A", 12, {"f": "73.24325151515154"}, {"f": "8.558227124536456"}, {"f": "2.622047558436991"}, {"f": "3.570736652019617"}, {"f": "0.07205625262106108"}],
+        ["Compound B", 12, {"f": "54.48426287878786"}, {"f": "7.381345600822919"}, {"f": "1.950491349022264"}, {"f": "1.055661504988914"}, {"f": "0.3153716436032468"}],
+        ["Compound C", 12, {"f": "123.6269719696969"}, {"f": "11.11876665685979"}, {"f": "4.425742895139567"}, {"f": "2.527196962252487"}, {"f": "0.126167590388826"}],
+        ["Compound D", 11, {"f": "36.31272909090909"}, {"f": "6.026004405151816"}, {"f": "1.299965535163408"}, {"f": "1.044117478991888"}, {"f": "0.3184937042496212"}]
+       ]
+      },
+      {
+       "name": "variances_global",
+       "columns": [
+        ["bf_global_F", "float64"],
+        ["bf_global_p", "float64"],
+        ["variance_ratio_max_min", "float64"]
+       ],
+       "rows": [
+        [{"f": "1.154670832429093"}, {"f": "0.3410665493224248"}, {"f": "4.425742895139567"}]
+       ]
+      },
+      {
+       "name": "mean_variance",
+       "columns": [
+        ["spearman_abs_mean_vs_sd", "float64"],
+        ["p_spearman", "float64"],
+        ["slope_log_sd_on_log_mean", "float64"],
+        ["note", "str"]
+       ],
+       "rows": [
+        [{"f": "-0.7"}, {"f": "0.1881204043741873"}, {"f": "-0.9012174648904434"}, "Descriptive only. A transformation must be pre-specified."]
+       ]
+      },
+      {
+       "name": "normality",
+       "columns": [
+        ["on", "str"],
+        ["n", "int64"],
+        ["W", "float64"],
+        ["p_classical", "float64"],
+        ["p_calibrated", "float64"]
+       ],
+       "rows": [
+        ["DMSO", 12, {"f": "0.9419464804263022"}, {"f": "0.5236933427582144"}, {"f": "nan"}],
+        ["Compound A", 12, {"f": "0.9477579086337331"}, {"f": "0.6044725782884601"}, {"f": "nan"}],
+        ["Compound B", 12, {"f": "0.9714404502069738"}, {"f": "0.9252925426358211"}, {"f": "nan"}],
+        ["Compound C", 12, {"f": "0.9422240056114817"}, {"f": "0.5274105647044826"}, {"f": "nan"}],
+        ["Compound D", 11, {"f": "0.9249312686092098"}, {"f": "0.3618726498772175"}, {"f": "nan"}],
+        ["STANDARDIZED RESIDUALS (pooled)", 59, {"f": "0.9891067440502811"}, {"f": "0.8764452876758781"}, {"f": "0.9125218695326168"}]
+       ]
+      },
+      {
+       "name": "normality_global",
+       "columns": [
+        ["W", "float64"],
+        ["p_classical", "float64"],
+        ["p_calibrated", "float64"],
+        ["frac_outside_pointwise_band", "int64"],
+        ["expected_frac_outside_pointwise_under_normality", "float64"],
+        ["n_outside_simultaneous_envelope", "int64"]
+       ],
+       "rows": [
+        [{"f": "0.9891067440502811"}, {"f": "0.8764452876758781"}, {"f": "0.9125218695326168"}, 0, {"f": "0.05"}, 0]
+       ]
+      },
+      {
+       "name": "gaps",
+       "columns": [
+        ["group", "str"],
+        ["n", "int64"],
+        ["largest_gap", "float64"],
+        ["split", "str"],
+        ["gap_between", "str"],
+        ["G", "float64"],
+        ["p_calibrated", "float64"],
+        ["pattern", "str"],
+        ["flag_calibrated", "bool"],
+        ["flag_gap_ge_relevant", "bool"]
+       ],
+       "rows": [
+        ["DMSO", 12, {"f": "7.540000000000006"}, "11|1", "103.8 → 111.3", {"f": "1.849972331718459"}, {"f": "0.2191952011997001"}, "isolated value", false, false],
+        ["Compound A", 12, {"f": "3.540000000000006"}, "7|5", "98.44 → 102", {"f": "0.8570596519946088"}, {"f": "0.9660084978755311"}, "two clusters", false, false],
+        ["Compound B", 12, {"f": "7.409999999999997"}, "1|11", "65.4 → 72.81", {"f": "1.242449037906745"}, {"f": "0.6460884778805299"}, "isolated value", false, false],
+        ["Compound C", 12, {"f": "8.419999999999995"}, "10|2", "61.07 → 69.49", {"f": "1.219232403533961"}, {"f": "0.6713321669582605"}, "two clusters", false, false],
+        ["Compound D", 11, {"f": "2.710000000000008"}, "4|7", "89.63 → 92.34", {"f": "0.8546563424439544"}, {"f": "0.9782554361409648"}, "two clusters", false, false]
+       ]
+      },
+      {
+       "name": "outliers",
+       "columns": [
+        ["group", "str"],
+        ["value", "float64"],
+        ["robust_z", "float64"],
+        ["group_median", "float64"],
+        ["source_row", "int64"]
+       ],
+       "rows": [
+        ["Compound C", {"f": "77.91"}, {"f": "4.444119412515964"}, {"f": "52.115"}, 9]
+       ]
+      },
+      {
+       "name": "range",
+       "columns": [
+        ["group", "str"],
+        ["median", "float64"],
+        ["frac_near_floor", "int64"],
+        ["frac_near_ceiling", "int64"],
+        ["frac_outside_bounds", "int64"],
+        ["n_beyond_tolerance", "int64"]
+       ],
+       "rows": [
+        ["DMSO", {"f": "99.32"}, 0, 0, 0, 0],
+        ["Compound A", {"f": "96.525"}, 0, 0, 0, 0],
+        ["Compound B", {"f": "80.83500000000001"}, 0, 0, 0, 0],
+        ["Compound C", {"f": "52.115"}, 0, 0, 0, 0],
+        ["Compound D", {"f": "94.44"}, 0, 0, 0, 0]
+       ]
+      },
+      {
+       "name": "precision",
+       "columns": [
+        ["treatment", "str"],
+        ["sd_type", "str"],
+        ["sd_trt", "float64"],
+        ["sd_ctrl", "float64"],
+        ["n_per_group", "int64"],
+        ["mde", "float64"],
+        ["sidedness", "str"],
+        ["adjustment", "str"],
+        ["true_effect_needed_to_show_gt_delta", "float64"]
+       ],
+       "rows": [
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 3, {"f": "32.98373963311007"}, "two-sided", "max-t", {"f": "42.98373963311007"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 4, {"f": "23.32102954837834"}, "two-sided", "max-t", {"f": "33.32102954837833"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 5, {"f": "19.31248466190993"}, "two-sided", "max-t", {"f": "29.31248466190993"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 6, {"f": "16.84536061990049"}, "two-sided", "max-t", {"f": "26.84536061990049"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 8, {"f": "13.49050389866051"}, "two-sided", "max-t", {"f": "23.49050389866051"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 10, {"f": "11.7599517999011"}, "two-sided", "max-t", {"f": "21.7599517999011"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 12, {"f": "10.36911490838996"}, "two-sided", "max-t", {"f": "20.36911490838996"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 15, {"f": "9.19394773889363"}, "two-sided", "max-t", {"f": "19.19394773889363"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 20, {"f": "7.756195731237294"}, "two-sided", "max-t", {"f": "17.75619573123729"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 25, {"f": "7.013844929348775"}, "two-sided", "max-t", {"f": "17.01384492934877"}],
+        ["Compound A", "obs", {"f": "8.558227124536456"}, {"f": "5.285225547780255"}, 30, {"f": "6.22977436797706"}, "two-sided", "max-t", {"f": "16.22977436797706"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 3, {"f": "41.68270184823753"}, "two-sided", "max-t", {"f": "51.68270184823753"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 4, {"f": "29.48742390872429"}, "two-sided", "max-t", {"f": "39.4874239087243"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 5, {"f": "23.90781903752073"}, "two-sided", "max-t", {"f": "33.90781903752073"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 6, {"f": "20.96334171866615"}, "two-sided", "max-t", {"f": "30.96334171866615"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 8, {"f": "16.90536760482768"}, "two-sided", "max-t", {"f": "26.90536760482768"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 10, {"f": "14.88682731706799"}, "two-sided", "max-t", {"f": "24.88682731706799"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 12, {"f": "13.20467791380486"}, "two-sided", "max-t", {"f": "23.20467791380486"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 15, {"f": "11.46142098834895"}, "two-sided", "max-t", {"f": "21.46142098834895"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 20, {"f": "9.796268769801522"}, "two-sided", "max-t", {"f": "19.79626876980152"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 25, {"f": "8.684536401830032"}, "two-sided", "max-t", {"f": "18.68453640183003"}],
+        ["Compound A", "cons", {"f": "10.73699558267026"}, {"f": "6.630747529150933"}, 30, {"f": "7.925449624663272"}, "two-sided", "max-t", {"f": "17.92544962466327"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 3, {"f": "29.67555798157783"}, "two-sided", "max-t", {"f": "39.67555798157782"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 4, {"f": "20.99463412591053"}, "two-sided", "max-t", {"f": "30.99463412591053"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 5, {"f": "17.39342116915107"}, "two-sided", "max-t", {"f": "27.39342116915107"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 6, {"f": "15.17636516267399"}, "two-sided", "max-t", {"f": "25.17636516267399"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 8, {"f": "12.16004364446322"}, "two-sided", "max-t", {"f": "22.16004364446322"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 10, {"f": "10.60285740547255"}, "two-sided", "max-t", {"f": "20.60285740547255"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 12, {"f": "9.350823279264084"}, "two-sided", "max-t", {"f": "19.35082327926408"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 15, {"f": "8.292357007641888"}, "two-sided", "max-t", {"f": "18.29235700764189"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 20, {"f": "6.996888153518427"}, "two-sided", "max-t", {"f": "16.99688815351843"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 25, {"f": "6.327708221995387"}, "two-sided", "max-t", {"f": "16.32770822199539"}],
+        ["Compound B", "obs", {"f": "7.381345600822919"}, {"f": "5.285225547780255"}, 30, {"f": "5.62083903675012"}, "two-sided", "max-t", {"f": "15.62083903675012"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 3, {"f": "37.50129811724005"}, "two-sided", "max-t", {"f": "47.50129811724005"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 4, {"f": "26.54520603927834"}, "two-sided", "max-t", {"f": "36.54520603927834"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 5, {"f": "21.53307416417337"}, "two-sided", "max-t", {"f": "31.53307416417337"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 6, {"f": "18.88682498990238"}, "two-sided", "max-t", {"f": "28.88682498990238"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 8, {"f": "15.23817388858196"}, "two-sided", "max-t", {"f": "25.23817388858196"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 10, {"f": "13.42179313332276"}, "two-sided", "max-t", {"f": "23.42179313332276"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 12, {"f": "11.90756715924487"}, "two-sided", "max-t", {"f": "21.90756715924487"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 15, {"f": "10.33758295960077"}, "two-sided", "max-t", {"f": "20.33758295960077"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 20, {"f": "8.83716798459181"}, "two-sided", "max-t", {"f": "18.83716798459181"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 25, {"f": "7.835072136532647"}, "two-sided", "max-t", {"f": "17.83507213653265"}],
+        ["Compound B", "cons", {"f": "9.260501498374394"}, {"f": "6.630747529150933"}, 30, {"f": "7.150679953790869"}, "two-sided", "max-t", {"f": "17.15067995379087"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 3, {"f": "40.59452655511917"}, "two-sided", "max-t", {"f": "50.59452655511917"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 4, {"f": "28.67826539085039"}, "two-sided", "max-t", {"f": "38.67826539085039"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 5, {"f": "23.73228081035954"}, "two-sided", "max-t", {"f": "33.73228081035954"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 6, {"f": "20.68887356649171"}, "two-sided", "max-t", {"f": "30.68887356649171"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 8, {"f": "16.55320628624986"}, "two-sided", "max-t", {"f": "26.55320628624986"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 10, {"f": "14.42288686379005"}, "two-sided", "max-t", {"f": "24.42288686379005"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 12, {"f": "12.71199817888482"}, "two-sided", "max-t", {"f": "22.71199817888483"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 15, {"f": "11.2678980183875"}, "two-sided", "max-t", {"f": "21.2678980183875"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 20, {"f": "9.502367918030782"}, "two-sided", "max-t", {"f": "19.50236791803078"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 25, {"f": "8.591555086649125"}, "two-sided", "max-t", {"f": "18.59155508664912"}],
+        ["Compound C", "obs", {"f": "11.11876665685979"}, {"f": "5.285225547780255"}, 30, {"f": "7.629759207353389"}, "two-sided", "max-t", {"f": "17.62975920735339"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 3, {"f": "51.30251233847766"}, "two-sided", "max-t", {"f": "61.30251233847766"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 4, {"f": "36.26292172830498"}, "two-sided", "max-t", {"f": "46.26292172830498"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 5, {"f": "29.3768533565643"}, "two-sided", "max-t", {"f": "39.3768533565643"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 6, {"f": "25.74519488466126"}, "two-sided", "max-t", {"f": "35.74519488466126"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 8, {"f": "20.74321037178256"}, "two-sided", "max-t", {"f": "30.74321037178256"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 10, {"f": "18.25855433017087"}, "two-sided", "max-t", {"f": "28.25855433017087"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 12, {"f": "16.18920263360718"}, "two-sided", "max-t", {"f": "26.18920263360718"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 15, {"f": "14.04656829819725"}, "two-sided", "max-t", {"f": "24.04656829819725"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 20, {"f": "12.00193549926546"}, "two-sided", "max-t", {"f": "22.00193549926546"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 25, {"f": "10.63775652783736"}, "two-sided", "max-t", {"f": "20.63775652783736"}],
+        ["Compound C", "cons", {"f": "13.94940175602211"}, {"f": "6.630747529150933"}, 30, {"f": "9.706738238666043"}, "two-sided", "max-t", {"f": "19.70673823866604"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 3, {"f": "26.11931281814703"}, "two-sided", "max-t", {"f": "36.11931281814704"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 4, {"f": "18.49103146269406"}, "two-sided", "max-t", {"f": "28.49103146269406"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 5, {"f": "15.32600342470545"}, "two-sided", "max-t", {"f": "25.32600342470545"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 6, {"f": "13.37675668521569"}, "two-sided", "max-t", {"f": "23.37675668521569"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 8, {"f": "10.72331246238679"}, "two-sided", "max-t", {"f": "20.72331246238679"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 10, {"f": "9.352360022979937"}, "two-sided", "max-t", {"f": "19.35236002297994"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 12, {"f": "8.249598388344783"}, "two-sided", "max-t", {"f": "18.24959838834478"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 15, {"f": "7.316845500960735"}, "two-sided", "max-t", {"f": "17.31684550096073"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 20, {"f": "6.174823566917527"}, "two-sided", "max-t", {"f": "16.17482356691753"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 25, {"f": "5.584667462897898"}, "two-sided", "max-t", {"f": "15.5846674628979"}],
+        ["Compound D", "obs", {"f": "6.026004405151816"}, {"f": "5.285225547780255"}, 30, {"f": "4.961204010782759"}, "two-sided", "max-t", {"f": "14.96120401078276"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 3, {"f": "33.27330217513077"}, "two-sided", "max-t", {"f": "43.27330217513077"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 4, {"f": "23.56728947035677"}, "two-sided", "max-t", {"f": "33.56728947035677"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 5, {"f": "19.12668814751271"}, "two-sided", "max-t", {"f": "29.12668814751271"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 6, {"f": "16.78100693017098"}, "two-sided", "max-t", {"f": "26.78100693017098"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 8, {"f": "13.5451767371523"}, "two-sided", "max-t", {"f": "23.5451767371523"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 10, {"f": "11.93309261629392"}, "two-sided", "max-t", {"f": "21.93309261629392"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 12, {"f": "10.58870938866372"}, "two-sided", "max-t", {"f": "20.58870938866372"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 15, {"f": "9.194212500008843"}, "two-sided", "max-t", {"f": "19.19421250000885"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 20, {"f": "7.860892935818542"}, "two-sided", "max-t", {"f": "17.86089293581854"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 25, {"f": "6.970119006114983"}, "two-sided", "max-t", {"f": "16.97011900611498"}],
+        ["Compound D", "cons", {"f": "7.665977883113881"}, {"f": "6.630747529150933"}, 30, {"f": "6.361625962375109"}, "two-sided", "max-t", {"f": "16.36162596237511"}]
+       ]
+      },
+      {
+       "name": "descriptives",
+       "columns": [
+        ["group", "str"],
+        ["n", "int64"],
+        ["mean", "float64"],
+        ["sd", "float64"],
+        ["se", "float64"],
+        ["ci95_mean_lower", "float64"],
+        ["ci95_mean_upper", "float64"],
+        ["median", "float64"],
+        ["mad_scaled", "float64"],
+        ["min", "float64"],
+        ["max", "float64"]
+       ],
+       "rows": [
+        ["DMSO", 12, {"f": "99.915"}, {"f": "5.285225547780255"}, {"f": "1.525713196369409"}, {"f": "96.55692789623495"}, {"f": "103.2730721037651"}, {"f": "99.32"}, {"f": "3.995606999999989"}, {"f": "89.56"}, {"f": "111.29"}],
+        ["Compound A", 12, {"f": "99.1183333333333"}, {"f": "8.558227124536456"}, {"f": "2.47054736706854"}, {"f": "93.68069524111196"}, {"f": "104.5559714255546"}, {"f": "96.525"}, {"f": "8.057931000000004"}, {"f": "85.49"}, {"f": "113.16"}],
+        ["Compound B", 12, {"f": "80.34416666666665"}, {"f": "7.381345600822919"}, {"f": "2.130810934808386"}, {"f": "75.6542834201924"}, {"f": "85.0340499131409"}, {"f": "80.83500000000001"}, {"f": "7.442651999999994"}, {"f": "65.4"}, {"f": "92.26"}],
+        ["Compound C", 12, {"f": "54.51916666666667"}, {"f": "11.11876665685979"}, {"f": "3.209711461197316"}, {"f": "47.45463937239533"}, {"f": "61.58369396093801"}, {"f": "52.115"}, {"f": "5.804378999999998"}, {"f": "36.66"}, {"f": "77.91"}],
+        ["Compound D", 11, {"f": "93.96090909090908"}, {"f": "6.026004405151816"}, {"f": "1.816908690628851"}, {"f": "89.91258424680743"}, {"f": "98.00923393501074"}, {"f": "94.44"}, {"f": "9.058685999999998"}, {"f": "85.76"}, {"f": "102.09"}]
+       ]
+      },
+      {
+       "name": "warnings",
+       "columns": [
+        ["warning", "str"]
+       ],
+       "rows": [
+        ["1 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded."],
+        ["No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified."]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
