@@ -208,6 +208,10 @@ vsctrl validate plan.yaml --data data.xlsx
 - treatments sharing fewer than 3 blocks with the control, or none (confounding);
 - data dated before the plan while the plan says `data_seen: false`.
 
+`validate` prints every plan and data warning, one per line and not grouped by category. In a run, the
+block warnings above (and the plan's "No δ" warning) are reported once, by the analysis itself; see
+[Warnings layout](#warnings-layout).
+
 The exit code is 1 if there are errors, so the command can be used in scripts.
 
 ### 4.4 `vsctrl analyze`: run the analysis
@@ -423,7 +427,41 @@ runs/20261119-021304_PRIMARY_0b7f2263/
 | `omnibus` | Welch ANOVA (informative only) |
 | `precision` | MDE by n for the next experiment (observed and conservative SD) |
 | `descriptives` | n, mean, SD, SE, 95 % CI of the mean, median, MAD, min, max |
-| `warnings` | Everything that needs attention |
+| `warnings` | Everything that needs attention: columns `warning`, `code`, `category` (see below) |
+
+### Warnings layout
+
+Every warning has a stable `code` and exactly one category. All outputs group warnings under three
+headings, always in this order. Within a heading, warnings keep the order in which they were raised:
+
+| Category | Heading | Meaning |
+|---|---|---|
+| `conclusion` | Affects a conclusion | The warning can change what the run concludes |
+| `assumption` | Assumptions and data quality | An assumption of the analysis, or the quality of the data |
+| `context` | Design and context | How the design, the plan or the error control frame the results |
+
+- `interpretation.txt`: each family's section ends with its WARNINGS, and a final RUN-LEVEL WARNINGS
+  section holds the plan, validation and across-family warnings, each grouped under the headings above.
+- `report.html`: one "Warnings (read first)" list with the three headings. Family warnings are prefixed with
+  `[family]` when there are several families. The family interpretation embedded below it does not repeat them.
+- Excel `warnings` sheet: one row per warning, columns `warning` (the message), `code` and `category`, sorted
+  by category. A family's sheet holds its own warnings plus the run-level warnings that are untagged or
+  tagged for that family. A validation warning about family A does not appear in family B's workbook.
+
+**Each condition is reported once.** Some conditions are found both when the data are validated and again
+when a family is analysed. In a run, the run-level warning is dropped when the analysis reports the same
+condition for the same family and treatments:
+
+| Validation / plan warning | Reported in the run as |
+|---|---|
+| `VALIDATE_BLOCKS_NO_CONTROL` (blocks without control) | `BLOCK_NO_CONTROL` |
+| `VALIDATE_CONFOUNDED` (treatment never shares a block with the control) | `BLOCK_CONFOUNDED` |
+| `VALIDATE_FEW_SHARED_BLOCKS` (fewer than 3 shared blocks) | `BLOCK_FEW_SHARED` |
+| `PLAN_NO_DELTA` (the plan declares no δ) | `INFER_NO_DELTA` (in any family) |
+
+If the analysis does not report the condition, the validation warning is kept, so no condition is ever lost.
+For example, a SENSITIVITY run that sets δ on a plan without δ keeps `PLAN_NO_DELTA`. `vsctrl validate` is
+unchanged: it still prints the validation warnings.
 
 ### Figures
 

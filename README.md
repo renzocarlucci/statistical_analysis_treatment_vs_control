@@ -61,6 +61,14 @@ Each run folder, `runs/<timestamp>_<label>_<planhash>/`, contains:
 - per family: `<family>_results.xlsx` (README sheet first) and figures;
 - `summary_families.xlsx` when there are several families.
 
+Warnings are grouped under three headings, in this order: *Affects a conclusion*, *Assumptions and data quality*,
+*Design and context*. The grouping is the same in `interpretation.txt`, in the "Warnings (read first)" list of
+`report.html` and in the Excel `warnings` sheet, whose columns are `warning`, `code` and `category`. Each
+condition is reported once per output. A data-validation warning (blocks without control, confounding, fewer
+than 3 shared blocks) and the plan's "No δ" warning are dropped from a run when the analysis of that family
+reports the same condition under its own code. `vsctrl validate` still prints them. See
+[`docs/user_guide.md`](docs/user_guide.md#warnings-layout).
+
 ## What it does (summary)
 
 **Primary analysis.** Welch t vs control (default), Holm or parametric max-t. Dunnett and Brunner–Munzel are available as primary methods if pre-specified. Pretest-driven method choice is not allowed as primary.
