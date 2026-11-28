@@ -400,3 +400,53 @@ def test_golden_demo(case, request):
     expected = json.loads(ref.read_text(encoding="utf-8"))
     got = demo_snapshot(request.getfixturevalue(f"demo_{case}"))
     assert_same(expected, got)
+
+
+# ---------------------------------------------------------------------------
+# 4. Golden run on the study data (read in place; nothing is copied into the repo)
+# ---------------------------------------------------------------------------
+# The single declared exception to RTOL: scipy's classical Shapiro-Wilk W and
+# its p-value depend on the scipy version (measured differences < 5e-9). It
+# covers these four (sheet, column) pairs and nothing else; the calibrated p
+# and every other column keep RTOL.
+SHAPIRO_RTOL = 1e-7
+STUDY_COL_RTOL = {
+    ("normality", "W"): SHAPIRO_RTOL,
+    ("normality", "p_classical"): SHAPIRO_RTOL,
+    ("normality_global", "W"): SHAPIRO_RTOL,
+    ("normality_global", "p_classical"): SHAPIRO_RTOL,
+}
+
+
+@pytest.mark.regression
+def test_golden_study_run(tmp_path):
+    import os
+
+    from conftest import regression_data_dir
+    from vsctrl.io import sha256
+
+    golden = os.environ.get("VSCTRL_GOLDEN_RUN")
+    if not golden or not Path(golden).is_dir():
+        pytest.skip("VSCTRL_GOLDEN_RUN does not point to a run folder")
+    data_dir = regression_data_dir()
+    if data_dir is None:
+        pytest.skip("VSCTRL_REGRESSION_DATA not set")
+    golden = Path(golden)
+    manifest = json.loads((golden / "run_manifest.json").read_text(encoding="utf-8"))
+
+    plan = load_plan(golden / "plan_used.yaml")
+    assert plan.sha256 == manifest["plan_sha256"]
+    specs = []
+    for f in manifest["data_files"]:
+        p = data_dir / Path(f["path"]).name
+        assert sha256(p) == f["sha256"], f"{p} is not the file the golden run analysed"
+        specs.append(DataSpec(p, f["family"]))
+    spec = resolve_run(plan, manifest["overrides"], manifest["override_reason"] or "",
+                       sensitivity=manifest["sensitivity_name"])
+    assert spec.label == manifest["run_label"]
+    rd = run(spec, specs, tmp_path / "runs")
+
+    expected = normalise_run_dir(golden, mask_data_sha=False)["workbooks"]
+    got = json.loads(json.dumps(normalise_run_dir(rd, mask_data_sha=False, tmp=tmp_path)["workbooks"]))
+    assert [w["file"] for w in got] == [w["file"] for w in expected]
+    assert_same(expected, got, col_rtol=STUDY_COL_RTOL)
