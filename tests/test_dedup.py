@@ -120,7 +120,7 @@ def test_condition_reported_once_under_superseding_code(tmp_path, case, capsys, 
         assert pd.read_excel(shared["specs"][0].path).equals(pd.read_excel(path))
         rd = shared["run_dir"]
     else:
-        rd = run(spec, [DataSpec(path)], tmp_path / "runs")
+        rd = run(spec, [DataSpec(path)], tmp_path / "runs", figures=False)
     txt, wlist, xl = _outputs(rd)
     codes = list(xl["code"])
     assert codes.count(f_code) == 1 and v_code not in codes
@@ -150,7 +150,7 @@ def silent_block_design(monkeypatch):
 def test_validation_warning_kept_without_counterpart(tmp_path, case, silent_block_design):
     _, _, v_code, v_msg, f_code, _ = CASES[case]
     _, _, spec, path = _setup(tmp_path, case)
-    rd = run(spec, [DataSpec(path)], tmp_path / "runs")
+    rd = run(spec, [DataSpec(path)], tmp_path / "runs", figures=False)
     txt, wlist, xl = _outputs(rd)
     assert list(xl["code"]).count(v_code) == 1 and f_code not in set(xl["code"])
     assert list(xl["warning"]).count(v_msg) == 1
@@ -166,7 +166,7 @@ def test_sensitivity_with_delta_reports_no_delta_warning(tmp_path):
                                                                   "analysis.delta_justification_biology": "b"})
     assert spec.label.startswith("SENSITIVITY")
     assert "PLAN_NO_DELTA" in [w.code for w in plan.warnings]          # the plan file still has no δ
-    rd = run(spec, [DataSpec(path)], tmp_path / "runs")
+    rd = run(spec, [DataSpec(path)], tmp_path / "runs", figures=False)
     txt, wlist, xl = _outputs(rd)
     assert not {"PLAN_NO_DELTA", "INFER_NO_DELTA"} & set(xl["code"])
     assert NO_DELTA not in list(xl["warning"])
@@ -192,7 +192,7 @@ def silent_infer_no_delta(monkeypatch):
 def test_plan_no_delta_kept_without_counterpart(tmp_path, silent_infer_no_delta):
     _, _, spec, path = _setup(tmp_path, "no_delta")
     assert spec.is_primary
-    rd = run(spec, [DataSpec(path)], tmp_path / "runs")
+    rd = run(spec, [DataSpec(path)], tmp_path / "runs", figures=False)
     txt, wlist, xl = _outputs(rd)
     assert list(xl["code"]).count("PLAN_NO_DELTA") == 1 and "INFER_NO_DELTA" not in set(xl["code"])
     assert list(xl["warning"]).count(NO_DELTA) == 1
@@ -213,7 +213,7 @@ def test_sensitivity_dunnett_reports_dunnett_warning(tmp_path):
     _, plan, spec, path = _setup(tmp_path, "no_delta", overrides={"analysis.method": "dunnett"})
     assert spec.label.startswith("SENSITIVITY")
     assert "PLAN_DUNNETT_EQUAL_VARIANCES" not in [w.code for w in plan.warnings]
-    rd = run(spec, [DataSpec(path)], tmp_path / "runs")
+    rd = run(spec, [DataSpec(path)], tmp_path / "runs", figures=False)
     txt, wlist, xl = _outputs(rd)
     assert list(xl["code"]).count("PLAN_DUNNETT_EQUAL_VARIANCES") == 1
     assert list(xl["warning"]).count(DUNNETT_PLAN) == 1
@@ -246,13 +246,13 @@ def _family_sheets(rd):
 def test_family_tagged_validation_warning_only_in_its_sheet(tmp_path, silent_block_design):
     spec, specs = _two_families(tmp_path)
     msg = "'DrugB' shares only 2 block(s) with the control [family Cav3.1]."
-    a, b = _family_sheets(run(spec, specs, tmp_path / "runs"))
+    a, b = _family_sheets(run(spec, specs, tmp_path / "runs", figures=False))
     assert list(a["code"]).count("VALIDATE_FEW_SHARED_BLOCKS") == 1 and msg in list(a["warning"])
     assert "VALIDATE_FEW_SHARED_BLOCKS" not in set(b["code"]) and msg not in list(b["warning"])
 
 
 def test_family_tagged_condition_superseded_in_its_sheet(tmp_path):
     spec, specs = _two_families(tmp_path)
-    a, b = _family_sheets(run(spec, specs, tmp_path / "runs"))
+    a, b = _family_sheets(run(spec, specs, tmp_path / "runs", figures=False))
     assert list(a["code"]).count("BLOCK_FEW_SHARED") == 1 and "VALIDATE_FEW_SHARED_BLOCKS" not in set(a["code"])
     assert not {"BLOCK_FEW_SHARED", "VALIDATE_FEW_SHARED_BLOCKS"} & set(b["code"])

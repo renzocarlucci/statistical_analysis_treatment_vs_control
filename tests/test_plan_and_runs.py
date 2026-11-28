@@ -2,6 +2,7 @@
 reproducibility of random streams, HTML report."""
 
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -206,6 +207,45 @@ def test_multi_family_summary_and_warning(tmp_path):
     assert set(s["family"]) == {"Cav3.1", "Cav3.2"} and len(s) == 6
     txt = (rd / "interpretation.txt").read_text()
     assert "BETWEEN-FAMILY COMPARISONS WERE NOT TESTED" in txt and "per family" in txt
+
+
+FIGURES = ("raw_data", "qq_calibrated", "residuals", "estimates", "precision", "block_means")
+IMG = re.compile(r'\n<img alt="[^"]*" src="data:image/png;base64,[A-Za-z0-9+/=]*">')
+
+
+def test_figures_false_omits_only_figures(tmp_path, monkeypatch):
+    """A default run writes every figure; figures=False (tests only) differs
+    from it only by the missing PNGs and the figure blocks in report.html."""
+    import datetime as dt
+    from types import SimpleNamespace
+    from vsctrl import families
+
+    frozen = dt.datetime(2026, 1, 2, 3, 4, 5)       # same 'created' and folder name in both runs
+    monkeypatch.setattr(families, "dt", SimpleNamespace(datetime=SimpleNamespace(now=lambda: frozen)))
+    p = _write_plan(tmp_path, families={"variable": "channel", "levels": ["Cav3.1", "Cav3.2"]})
+    _long_df(families=["Cav3.1", "Cav3.2"]).to_excel(tmp_path / "d.xlsx", index=False)
+    spec = resolve_run(load_plan(p))
+    full = run(spec, [DataSpec(tmp_path / "d.xlsx")], tmp_path / "full")
+    bare = run(spec, [DataSpec(tmp_path / "d.xlsx")], tmp_path / "bare", figures=False)
+    assert full.name == bare.name
+
+    files = lambda rd: {q.relative_to(rd).as_posix() for q in rd.rglob("*") if q.is_file()}
+    pngs = {f"{s}/{s}_{f}.png" for s in ("Cav3-1", "Cav3-2") for f in FIGURES}
+    assert {f for f in files(full) if f.endswith(".png")} == pngs
+    assert files(bare) == files(full) - pngs
+    for f in sorted(files(bare)):
+        a, b = full / f, bare / f
+        if f.endswith(".xlsx"):
+            sa, sb = pd.read_excel(a, sheet_name=None), pd.read_excel(b, sheet_name=None)
+            assert list(sa) == list(sb), f
+            for name in sa:
+                pd.testing.assert_frame_equal(sa[name], sb[name], check_exact=True, obj=f"{f}:{name}")
+        elif f == "report.html":
+            ha, hb = a.read_text(encoding="utf-8"), b.read_text(encoding="utf-8")
+            assert len(IMG.findall(ha)) == len(pngs) and not IMG.findall(hb)
+            assert IMG.sub("", ha) == hb
+        else:                                        # interpretation.txt, run_manifest.json, plan_used.yaml
+            assert a.read_bytes() == b.read_bytes(), f
 
 
 def test_validation_failure_stops_run(tmp_path):

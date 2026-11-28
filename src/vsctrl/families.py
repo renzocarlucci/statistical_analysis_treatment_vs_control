@@ -96,7 +96,10 @@ def load_inputs(specs: list[DataSpec], label_map: dict, plan_family_var: str | N
 
 
 def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False,
-        title: str | None = None) -> Path:
+        title: str | None = None, figures: bool = True) -> Path:
+    """Analyse every family and write a new run folder. figures=False draws no
+    PNGs and leaves the figure blocks out of report.html; every other output is
+    the same. It is for tests only and is not exposed in the CLI."""
     eff = spec.effective
     plan = spec.plan
     label_map = eff["data_cleaning"]["label_map"] or {}
@@ -192,7 +195,7 @@ def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False
         stem = _slug(fr.name) if fr.name else "results"
         allw = [w for w in global_warnings if w.family is None or w.family == fr.name] + fr.warnings
         report.write_excel(sub / f"{stem}_results.xlsx", fr, mrows, diff, allw)
-        figs[fr.name] = plots.all_figures(fr, eff, sub, stem)
+        figs[fr.name] = plots.all_figures(fr, eff, sub, stem) if figures else {}
         if write_r and fr.fam.blocks is not None:
             export_r(fr.fam, sub, eff["analysis"]["alpha"], eff["analysis"]["direction"],
                      eff["analysis"]["adjustment"], spec.label, manifest["plan_sha256"], __version__)

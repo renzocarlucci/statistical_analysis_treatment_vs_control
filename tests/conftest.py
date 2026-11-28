@@ -83,7 +83,9 @@ def demo_wide(demo_root):
 def few_shared_run(tmp_path_factory):
     """test_warning_codes._few_shared_run (DrugB shares 2 blocks with the
     control), run once. Keeps the RunSpec, the data specs, the run folder and
-    the run-level warnings families.run passes to the reports (as a tuple)."""
+    the run-level warnings families.run passes to the reports (as a tuple).
+    Run with figures=False: its users (test_dedup, test_warning_codes) read
+    only warnings, never figures."""
     from test_warning_codes import _few_shared_run
     from vsctrl import report
     from vsctrl.families import run
@@ -98,5 +100,5 @@ def few_shared_run(tmp_path_factory):
 
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(report, "write_interpretation", spy)
-        rd = run(spec, specs, tmp / "runs")
+        rd = run(spec, specs, tmp / "runs", figures=False)
     return {"spec": spec, "specs": specs, "run_dir": rd, "global_warnings": seen["global"]}

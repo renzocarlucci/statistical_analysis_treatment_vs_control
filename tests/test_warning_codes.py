@@ -181,7 +181,7 @@ def run_level(monkeypatch):
     monkeypatch.setattr(report, "write_interpretation", spy)
 
     def go(spec, specs, outdir):
-        run(spec, specs, outdir)
+        run(spec, specs, outdir, figures=False)
         return seen["global"]
     return go
 
@@ -379,7 +379,7 @@ def test_excel_gets_only_own_family_run_level_warnings(tmp_path, monkeypatch):
                                            treatments=("Ghost",))]
     monkeypatch.setattr(families, "validate_data", extra)
     plan = plan_from_dict(plan_dict(families={"variable": "channel", "levels": ["Cav3.1", "Cav3.2"]}))
-    rd = run(resolve_run(plan), _two_family_files(tmp_path), tmp_path / "runs")
+    rd = run(resolve_run(plan), _two_family_files(tmp_path), tmp_path / "runs", figures=False)
     m1 = list(pd.read_excel(rd / "Cav3-1" / "Cav3-1_results.xlsx", sheet_name="warnings")["warning"])
     m2 = list(pd.read_excel(rd / "Cav3-2" / "Cav3-2_results.xlsx", sheet_name="warnings")["warning"])
     assert "only for Cav3.1" in m1 and "only for Cav3.1" not in m2
