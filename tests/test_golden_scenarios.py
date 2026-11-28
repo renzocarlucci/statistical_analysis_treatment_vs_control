@@ -82,7 +82,31 @@ def make_s1(path: Path) -> Path:
     return path
 
 
-SCENARIOS = {"s1": make_s1}
+def make_s2(path: Path) -> Path:
+    """S2: wide format (no blocks; the plan says rows are sessions).
+
+    Spreadsheet row 5 (index 3) holds a robust-z outlier in Vehicle and in
+    Drug 1, a value of 112 in Drug 3 (outside the plan's [0, 100] per
+    measurement) and one of the upper Drug 2 cluster: co-location by row.
+    Drug 2 has two clusters (6 values near 25, 4 near 70): a gap warning.
+    """
+    rng = np.random.default_rng(2002)
+    cols = {
+        "Vehicle": rng.normal(20, 3, 8),
+        "Drug 1": rng.normal(35, 3, 8),
+        "Drug 2": np.r_[rng.normal(25, 1.5, 6), rng.normal(70, 1.5, 4)],
+        "Drug 3": rng.normal(22, 3, 8),
+    }
+    cols["Vehicle"][3] = 45.0
+    cols["Drug 1"][3] = 70.0
+    cols["Drug 3"][3] = 112.0
+    cols["Drug 2"][[3, 6]] = cols["Drug 2"][[6, 3]]
+    wide = pd.DataFrame({g: pd.Series(np.round(v, 2)) for g, v in cols.items()})
+    wide.to_excel(path, index=False)
+    return path
+
+
+SCENARIOS = {"s1": make_s1, "s2": make_s2}
 
 
 def run_scenario(case: str, tmp: Path) -> dict:
@@ -194,3 +218,32 @@ def test_s1_checklist(scenario):
     assert bool(sens.loc["Compound B", "conclusion_changes"])
     # CHO: n < 3 fallback in the sensitivity without flagged values
     assert has(cho.warnings, "Sensitivity: 'Compound A' would keep n < 3 or zero variance")
+
+
+def test_s2_checklist(scenario):
+    sc = scenario("s2")
+    p = primary(sc)
+    fr = p["fams"][None]
+    t = fr.tables
+    manifest = json.loads((p["run_dir"] / "run_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["data_format"] == "wide" and manifest["method"] == "brunner_munzel"
+
+    # primary Brunner–Munzel (p̂ scale, permutation p)
+    assert fr.method_name == "Brunner–Munzel (permutation) + Holm"
+    assert "p_hat" in t["comparisons"] and "difference" not in t["comparisons"]
+    assert "p_hat_primary" in t["sens_flagged"]
+    # no blocks: independence warning; co-location by spreadsheet row (rows are sessions: no caveat)
+    assert fr.fam.blocks is None
+    assert has(fr.warnings, "No block information: each measurement is assumed")
+    assert "colocation" in t and list(t["colocation"].columns)[0] == "row"
+    assert has(fr.warnings, "flagged values sit in the same spreadsheet row (5: Drug 1, Drug 2, Drug 3, Vehicle)")
+    assert not has(fr.warnings, "Rows are only meaningful")
+    # gap in Drug 2 (two clusters), with no δ or relevant gap declared
+    gaps = t["gaps"].set_index("group")
+    assert bool(gaps.loc["Drug 2", "flag_calibrated"]) and gaps.loc["Drug 2", "pattern"] == "two clusters"
+    assert has(fr.warnings, "'Drug 2': two clusters (calibrated p")
+    assert has(fr.extras, "Gap check: no δ or relevant gap declared")
+    # out-of-range value (bounds per measurement)
+    rng_tab = t["range"].set_index("group")
+    assert rng_tab.loc["Drug 3", "n_beyond_tolerance"] == 1
+    assert has(fr.warnings, "'Drug 3': 1 value(s) outside [0, 100]")

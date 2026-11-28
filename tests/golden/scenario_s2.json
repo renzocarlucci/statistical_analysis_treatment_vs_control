@@ -1,0 +1,571 @@
+{
+ "case": "s2",
+ "input_data": [
+  {
+   "name": "Sheet1",
+   "columns": [
+    ["Vehicle", "numeric"],
+    ["Drug 1", "numeric"],
+    ["Drug 2", "numeric"],
+    ["Drug 3", "numeric"]
+   ],
+   "rows": [
+    [{"f": "20.38"}, {"f": "34.58"}, {"f": "26.37"}, {"f": "21.63"}],
+    [{"f": "16.19"}, {"f": "31.05"}, {"f": "26.22"}, {"f": "25.17"}],
+    [{"f": "20.37"}, {"f": "32.44"}, {"f": "24.91"}, {"f": "18.15"}],
+    [{"f": "45.0"}, {"f": "70.0"}, {"f": "68.79"}, {"f": "112.0"}],
+    [{"f": "23.03"}, {"f": "40.99"}, {"f": "25.91"}, {"f": "24.78"}],
+    [{"f": "22.16"}, {"f": "35.87"}, {"f": "27.77"}, {"f": "17.09"}],
+    [{"f": "22.14"}, {"f": "33.18"}, {"f": "24.12"}, {"f": "21.86"}],
+    [{"f": "20.99"}, {"f": "40.87"}, {"f": "69.77"}, {"f": "25.16"}],
+    [{"f": "nan"}, {"f": "nan"}, {"f": "69.75"}, {"f": "nan"}],
+    [{"f": "nan"}, {"f": "nan"}, {"f": "71.49"}, {"f": "nan"}]
+   ]
+  }
+ ],
+ "runs": [
+  {
+   "label": "PRIMARY",
+   "family_warnings": [
+    {
+     "family": null,
+     "warnings": [
+      "'Drug 3': 1 value(s) outside [0, 100]. Check how the response is computed (e.g. drift or run-up producing negative % inhibition).",
+      "Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method.",
+      "15 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method.",
+      "'Vehicle': isolated value (calibrated p = 0.000999); split 7|1 between 23 and 45. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause.",
+      "'Drug 1': isolated value (calibrated p = 0.000999); split 7|1 between 41 and 70. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause.",
+      "'Drug 2': two clusters (calibrated p = 0.000999); split 6|4 between 27.8 and 68.8. The mean may not be a meaningful summary of this group: report its individual values and look for a technical or biological cause.",
+      "'Drug 3': isolated value (calibrated p = 0.000999); split 7|1 between 25.2 and 112. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause.",
+      "The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Drug 2. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 13.1 > 4.)",
+      "7 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
+      "No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified.",
+      "CO-LOCATION: 4 of 7 flagged values sit in the same spreadsheet row (5: Drug 1, Drug 2, Drug 3, Vehicle); chance probability ≈ 0.006. Look for a common technical cause in that session.",
+      "No δ: 'inactive' cannot be distinguished from 'inconclusive', and relevance cannot be decided."
+     ]
+    }
+   ],
+   "manifest": {
+    "run_label": "PRIMARY",
+    "run_kind": "primary",
+    "created": "<masked>",
+    "plan_file": "<masked>",
+    "plan_sha256": "381117a424d5c7f54293e1fba880467127ec7d0d0a9e71c01a12f91264dd306e",
+    "plan_date_written": "2026-11-20",
+    "plan_data_seen": false,
+    "plan_data_seen_details": "",
+    "overrides": {},
+    "override_reason": null,
+    "sensitivity_name": null,
+    "data_files": [
+     {
+      "path": "<masked>",
+      "family": null,
+      "sha256": "<masked>"
+     }
+    ],
+    "data_format": "wide",
+    "data_cleaning_label_map": {},
+    "families": [],
+    "control": "Vehicle",
+    "method": "brunner_munzel",
+    "adjustment": "holm",
+    "direction": "two-sided",
+    "alpha_per_family": 0.05,
+    "delta": null,
+    "seed": 202,
+    "random_streams": "independent per component (SeedSequence(seed, crc32(name)))",
+    "vsctrl_version": "<masked>",
+    "vsctrl_git_commit": "<masked>",
+    "python": "<masked>",
+    "numpy": "<masked>",
+    "scipy": "<masked>",
+    "pandas": "<masked>",
+    "matplotlib": "<masked>"
+   },
+   "figures": [
+    "results_estimates.png",
+    "results_precision.png",
+    "results_qq_calibrated.png",
+    "results_raw_data.png",
+    "results_residuals.png"
+   ],
+   "interpretation": [
+    "vsctrl <vsctrl_version> | PRIMARY",
+    "Created <created> | plan SHA-256 381117a424d5c7f54293e1fba880467127ec7d0d0a9e71c01a12f91264dd306e | written 2026-11-20 | data seen before plan: False",
+    "",
+    "==============================================================================",
+    "",
+    "Brunner–Munzel (permutation) + Holm vs 'Vehicle' | α = 0.05 | two-sided | δ = not defined",
+    "",
+    "Without δ only 'different from 0' vs 'not detected' can be distinguished. To decide relevance (screening), define δ BEFORE seeing the data.",
+    "- Drug 1: p̂ = 0.891 [95% CI 0.631, 1], adjusted p = 0.0236 -> STOCHASTIC DOMINANCE (p̂ ≠ 0.5).",
+    "- Drug 2: p̂ = 0.925 [95% CI 0.753, 1], adjusted p = 0.00644 -> STOCHASTIC DOMINANCE (p̂ ≠ 0.5).",
+    "- Drug 3: p̂ = 0.609 [95% CI 0.275, 0.944], adjusted p = 0.473 -> NO DIFFERENCE DETECTED.",
+    "",
+    "Gap check: no δ or relevant gap declared, so only the calibrated gap statistic is available, and it has almost no power at n = 5–7.",
+    "Co-location chance probability of the most-flagged row: 0.006",
+    "",
+    "WARNINGS",
+    " - 'Drug 3': 1 value(s) outside [0, 100]. Check how the response is computed (e.g. drift or run-up producing negative % inhibition).",
+    " - Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method.",
+    " - 15 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method.",
+    " - 'Vehicle': isolated value (calibrated p = 0.000999); split 7|1 between 23 and 45. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause.",
+    " - 'Drug 1': isolated value (calibrated p = 0.000999); split 7|1 between 41 and 70. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause.",
+    " - 'Drug 2': two clusters (calibrated p = 0.000999); split 6|4 between 27.8 and 68.8. The mean may not be a meaningful summary of this group: report its individual values and look for a technical or biological cause.",
+    " - 'Drug 3': isolated value (calibrated p = 0.000999); split 7|1 between 25.2 and 112. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause.",
+    " - The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Drug 2. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 13.1 > 4.)",
+    " - 7 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded.",
+    " - No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified.",
+    " - CO-LOCATION: 4 of 7 flagged values sit in the same spreadsheet row (5: Drug 1, Drug 2, Drug 3, Vehicle); chance probability ≈ 0.006. Look for a common technical cause in that session.",
+    " - No δ: 'inactive' cannot be distinguished from 'inconclusive', and relevance cannot be decided.",
+    "",
+    "CHECKLIST BEFORE REPORTING",
+    " [ ] What is one n? Independent units, or measurements within the same day/batch?",
+    " [ ] Does every treatment share blocks with the control? (design table)",
+    " [ ] Were method, family, δ, direction and exclusions fixed BEFORE seeing the data? (run label)",
+    " [ ] Is δ justified by biology/pharmacology (not by assay noise)?",
+    " [ ] Do exclusions follow documented technical criteria only (never robust z)?",
+    " [ ] Is the conclusion stable across: sensitivity without flagged values, method",
+    "     concordance and (if blocks exist) the within-block analysis?",
+    " [ ] Any group at ceiling/floor? -> not gradable at this concentration.",
+    " [ ] Any group whose mean is not a meaningful summary (gaps)? -> report its values.",
+    " [ ] Nulls reported as 'no effect larger than X', never as 'inactive'.",
+    " [ ] No claim of potency, potency ranking or potency-ratio selectivity from one concentration.",
+    " [ ] Measurement protocol reported (it defines the estimand).",
+    ""
+   ],
+   "workbooks": [
+    {
+     "file": "results_results.xlsx",
+     "sheets": [
+      {
+       "name": "README",
+       "columns": [
+        ["sheet", "string"],
+        ["content", "string"],
+        ["how_to_read", "string"]
+       ],
+       "rows": [
+        ["run", "Run label, plan hash and date, data hashes, overrides, versions, seed.", "Paste into the analysis record. Only a PRIMARY run is the pre-specified result; 'PLAN WRITTEN AFTER DATA WERE SEEN' cannot be called pre-specified; SENSITIVITY runs are never primary."],
+        ["plan_vs_run", "Every plan field that differs in this run.", "Empty for a primary run."],
+        ["comparisons", "PRIMARY analysis of this run.", "difference = Δ in response units. ci_ind_*: individual; ci_sim_*: simultaneous (family). Bounds have the same sidedness as the test (an infinite bound = one-sided). p_adj: H0 Δ = 0. p_delta_adj: H0 effect ≤ δ. eq_lower/eq_upper: one-sided simultaneous bounds used for negligibility (TOST). max_compatible_effect: 'no effect larger than X' at family level. classification: see guide."],
+        ["concordance", "Conclusion for H0: Δ = 0 with Welch, Brunner–Munzel and Dunnett.", "Sensitivity. Methods invalid for these data are shown but not counted. NEVER choose the method by significance."],
+        ["sens_flagged", "Primary repeated without robust-z flagged values.", "conclusion_changes = TRUE -> fragile result. Do not report the version without them unless a technical cause is documented."],
+        ["sens_excluded", "Primary repeated including technically excluded rows.", "Shows the influence of the exclusions."],
+        ["block_table / block_summary / block_global", "Design group × block, ICC, design effect.", "Empty control cells or groups without shared blocks = confounding. Design effect > 1.5 = per-measurement analysis anticonservative."],
+        ["within_block_contrasts", "Block as experimental unit: treatment − control within each block, t across blocks, Holm.", "If it differs from the primary, the conclusion depends on assuming independence."],
+        ["gaps", "Largest gap per group: calibrated statistic and 'gap ≥ relevant gap'.", "A flag means the mean may not summarize the group. Never a reason to exclude."],
+        ["colocation", "Flagged values per block (or spreadsheet row).", "Several flags in one session point to a common technical cause. Rows are meaningful only if they are sessions."],
+        ["omnibus", "ANOVA of the same type.", "Informative; gates nothing."],
+        ["variances / variances_global", "Brown–Forsythe and variance ratios.", "Read the ratios; a non-significant test does not mean equal variances at small n."],
+        ["mean_variance", "SD vs mean.", "For planning a transformation of the next study only."],
+        ["normality / normality_global", "Shapiro: classical and calibrated p; Q–Q band counts.", "Use the calibrated p and the simultaneous envelope; ~5 % of points outside the pointwise band is expected."],
+        ["outliers", "Values with |robust z| > threshold.", "An alert, not a test."],
+        ["range", "Proximity to bounds and values beyond them.", "Ceiling/floor = cannot be graded at this concentration."],
+        ["precision", "Prospective MDE by n, same sidedness and adjustment as the plan.", "Plan with sd_type = cons. For the NEXT experiment, not post hoc power."],
+        ["descriptives", "Mean, SD, 95 % CI of the mean, median, MAD.", {"f": "nan"}],
+        ["warnings", "Everything that needs attention before reporting.", "Always read."]
+       ]
+      },
+      {
+       "name": "run",
+       "columns": [
+        ["field", "string"],
+        ["value", "string"]
+       ],
+       "rows": [
+        ["run_label", "PRIMARY"],
+        ["run_kind", "primary"],
+        ["created", "<masked>"],
+        ["plan_file", "<masked>"],
+        ["plan_sha256", "381117a424d5c7f54293e1fba880467127ec7d0d0a9e71c01a12f91264dd306e"],
+        ["plan_date_written", "2026-11-20"],
+        ["plan_data_seen", "False"],
+        ["plan_data_seen_details", {"f": "nan"}],
+        ["overrides", "{}"],
+        ["override_reason", "NA"],
+        ["sensitivity_name", "NA"],
+        ["data_files", "[{'path': '<masked>', 'family': None, 'sha256': '<masked>'}]"],
+        ["data_format", "wide"],
+        ["data_cleaning_label_map", "{}"],
+        ["families", "[]"],
+        ["control", "Vehicle"],
+        ["method", "brunner_munzel"],
+        ["adjustment", "holm"],
+        ["direction", "two-sided"],
+        ["alpha_per_family", "0.05"],
+        ["delta", "NA"],
+        ["seed", "202"],
+        ["random_streams", "independent per component (SeedSequence(seed, crc32(name)))"],
+        ["vsctrl_version", "<masked>"],
+        ["vsctrl_git_commit", "<masked>"],
+        ["python", "<masked>"],
+        ["numpy", "<masked>"],
+        ["scipy", "<masked>"],
+        ["pandas", "<masked>"],
+        ["matplotlib", "<masked>"]
+       ]
+      },
+      {
+       "name": "plan_vs_run",
+       "columns": [
+        ["field", "empty"],
+        ["plan", "empty"],
+        ["run", "empty"]
+       ],
+       "rows": []
+      },
+      {
+       "name": "comparisons",
+       "columns": [
+        ["treatment", "string"],
+        ["n_trt", "numeric"],
+        ["n_ctrl", "numeric"],
+        ["median_trt", "numeric"],
+        ["median_ctrl", "numeric"],
+        ["median_difference", "numeric"],
+        ["p_hat", "numeric"],
+        ["ci_phat_lower", "numeric"],
+        ["ci_phat_upper", "numeric"],
+        ["W", "numeric"],
+        ["df", "numeric"],
+        ["p_raw", "numeric"],
+        ["p_min_attainable", "numeric"],
+        ["permutation", "string"],
+        ["p_adj", "numeric"],
+        ["sidedness", "string"],
+        ["significant", "bool"],
+        ["classification", "string"]
+       ],
+       "rows": [
+        ["Drug 1", 8, 8, {"f": "35.22499999999999"}, {"f": "21.565"}, {"f": "13.66"}, {"f": "0.890625"}, {"f": "0.6314302830791829"}, {"f": "1.0"}, {"f": "3.535533905932737"}, {"f": "7.285595337218983"}, {"f": "0.01181041181041181"}, {"f": "0.0001554001554001554"}, "exact", {"f": "0.02362082362082362"}, "two-sided", true, "STOCHASTIC DOMINANCE (p̂ ≠ 0.5)"],
+        ["Drug 2", 10, 8, {"f": "27.07"}, {"f": "21.565"}, {"f": "5.505000000000003"}, {"f": "0.925"}, {"f": "0.7525141025876947"}, {"f": "1.0"}, {"f": "5.467773927672754"}, {"f": "10.30998248686515"}, {"f": "0.002148178618766854"}, {"f": "4.570592805886923e-05"}, "exact", {"f": "0.006444535856300561"}, "two-sided", true, "STOCHASTIC DOMINANCE (p̂ ≠ 0.5)"],
+        ["Drug 3", 8, 8, {"f": "23.32"}, {"f": "21.565"}, {"f": "1.755000000000003"}, {"f": "0.609375"}, {"f": "0.2751654903849855"}, {"f": "0.9435845096150145"}, {"f": "0.7071067811865476"}, {"f": "12.98298190990423"}, {"f": "0.4731934731934732"}, {"f": "0.0001554001554001554"}, "exact", {"f": "0.4731934731934732"}, "two-sided", false, "NO DIFFERENCE DETECTED"]
+       ]
+      },
+      {
+       "name": "concordance",
+       "columns": [
+        ["treatment", "string"],
+        ["p_adj_brunner_munzel", "numeric"],
+        ["significant_brunner_munzel", "bool"],
+        ["p_adj_welch", "numeric"],
+        ["significant_welch", "bool"],
+        ["p_adj_dunnett", "numeric"],
+        ["significant_dunnett", "bool"],
+        ["concordant", "bool"],
+        ["note_dunnett", "string"]
+       ],
+       "rows": [
+        ["Drug 1", {"f": "0.02362082362082362"}, true, {"f": "0.03576475765909624"}, true, {"f": "0.3111130520235691"}, false, true, "not counted: variance ratio max/min = 13.1 > 4"],
+        ["Drug 2", {"f": "0.006444535856300561"}, true, {"f": "0.05414932450866923"}, false, {"f": "0.1430478404208982"}, false, false, "not counted: variance ratio max/min = 13.1 > 4"],
+        ["Drug 3", {"f": "0.4731934731934732"}, false, {"f": "0.4436209815509227"}, false, {"f": "0.70014744386602"}, false, true, "not counted: variance ratio max/min = 13.1 > 4"]
+       ]
+      },
+      {
+       "name": "sens_flagged",
+       "columns": [
+        ["treatment", "string"],
+        ["removed_trt", "numeric"],
+        ["removed_ctrl", "numeric"],
+        ["p_hat_primary", "numeric"],
+        ["p_hat_sensitivity", "numeric"],
+        ["p_adj_primary", "numeric"],
+        ["p_adj_sensitivity", "numeric"],
+        ["class_primary", "string"],
+        ["class_sensitivity", "string"],
+        ["conclusion_changes", "bool"]
+       ],
+       "rows": [
+        ["Drug 1", 1, 1, {"f": "0.890625"}, {"f": "1.0"}, {"f": "0.02362082362082362"}, {"f": "0.001748251748251748"}, "STOCHASTIC DOMINANCE (p̂ ≠ 0.5)", "STOCHASTIC DOMINANCE (p̂ ≠ 0.5)", false],
+        ["Drug 2", 4, 1, {"f": "0.925"}, {"f": "1.0"}, {"f": "0.006444535856300561"}, {"f": "0.002331002331002331"}, "STOCHASTIC DOMINANCE (p̂ ≠ 0.5)", "STOCHASTIC DOMINANCE (p̂ ≠ 0.5)", false],
+        ["Drug 3", 1, 1, {"f": "0.609375"}, {"f": "0.6326530612244898"}, {"f": "0.4731934731934732"}, {"f": "0.4341491841491841"}, "NO DIFFERENCE DETECTED", "NO DIFFERENCE DETECTED", false]
+       ]
+      },
+      {
+       "name": "omnibus",
+       "columns": [
+        ["test", "string"],
+        ["statistic", "numeric"],
+        ["df1", "numeric"],
+        ["df2", "empty"],
+        ["p", "numeric"]
+       ],
+       "rows": [
+        ["Kruskal–Wallis", {"f": "14.57546218487396"}, 3, {"f": "nan"}, {"f": "0.002217851176691466"}]
+       ]
+      },
+      {
+       "name": "variances",
+       "columns": [
+        ["group", "string"],
+        ["n", "numeric"],
+        ["variance", "numeric"],
+        ["sd", "numeric"],
+        ["variance_ratio_vs_control", "numeric"],
+        ["bf_vs_control_F", "numeric"],
+        ["bf_vs_control_p", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 8, {"f": "77.8207357142857"}, {"f": "8.821606186760192"}, {"f": "1.0"}, {"f": "nan"}, {"f": "nan"}],
+        ["Drug 1", 8, {"f": "161.6869642857143"}, {"f": "12.7156189108401"}, {"f": "2.077684858690344"}, {"f": "0.3178688565634309"}, {"f": "0.5818106000987409"}],
+        ["Drug 2", 10, {"f": "519.1386"}, {"f": "22.78461322910705"}, {"f": "6.670954665681742"}, {"f": "2.922428030416059"}, {"f": "0.1066760199430927"}],
+        ["Drug 3", 8, {"f": "1022.563828571429"}, {"f": "31.97755194775592"}, {"f": "13.13999179249233"}, {"f": "0.6928904470430117"}, {"f": "0.4191563679221483"}]
+       ]
+      },
+      {
+       "name": "variances_global",
+       "columns": [
+        ["bf_global_F", "numeric"],
+        ["bf_global_p", "numeric"],
+        ["variance_ratio_max_min", "numeric"]
+       ],
+       "rows": [
+        [{"f": "0.8576436207042837"}, {"f": "0.47369835452832"}, {"f": "13.13999179249233"}]
+       ]
+      },
+      {
+       "name": "mean_variance",
+       "columns": [
+        ["spearman_abs_mean_vs_sd", "numeric"],
+        ["p_spearman", "numeric"],
+        ["slope_log_sd_on_log_mean", "numeric"],
+        ["note", "string"]
+       ],
+       "rows": [
+        [{"f": "0.4"}, {"f": "0.6"}, {"f": "1.14829569574496"}, "Descriptive only. A transformation must be pre-specified."]
+       ]
+      },
+      {
+       "name": "normality",
+       "columns": [
+        ["on", "string"],
+        ["n", "numeric"],
+        ["W", "numeric"],
+        ["p_classical", "numeric"],
+        ["p_calibrated", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 8, {"f": "0.6384927506320728"}, {"f": "0.000445740689039376"}, {"f": "nan"}],
+        ["Drug 1", 8, {"f": "0.6774905147203296"}, {"f": "0.001250151585437559"}, {"f": "nan"}],
+        ["Drug 2", 10, {"f": "0.6860168749108526"}, {"f": "0.0005965859029433234"}, {"f": "nan"}],
+        ["Drug 3", 8, {"f": "0.5101694793976099"}, {"f": "1.369402121407418e-05"}, {"f": "nan"}],
+        ["STANDARDIZED RESIDUALS (pooled)", 34, {"f": "0.7508604752811354"}, {"f": "3.277909121161689e-06"}, {"f": "0.000999000999000999"}]
+       ]
+      },
+      {
+       "name": "normality_global",
+       "columns": [
+        ["W", "numeric"],
+        ["p_classical", "numeric"],
+        ["p_calibrated", "numeric"],
+        ["frac_outside_pointwise_band", "numeric"],
+        ["expected_frac_outside_pointwise_under_normality", "numeric"],
+        ["n_outside_simultaneous_envelope", "numeric"]
+       ],
+       "rows": [
+        [{"f": "0.7508604752811354"}, {"f": "3.277909121161689e-06"}, {"f": "0.000999000999000999"}, {"f": "0.5882352941176471"}, {"f": "0.05"}, 15]
+       ]
+      },
+      {
+       "name": "gaps",
+       "columns": [
+        ["group", "string"],
+        ["n", "numeric"],
+        ["largest_gap", "numeric"],
+        ["split", "string"],
+        ["gap_between", "string"],
+        ["G", "numeric"],
+        ["p_calibrated", "numeric"],
+        ["pattern", "string"],
+        ["flag_calibrated", "bool"],
+        ["flag_gap_ge_relevant", "bool"]
+       ],
+       "rows": [
+        ["Vehicle", 8, {"f": "21.97"}, "7|1", "23.03 → 45", {"f": "9.784422531345594"}, {"f": "0.000999000999000999"}, "isolated value", true, false],
+        ["Drug 1", 8, {"f": "29.01"}, "7|1", "40.99 → 70", {"f": "7.310765739436711"}, {"f": "0.000999000999000999"}, "isolated value", true, false],
+        ["Drug 2", 10, {"f": "41.02000000000001"}, "6|4", "27.77 → 68.79", {"f": "33.83742574338588"}, {"f": "0.000999000999000999"}, "two clusters", true, false],
+        ["Drug 3", 8, {"f": "86.83"}, "7|1", "25.17 → 112", {"f": "26.01396790834311"}, {"f": "0.000999000999000999"}, "isolated value", true, false]
+       ]
+      },
+      {
+       "name": "outliers",
+       "columns": [
+        ["group", "string"],
+        ["value", "numeric"],
+        ["robust_z", "numeric"],
+        ["group_median", "numeric"],
+        ["source_row", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", {"f": "45.0"}, {"f": "13.28311554621851"}, {"f": "21.565"}, 5],
+        ["Drug 1", {"f": "70.0"}, {"f": "6.740154454022999"}, {"f": "35.22499999999999"}, 5],
+        ["Drug 2", {"f": "68.79"}, {"f": "11.01375342465754"}, {"f": "27.07"}, 5],
+        ["Drug 2", {"f": "69.77"}, {"f": "11.27246575342466"}, {"f": "27.07"}, 9],
+        ["Drug 2", {"f": "69.75"}, {"f": "11.26718590998043"}, {"f": "27.07"}, 10],
+        ["Drug 2", {"f": "71.49"}, {"f": "11.72653228962818"}, {"f": "27.07"}, 11],
+        ["Drug 3", {"f": "112.0"}, {"f": "32.41986991869918"}, {"f": "23.32"}, 5]
+       ]
+      },
+      {
+       "name": "range",
+       "columns": [
+        ["group", "string"],
+        ["median", "numeric"],
+        ["frac_near_floor", "numeric"],
+        ["frac_near_ceiling", "numeric"],
+        ["frac_outside_bounds", "numeric"],
+        ["n_beyond_tolerance", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", {"f": "21.565"}, 0, {"f": "0.0"}, {"f": "0.0"}, 0],
+        ["Drug 1", {"f": "35.22499999999999"}, 0, {"f": "0.0"}, {"f": "0.0"}, 0],
+        ["Drug 2", {"f": "27.07"}, 0, {"f": "0.0"}, {"f": "0.0"}, 0],
+        ["Drug 3", {"f": "23.32"}, 0, {"f": "0.125"}, {"f": "0.125"}, 1]
+       ]
+      },
+      {
+       "name": "colocation",
+       "columns": [
+        ["row", "numeric"],
+        ["n_measurements", "numeric"],
+        ["n_flagged", "numeric"],
+        ["groups_flagged", "string"]
+       ],
+       "rows": [
+        [5, 4, 4, "Drug 1, Drug 2, Drug 3, Vehicle"],
+        [10, 1, 1, "Drug 2"],
+        [11, 1, 1, "Drug 2"],
+        [9, 4, 1, "Drug 2"]
+       ]
+      },
+      {
+       "name": "precision",
+       "columns": [
+        ["treatment", "string"],
+        ["sd_type", "string"],
+        ["sd_trt", "numeric"],
+        ["sd_ctrl", "numeric"],
+        ["n_per_group", "numeric"],
+        ["mde", "numeric"],
+        ["sidedness", "string"],
+        ["adjustment", "string"]
+       ],
+       "rows": [
+        ["Drug 1", "obs", {"f": "12.7156189108401"}, {"f": "8.821606186760192"}, 3, {"f": "49.13102422679626"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "obs", {"f": "12.7156189108401"}, {"f": "8.821606186760192"}, 4, {"f": "34.6365266240954"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "obs", {"f": "12.7156189108401"}, {"f": "8.821606186760192"}, 5, {"f": "28.2559539307186"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "obs", {"f": "12.7156189108401"}, {"f": "8.821606186760192"}, 6, {"f": "24.4947427674142"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "obs", {"f": "12.7156189108401"}, {"f": "8.821606186760192"}, 8, {"f": "20.06091964300327"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "obs", {"f": "12.7156189108401"}, {"f": "8.821606186760192"}, 10, {"f": "17.42045608554804"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "obs", {"f": "12.7156189108401"}, {"f": "8.821606186760192"}, 12, {"f": "15.61471704543483"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "obs", {"f": "12.7156189108401"}, {"f": "8.821606186760192"}, 15, {"f": "13.7277078222227"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "obs", {"f": "12.7156189108401"}, {"f": "8.821606186760192"}, 20, {"f": "11.6967977625325"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "obs", {"f": "12.7156189108401"}, {"f": "8.821606186760192"}, 25, {"f": "10.36485370749078"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "obs", {"f": "12.7156189108401"}, {"f": "8.821606186760192"}, 30, {"f": "9.40476306551164"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "cons", {"f": "17.20770268766866"}, {"f": "11.93804073194253"}, 3, {"f": "66.48768444252623"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "cons", {"f": "17.20770268766866"}, {"f": "11.93804073194253"}, 4, {"f": "46.87267339955026"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "cons", {"f": "17.20770268766866"}, {"f": "11.93804073194253"}, 5, {"f": "38.2380171822989"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "cons", {"f": "17.20770268766866"}, {"f": "11.93804073194253"}, 6, {"f": "33.14807198202971"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "cons", {"f": "17.20770268766866"}, {"f": "11.93804073194253"}, 8, {"f": "27.14789923152906"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "cons", {"f": "17.20770268766866"}, {"f": "11.93804073194253"}, 10, {"f": "23.57463141240789"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "cons", {"f": "17.20770268766866"}, {"f": "11.93804073194253"}, 12, {"f": "21.1309736752847"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "cons", {"f": "17.20770268766866"}, {"f": "11.93804073194253"}, 15, {"f": "18.57733520046056"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "cons", {"f": "17.20770268766866"}, {"f": "11.93804073194253"}, 20, {"f": "15.82895962097919"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "cons", {"f": "17.20770268766866"}, {"f": "11.93804073194253"}, 25, {"f": "14.026475805093"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 1", "cons", {"f": "17.20770268766866"}, {"f": "11.93804073194253"}, 30, {"f": "12.72721114198597"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "obs", {"f": "22.78461322910705"}, {"f": "8.821606186760192"}, 3, {"f": "101.1061523983028"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "obs", {"f": "22.78461322910705"}, {"f": "8.821606186760192"}, 4, {"f": "63.70917837418441"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "obs", {"f": "22.78461322910705"}, {"f": "8.821606186760192"}, 5, {"f": "49.53838433175856"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "obs", {"f": "22.78461322910705"}, {"f": "8.821606186760192"}, 6, {"f": "41.85371221649628"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "obs", {"f": "22.78461322910705"}, {"f": "8.821606186760192"}, 8, {"f": "33.38256263209549"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "obs", {"f": "22.78461322910705"}, {"f": "8.821606186760192"}, 10, {"f": "28.60445072142356"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "obs", {"f": "22.78461322910705"}, {"f": "8.821606186760192"}, 12, {"f": "25.43535865531074"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "obs", {"f": "22.78461322910705"}, {"f": "8.821606186760192"}, 15, {"f": "22.19797436294395"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "obs", {"f": "22.78461322910705"}, {"f": "8.821606186760192"}, 20, {"f": "18.78671129347297"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "obs", {"f": "22.78461322910705"}, {"f": "8.821606186760192"}, 25, {"f": "16.5844765635832"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "obs", {"f": "22.78461322910705"}, {"f": "8.821606186760192"}, 30, {"f": "15.01184912068277"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "cons", {"f": "29.46928710847294"}, {"f": "11.93804073194253"}, 3, {"f": "128.9216797420354"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "cons", {"f": "29.46928710847294"}, {"f": "11.93804073194253"}, 4, {"f": "81.94405903959935"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "cons", {"f": "29.46928710847294"}, {"f": "11.93804073194253"}, 5, {"f": "63.95527655723028"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "cons", {"f": "29.46928710847294"}, {"f": "11.93804073194253"}, 6, {"f": "54.14183727300041"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "cons", {"f": "29.46928710847294"}, {"f": "11.93804073194253"}, 8, {"f": "43.27141611458543"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "cons", {"f": "29.46928710847294"}, {"f": "11.93804073194253"}, 10, {"f": "37.11554498821241"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "cons", {"f": "29.46928710847294"}, {"f": "11.93804073194253"}, 12, {"f": "33.02343923346818"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "cons", {"f": "29.46928710847294"}, {"f": "11.93804073194253"}, 15, {"f": "28.83615152110774"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "cons", {"f": "29.46928710847294"}, {"f": "11.93804073194253"}, 20, {"f": "24.41707294561448"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "cons", {"f": "29.46928710847294"}, {"f": "11.93804073194253"}, 25, {"f": "21.5608970235971"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 2", "cons", {"f": "29.46928710847294"}, {"f": "11.93804073194253"}, 30, {"f": "19.51988091046045"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "obs", {"f": "31.97755194775592"}, {"f": "8.821606186760192"}, 3, {"f": "156.128413786867"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "obs", {"f": "31.97755194775592"}, {"f": "8.821606186760192"}, 4, {"f": "93.13064342552391"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "obs", {"f": "31.97755194775592"}, {"f": "8.821606186760192"}, 5, {"f": "70.71892056313462"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "obs", {"f": "31.97755194775592"}, {"f": "8.821606186760192"}, 6, {"f": "58.99743123840687"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "obs", {"f": "31.97755194775592"}, {"f": "8.821606186760192"}, 8, {"f": "46.45457548196089"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "obs", {"f": "31.97755194775592"}, {"f": "8.821606186760192"}, 10, {"f": "39.55149605340133"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "obs", {"f": "31.97755194775592"}, {"f": "8.821606186760192"}, 12, {"f": "35.03641236897391"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "obs", {"f": "31.97755194775592"}, {"f": "8.821606186760192"}, 15, {"f": "30.47156754452634"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "obs", {"f": "31.97755194775592"}, {"f": "8.821606186760192"}, 20, {"f": "25.707845655156"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "obs", {"f": "31.97755194775592"}, {"f": "8.821606186760192"}, 25, {"f": "22.65456944066775"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "obs", {"f": "31.97755194775592"}, {"f": "8.821606186760192"}, 30, {"f": "20.48349352015643"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "cons", {"f": "43.2743549845903"}, {"f": "11.93804073194253"}, 3, {"f": "211.2843538627422"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "cons", {"f": "43.2743549845903"}, {"f": "11.93804073194253"}, 4, {"f": "126.0311774373412"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "cons", {"f": "43.2743549845903"}, {"f": "11.93804073194253"}, 5, {"f": "95.70199987716359"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "cons", {"f": "43.2743549845903"}, {"f": "11.93804073194253"}, 6, {"f": "79.83962583380126"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "cons", {"f": "43.2743549845903"}, {"f": "11.93804073194253"}, 8, {"f": "62.86571884393095"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "cons", {"f": "43.2743549845903"}, {"f": "11.93804073194253"}, 10, {"f": "53.52396841330511"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "cons", {"f": "43.2743549845903"}, {"f": "11.93804073194253"}, 12, {"f": "47.41382794776032"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "cons", {"f": "43.2743549845903"}, {"f": "11.93804073194253"}, 15, {"f": "41.23634707913563"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "cons", {"f": "43.2743549845903"}, {"f": "11.93804073194253"}, 20, {"f": "34.78973126485214"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "cons", {"f": "43.2743549845903"}, {"f": "11.93804073194253"}, 25, {"f": "30.65781525740923"}, "two-sided", "Holm first step (α/m)"],
+        ["Drug 3", "cons", {"f": "43.2743549845903"}, {"f": "11.93804073194253"}, 30, {"f": "27.71975701467072"}, "two-sided", "Holm first step (α/m)"]
+       ]
+      },
+      {
+       "name": "descriptives",
+       "columns": [
+        ["group", "string"],
+        ["n", "numeric"],
+        ["mean", "numeric"],
+        ["sd", "numeric"],
+        ["se", "numeric"],
+        ["ci95_mean_lower", "numeric"],
+        ["ci95_mean_upper", "numeric"],
+        ["median", "numeric"],
+        ["mad_scaled", "numeric"],
+        ["min", "numeric"],
+        ["max", "numeric"]
+       ],
+       "rows": [
+        ["Vehicle", 8, {"f": "23.7825"}, {"f": "8.821606186760192"}, {"f": "3.118908777807667"}, {"f": "16.40745266549038"}, {"f": "31.15754733450962"}, {"f": "21.565"}, {"f": "1.764293999999996"}, {"f": "16.19"}, {"f": "45.0"}],
+        ["Drug 1", 8, {"f": "39.8725"}, {"f": "12.7156189108401"}, {"f": "4.495650179419466"}, {"f": "29.24197655906728"}, {"f": "50.50302344093272"}, {"f": "35.22499999999999"}, {"f": "5.159447999999992"}, {"f": "31.05"}, {"f": "70.0"}],
+        ["Drug 2", 10, {"f": "43.51000000000001"}, {"f": "22.78461322910705"}, {"f": "7.205127340998215"}, {"f": "27.21086957668771"}, {"f": "59.8091304233123"}, {"f": "27.07"}, {"f": "3.788042999999999"}, {"f": "24.12"}, {"f": "71.49"}],
+        ["Drug 3", 8, {"f": "33.23"}, {"f": "31.97755194775592"}, {"f": "11.30577191400165"}, {"f": "6.496097549175126"}, {"f": "59.96390245082487"}, {"f": "23.32"}, {"f": "2.735397000000001"}, {"f": "17.09"}, {"f": "112.0"}]
+       ]
+      },
+      {
+       "name": "warnings",
+       "columns": [
+        ["warning", "string"]
+       ],
+       "rows": [
+        ["'Drug 3': 1 value(s) outside [0, 100]. Check how the response is computed (e.g. drift or run-up producing negative % inhibition)."],
+        ["Normality doubtful (calibrated Shapiro p = 0.000999). Look at the Q–Q plot and the concordance sheet; do not change the primary method."],
+        ["15 standardized residual(s) outside the 95 % simultaneous Q–Q envelope (a global check at 5 %): the most extreme values are more extreme than normal tails predict. Check the concordance and outlier sensitivity; do not change the primary method."],
+        ["'Vehicle': isolated value (calibrated p = 0.000999); split 7|1 between 23 and 45. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause."],
+        ["'Drug 1': isolated value (calibrated p = 0.000999); split 7|1 between 41 and 70. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause."],
+        ["'Drug 2': two clusters (calibrated p = 0.000999); split 6|4 between 27.8 and 68.8. The mean may not be a meaningful summary of this group: report its individual values and look for a technical or biological cause."],
+        ["'Drug 3': isolated value (calibrated p = 0.000999); split 7|1 between 25.2 and 112. The mean is sensitive to this single value (see the sensitivity without flagged values); look for a technical cause."],
+        ["The conclusion (H0: Δ = 0) DEPENDS ON THE METHOD for: Drug 2. Report the primary and declare the disagreement. (Dunnett not counted: variance ratio max/min = 13.1 > 4.)"],
+        ["7 value(s) flagged by robust z: look for a common technical cause (day/batch/plate/session). They were not excluded."],
+        ["No block information: each measurement is assumed to be an independent experimental unit. This is the most influential assumption and it was not verified."],
+        ["CO-LOCATION: 4 of 7 flagged values sit in the same spreadsheet row (5: Drug 1, Drug 2, Drug 3, Vehicle); chance probability ≈ 0.006. Look for a common technical cause in that session."],
+        ["No δ: 'inactive' cannot be distinguished from 'inconclusive', and relevance cannot be decided."]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

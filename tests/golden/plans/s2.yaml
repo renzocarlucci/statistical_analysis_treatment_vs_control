@@ -1,0 +1,33 @@
+# Golden scenario S2 (tests/test_golden_scenarios.py). Synthetic data only.
+# Wide format (no blocks; spreadsheet rows are recording sessions), primary
+# Brunner–Munzel, response bounded to [0, 100] per measurement.
+schema_version: 3
+study:
+  title: "Golden scenario S2: wide data, Brunner-Munzel primary (synthetic)"
+  author: "vsctrl tests"
+  date_written: 2026-11-20
+  data_seen: false
+  data_seen_details: ""
+estimand:
+  statement: "Stochastic dominance of the response under drug i over vehicle."
+  protocol: "synthetic"
+response:
+  name: "occupancy"
+  units: "%"
+  bounds: {lower: 0, upper: 100, applies_to: measurement}
+experimental_unit: "one recording"
+block:
+  variable: null
+  wide_rows_are_sessions: true
+groups:
+  control: "Vehicle"
+  treatments: ["Drug 1", "Drug 2", "Drug 3"]
+analysis:
+  method: brunner_munzel
+  adjustment: holm
+  direction: two-sided
+  alpha: 0.05
+  delta: null
+  seed: 202
+  n_sim: {maxt: 2000, normality: 1000, permutation_mc: 5000, gap: 1000, colocation: 2000}
+claims: "synthetic scenario for the golden tests"
