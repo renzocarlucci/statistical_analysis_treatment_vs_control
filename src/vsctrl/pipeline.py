@@ -160,6 +160,85 @@ def primary_analysis(groups: dict, ctrl: str, method: str, adjustment: str, cfg:
             warnings, extras)
 
 
+@dataclass(frozen=True)
+class SensFlaggedResult:
+    table: pd.DataFrame | None      # None when no value is flagged
+
+
+def sens_flagged(groups: dict, ctrl: str, masks: dict, outl: pd.DataFrame, method: str, cfg: I.InferenceConfig,
+                 primary: pd.DataFrame, rng: Callable[[], np.random.Generator]
+                 ) -> tuple[SensFlaggedResult, list[RunWarning], list[str]]:
+    """Primary method without the robust-z flagged values. Ends with
+    DIAG_ROBUST_Z_FLAGGED, which is emitted after the sensitivity warnings.
+    rng() is called only when some value is flagged."""
+    warnings, extras = [], []
+    sens = None
+    if any(m.any() for m in masks.values()):
+        g2 = {}
+        for g, x in groups.items():
+            xr = x[~masks[g]]
+            if len(xr) < 3 or np.var(xr, ddof=1) == 0:
+                warnings.append(RunWarning("SENS_FLAGGED_KEPT_ALL",
+                                           f"Sensitivity: '{g}' would keep n < 3 or zero variance; all its values used.",
+                                           treatments=() if g == ctrl else (g,)))
+                xr = x
+            g2[g] = xr
+        s = I.compare(g2, ctrl, method, cfg, rng())
+        eff_col = "difference" if "difference" in primary else "p_hat"
+        sens = pd.DataFrame({
+            "treatment": primary["treatment"],
+            "removed_trt": [int(masks[g].sum()) for g in primary["treatment"]],
+            "removed_ctrl": int(masks[ctrl].sum()),
+            f"{eff_col}_primary": primary[eff_col], f"{eff_col}_sensitivity": s[eff_col],
+            "p_adj_primary": primary["p_adj"], "p_adj_sensitivity": s["p_adj"],
+            "class_primary": primary["classification"], "class_sensitivity": s["classification"]})
+        sens["conclusion_changes"] = sens["class_primary"] != sens["class_sensitivity"]
+        if sens["conclusion_changes"].any():
+            warnings.append(RunWarning("SENS_FLAGGED_CHANGES",
+                                       "The conclusion CHANGES without the flagged values for: "
+                                       + ", ".join(sens.loc[sens["conclusion_changes"], "treatment"])
+                                       + " (fragile result).",
+                                       treatments=tuple(sens.loc[sens["conclusion_changes"], "treatment"])))
+    if len(outl):
+        warnings.append(RunWarning("DIAG_ROBUST_Z_FLAGGED",
+                                   f"{len(outl)} value(s) flagged by robust z: look for a common technical cause "
+                                   "(day/batch/plate/session). They were not excluded."))
+    return SensFlaggedResult(table=sens), warnings, extras
+
+
+@dataclass(frozen=True)
+class SensExcludedResult:
+    table: pd.DataFrame | None      # None when no row is technically excluded
+
+
+def sens_excluded(long: pd.DataFrame, ctrl: str, order, name, method: str, cfg: I.InferenceConfig,
+                  primary: pd.DataFrame, rng: Callable[[], np.random.Generator]
+                  ) -> tuple[SensExcludedResult, list[RunWarning], list[str]]:
+    """Primary method including the technically excluded rows. rng() is
+    called only when some row is excluded."""
+    warnings, extras = [], []
+    sens_excl = None
+    n_excl = int(long["excluded"].astype(bool).sum())
+    if n_excl:
+        fam_all = to_family(long, control=ctrl, order=order, name=name, use_excluded=True)
+        s = I.compare(fam_all.groups, ctrl, method, cfg, rng())
+        sens_excl = pd.DataFrame({"treatment": primary["treatment"],
+                                  "class_primary": primary["classification"],
+                                  "class_including_excluded": s["classification"],
+                                  "p_adj_primary": primary["p_adj"], "p_adj_including_excluded": s["p_adj"]})
+        sens_excl["conclusion_changes"] = sens_excl["class_primary"] != sens_excl["class_including_excluded"]
+        if sens_excl["conclusion_changes"].any():
+            warnings.append(RunWarning("SENS_EXCLUDED_CHANGES",
+                                       "Including the technically excluded measurements CHANGES the conclusion for: "
+                                       + ", ".join(sens_excl.loc[sens_excl["conclusion_changes"], "treatment"])
+                                       + ". The exclusions are decisive here: report them and their documented cause.",
+                                       treatments=tuple(sens_excl.loc[sens_excl["conclusion_changes"], "treatment"])))
+        extras.append(f"{n_excl} measurement(s) excluded by pre-specified technical criteria: "
+                      + ", ".join(f"{k}: {v}" for k, v in long.loc[long['excluded'].astype(bool), 'exclusion_reason']
+                                  .value_counts().items()))
+    return SensExcludedResult(table=sens_excl), warnings, extras
+
+
 def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, control=None,
                    order=None, fmt="long", compute_concordance=True) -> FamilyResult:
     a, th, resp = eff["analysis"], eff["thresholds"], eff["response"]
@@ -185,59 +264,15 @@ def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, c
     extras += ex
     nm, primary, conc, omni = pr.method_name, pr.primary, pr.conc, pr.omni
 
-    # ---- sensitivity without flagged values
-    sens = None
-    if any(m.any() for m in masks.values()):
-        g2 = {}
-        for g, x in groups.items():
-            xr = x[~masks[g]]
-            if len(xr) < 3 or np.var(xr, ddof=1) == 0:
-                warnings.append(RunWarning("SENS_FLAGGED_KEPT_ALL",
-                                           f"Sensitivity: '{g}' would keep n < 3 or zero variance; all its values used.",
-                                           treatments=() if g == ctrl else (g,)))
-                xr = x
-            g2[g] = xr
-        s = I.compare(g2, ctrl, method, cfg, rngs.get("sens:flagged"))
-        eff_col = "difference" if "difference" in primary else "p_hat"
-        sens = pd.DataFrame({
-            "treatment": primary["treatment"],
-            "removed_trt": [int(masks[g].sum()) for g in primary["treatment"]],
-            "removed_ctrl": int(masks[ctrl].sum()),
-            f"{eff_col}_primary": primary[eff_col], f"{eff_col}_sensitivity": s[eff_col],
-            "p_adj_primary": primary["p_adj"], "p_adj_sensitivity": s["p_adj"],
-            "class_primary": primary["classification"], "class_sensitivity": s["classification"]})
-        sens["conclusion_changes"] = sens["class_primary"] != sens["class_sensitivity"]
-        if sens["conclusion_changes"].any():
-            warnings.append(RunWarning("SENS_FLAGGED_CHANGES",
-                                       "The conclusion CHANGES without the flagged values for: "
-                                       + ", ".join(sens.loc[sens["conclusion_changes"], "treatment"])
-                                       + " (fragile result).",
-                                       treatments=tuple(sens.loc[sens["conclusion_changes"], "treatment"])))
-    if len(outl):
-        warnings.append(RunWarning("DIAG_ROBUST_Z_FLAGGED",
-                                   f"{len(outl)} value(s) flagged by robust z: look for a common technical cause "
-                                   "(day/batch/plate/session). They were not excluded."))
+    sf, w, ex = sens_flagged(groups, ctrl, masks, outl, method, cfg, primary, lambda: rngs.get("sens:flagged"))
+    warnings += w
+    extras += ex
+    sens = sf.table
 
-    # ---- sensitivity including technically excluded rows
-    sens_excl = None
-    n_excl = int(long["excluded"].astype(bool).sum())
-    if n_excl:
-        fam_all = to_family(long, control=ctrl, order=order, name=name, use_excluded=True)
-        s = I.compare(fam_all.groups, ctrl, method, cfg, rngs.get("sens:excluded"))
-        sens_excl = pd.DataFrame({"treatment": primary["treatment"],
-                                  "class_primary": primary["classification"],
-                                  "class_including_excluded": s["classification"],
-                                  "p_adj_primary": primary["p_adj"], "p_adj_including_excluded": s["p_adj"]})
-        sens_excl["conclusion_changes"] = sens_excl["class_primary"] != sens_excl["class_including_excluded"]
-        if sens_excl["conclusion_changes"].any():
-            warnings.append(RunWarning("SENS_EXCLUDED_CHANGES",
-                                       "Including the technically excluded measurements CHANGES the conclusion for: "
-                                       + ", ".join(sens_excl.loc[sens_excl["conclusion_changes"], "treatment"])
-                                       + ". The exclusions are decisive here: report them and their documented cause.",
-                                       treatments=tuple(sens_excl.loc[sens_excl["conclusion_changes"], "treatment"])))
-        extras.append(f"{n_excl} measurement(s) excluded by pre-specified technical criteria: "
-                      + ", ".join(f"{k}: {v}" for k, v in long.loc[long['excluded'].astype(bool), 'exclusion_reason']
-                                  .value_counts().items()))
+    se, w, ex = sens_excluded(long, ctrl, order, name, method, cfg, primary, lambda: rngs.get("sens:excluded"))
+    warnings += w
+    extras += ex
+    sens_excl = se.table
 
     # ---- blocks
     blk = {}
