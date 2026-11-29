@@ -71,6 +71,10 @@ Modules:
   - Applies the α scope across families and calls `pipeline.analyze_family` once per family.
   - Writes a new run folder `runs/<timestamp>_<label>_<planhash>/` containing the manifest, plan copy, one Excel file per family, figures, interpretation.txt, report.html and an optional R script.
 - `pipeline.py: analyze_family()`: one family's analysis. Returns a `FamilyResult`: primary table, `tables` (= the Excel sheets), warnings, plot data.
+  - It is an orchestrator only. It calls the steps in this order: `diagnose`, `primary_analysis`, `sens_flagged`, `sens_excluded`, `block_analysis`, `colocation_step`, `precision_step`, `closing_warnings`. It then concatenates their warnings and extras in that order and assembles `tables` (sheet keys and order fixed).
+  - Each step takes explicit inputs and returns `(result, warnings, extras)`. The result is a frozen dataclass (`Diagnosis`, `PrimaryResult`, …; `closing_warnings` returns None). Steps never receive or mutate a shared list. Where a step calls an API that appends to a list (`D.check_range`, `D.gaps`, `D.colocation`, `B.block_design`), it passes a list local to the step and returns it.
+  - Warning order and extras order are emission order, and both are part of the golden snapshots. That is why `DIAG_ROBUST_Z_FLAGGED` is emitted at the end of `sens_flagged` and not in `diagnose`.
+  - A new analysis (e.g. within-block max-t, mixed model) is added as a new step returning `(result, warnings, extras)` and called from `analyze_family`. Its stream name is fixed at the call site: pass `rngs.get("<name>")`, or a factory such as `lambda: rngs.get("<name>")` when the stream is requested only if the step runs. A step never builds stream names itself. Adding a step changes outputs only through what it emits, its tables and its new stream; `tests/test_pipeline_steps.py` tests the steps directly.
 - `report.py`, `plots.py`, `template.py`, `assistant.py`: outputs, the Excel data template, and the interactive plan questionnaire.
 
 External interfaces:
