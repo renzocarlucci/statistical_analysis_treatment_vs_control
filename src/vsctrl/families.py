@@ -204,27 +204,19 @@ def reconcile_warnings(run_warnings: list, family_results: list) -> list:
     return drop_superseded(run_warnings, [(fr.name, w) for fr in family_results for w in fr.warnings])
 
 
-def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False,
-        title: str | None = None, figures: bool = True) -> Path:
-    """Analyse every family and write a new run folder. figures=False draws no
-    PNGs and leaves the figure blocks out of report.html; every other output is
-    the same. It is for tests only and is not exposed in the CLI."""
-    eff = spec.effective
+def write_run(spec: RunSpec, prepared: Prepared, alphas: dict, results: list, run_warnings: list, outdir,
+              write_r: bool = False, title: str | None = None, figures: bool = True) -> Path:
+    """Create a new run folder and write every output into it, in this order:
+    manifest, plan copy, per family the Excel workbook, figures and R script,
+    the summary workbook (several families), interpretation.txt, report.html.
+    Called only after every family was analysed, so a failing analysis leaves
+    no folder behind. Returns the run folder."""
     plan = spec.plan
-    prepared, input_warnings = prepare_inputs(data_specs, eff, plan)
-    # plan-level warnings of this run's effective config, then those of the input checks
-    global_warnings = list(spec.warnings) + input_warnings
+    eff = family_eff(spec.effective, alphas[prepared.family_names[0]])     # alpha_scope gives every family the same α
     fams = prepared.family_names
     fmt, label_map, labels = prepared.fmt, prepared.label_map, prepared.labels
-    alphas, alpha_warnings = alpha_scope(spec.effective, fams)
-    global_warnings += alpha_warnings
-    eff = family_eff(eff, alphas[fams[0]])      # alpha_scope gives every family the same α
+    global_warnings = run_warnings
 
-    streams = Streams(eff["analysis"]["seed"])
-    results = analyze_families(prepared, spec.effective, alphas, streams)
-    global_warnings = reconcile_warnings(global_warnings, results)
-
-    # ---- outputs
     rd = new_run_dir(Path(outdir), spec.label, plan.sha256 if plan else None)
     created = dt.datetime.now().isoformat(timespec="seconds")
     import numpy, scipy, matplotlib
@@ -293,3 +285,18 @@ def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False
     t = title or (plan.data["study"]["title"] if plan else "Exploratory run")
     report.write_html(rd / "report.html", t, spec, manifest, diff, results, figs, summary, global_warnings)
     return rd
+
+
+def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False,
+        title: str | None = None, figures: bool = True) -> Path:
+    """Analyse every family and write a new run folder. figures=False draws no
+    PNGs and leaves the figure blocks out of report.html; every other output is
+    the same. It is for tests only and is not exposed in the CLI."""
+    prepared, input_warnings = prepare_inputs(data_specs, spec.effective, spec.plan)
+    alphas, alpha_warnings = alpha_scope(spec.effective, prepared.family_names)
+    streams = Streams(spec.effective["analysis"]["seed"])
+    results = analyze_families(prepared, spec.effective, alphas, streams)
+    # run-level warnings in emission order: the effective plan's, the input checks', the α scope's
+    run_warnings = reconcile_warnings(list(spec.warnings) + input_warnings + alpha_warnings, results)
+    return write_run(spec, prepared, alphas, results, run_warnings, outdir,
+                     write_r=write_r, title=title, figures=figures)
