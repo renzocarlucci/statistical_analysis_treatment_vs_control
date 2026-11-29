@@ -311,57 +311,25 @@ def colocation_step(fam: FamilyData, masks: dict, out_masks: dict, gap_tab: pd.D
     return ColocationResult(table=coloc), warnings, extras
 
 
-def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, control=None,
-                   order=None, fmt="long", compute_concordance=True) -> FamilyResult:
-    a, th, resp = eff["analysis"], eff["thresholds"], eff["response"]
-    cfg = inference_config(eff)
-    method = a["method"]
+@dataclass(frozen=True)
+class PrecisionResult:
+    table: pd.DataFrame
+
+
+def precision_step(groups: dict, ctrl: str, cfg: I.InferenceConfig, power: float, n_sim_maxt: int,
+                   rng: np.random.Generator) -> tuple[PrecisionResult, list[RunWarning], list[str]]:
+    """Precision / MDE table. n_sim = min(n_sim_maxt, 10000) (known
+    exception, CLAUDE.md invariant 3)."""
+    prec = precision(groups, ctrl, cfg.alpha, cfg.direction, cfg.adjustment, power, cfg.delta,
+                     rng, n_sim=min(n_sim_maxt, 10000))
+    return PrecisionResult(table=prec), [], []
+
+
+def closing_warnings(method: str, primary: pd.DataFrame, cfg: I.InferenceConfig
+                     ) -> tuple[None, list[RunWarning], list[str]]:
+    """Closing warnings: Brunner–Munzel p_min, one-sided, no δ. No result
+    object, so the result is None."""
     warnings, extras = [], []
-    long = long.copy()
-    long.attrs["format"] = fmt
-    fam = to_family(long, control=control, order=order, name=name)
-    groups, ctrl = fam.groups, fam.control
-    rngs = streams if name is None else streams.child(f"family={name}")
-
-    dg, w, ex = diagnose(fam, a, th, resp, rngs.get("normality"))
-    warnings += w
-    extras += ex
-    desc, outl, masks, rng_tab, out_masks = dg.desc, dg.outl, dg.masks, dg.rng_tab, dg.out_masks
-    var_tab, var_glob, mv = dg.var_tab, dg.var_glob, dg.mv
-    norm_tab, norm_glob, qq, gap_tab = dg.norm_tab, dg.norm_glob, dg.qq, dg.gap_tab
-
-    pr, w, ex = primary_analysis(groups, ctrl, method, a["adjustment"], cfg, eff["sensitivity_analyses"],
-                                 compute_concordance, dg.var_glob, th, lambda m: rngs.get(f"method:{m}"))
-    warnings += w
-    extras += ex
-    nm, primary, conc, omni = pr.method_name, pr.primary, pr.conc, pr.omni
-
-    sf, w, ex = sens_flagged(groups, ctrl, masks, outl, method, cfg, primary, lambda: rngs.get("sens:flagged"))
-    warnings += w
-    extras += ex
-    sens = sf.table
-
-    se, w, ex = sens_excluded(long, ctrl, order, name, method, cfg, primary, lambda: rngs.get("sens:excluded"))
-    warnings += w
-    extras += ex
-    sens_excl = se.table
-
-    ba, w, ex = block_analysis(fam, cfg, primary)
-    warnings += w
-    extras += ex
-    blk = ba.tables
-
-    co, w, ex = colocation_step(fam, masks, out_masks, gap_tab, fmt, eff["block"]["wide_rows_are_sessions"],
-                                a["n_sim"]["colocation"], lambda: rngs.get("colocation"))
-    warnings += w
-    extras += ex
-    coloc = co.table
-
-    # ---- precision
-    prec = precision(groups, ctrl, cfg.alpha, cfg.direction, cfg.adjustment, a["power"], cfg.delta,
-                     rngs.get("precision"), n_sim=min(a["n_sim"]["maxt"], 10000))
-
-    # ---- more warnings
     if method == "brunner_munzel" and (primary["p_min_attainable"] * len(primary) > cfg.alpha).any():
         warnings.append(RunWarning("INFER_BM_P_MIN_UNATTAINABLE",
                                    "With these n, some permutation p cannot reach significance after Holm even under "
@@ -374,16 +342,47 @@ def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, c
         warnings.append(RunWarning("INFER_NO_DELTA",
                                    "No δ: 'inactive' cannot be distinguished from 'inconclusive', and relevance cannot "
                                    "be decided."))
+    return None, warnings, extras
 
+
+def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, control=None,
+                   order=None, fmt="long", compute_concordance=True) -> FamilyResult:
+    """Run the steps in order, concatenate their warnings and extras in that
+    order, and assemble the sheets. Stream names are fixed here."""
+    a, th, resp = eff["analysis"], eff["thresholds"], eff["response"]
+    cfg = inference_config(eff)
+    method = a["method"]
+    long = long.copy()
+    long.attrs["format"] = fmt
+    fam = to_family(long, control=control, order=order, name=name)
+    groups, ctrl = fam.groups, fam.control
+    rngs = streams if name is None else streams.child(f"family={name}")
+
+    dg, w_dg, x_dg = diagnose(fam, a, th, resp, rngs.get("normality"))
+    pr, w_pr, x_pr = primary_analysis(groups, ctrl, method, a["adjustment"], cfg, eff["sensitivity_analyses"],
+                                      compute_concordance, dg.var_glob, th, lambda m: rngs.get(f"method:{m}"))
+    sf, w_sf, x_sf = sens_flagged(groups, ctrl, dg.masks, dg.outl, method, cfg, pr.primary,
+                                  lambda: rngs.get("sens:flagged"))
+    se, w_se, x_se = sens_excluded(long, ctrl, order, name, method, cfg, pr.primary,
+                                   lambda: rngs.get("sens:excluded"))
+    ba, w_ba, x_ba = block_analysis(fam, cfg, pr.primary)
+    co, w_co, x_co = colocation_step(fam, dg.masks, dg.out_masks, dg.gap_tab, fmt,
+                                     eff["block"]["wide_rows_are_sessions"], a["n_sim"]["colocation"],
+                                     lambda: rngs.get("colocation"))
+    pc, w_pc, x_pc = precision_step(groups, ctrl, cfg, a["power"], a["n_sim"]["maxt"], rngs.get("precision"))
+    _, w_cl, x_cl = closing_warnings(method, pr.primary, cfg)
+
+    warnings = w_dg + w_pr + w_sf + w_se + w_ba + w_co + w_pc + w_cl
+    extras = x_dg + x_pr + x_sf + x_se + x_ba + x_co + x_pc + x_cl
+    primary = pr.primary
     tables = {"comparisons": primary.drop(columns=[c for c in ("adjustment",) if c in primary]),
-              "concordance": conc, "sens_flagged": sens, "sens_excluded": sens_excl, **blk,
-              "omnibus": omni, "variances": var_tab, "variances_global": pd.DataFrame([var_glob]),
-              "mean_variance": pd.DataFrame([mv]), "normality": norm_tab,
-              "normality_global": pd.DataFrame([norm_glob]), "gaps": gap_tab, "outliers": outl,
-              "range": rng_tab, "colocation": coloc, "precision": prec, "descriptives": desc}
-    res = FamilyResult(name=name, control=ctrl, method_name=nm, cfg=cfg, fam=fam, primary=primary,
-                       tables={k: v for k, v in tables.items() if v is not None},
-                       globals={"variance": var_glob, "normality": norm_glob},
-                       warnings=warnings, extras=extras,
-                       plot_data={"masks": masks, "qq": qq, "block_long": ba.block_long})
-    return res
+              "concordance": pr.conc, "sens_flagged": sf.table, "sens_excluded": se.table, **ba.tables,
+              "omnibus": pr.omni, "variances": dg.var_tab, "variances_global": pd.DataFrame([dg.var_glob]),
+              "mean_variance": pd.DataFrame([dg.mv]), "normality": dg.norm_tab,
+              "normality_global": pd.DataFrame([dg.norm_glob]), "gaps": dg.gap_tab, "outliers": dg.outl,
+              "range": dg.rng_tab, "colocation": co.table, "precision": pc.table, "descriptives": dg.desc}
+    return FamilyResult(name=name, control=ctrl, method_name=pr.method_name, cfg=cfg, fam=fam, primary=primary,
+                        tables={k: v for k, v in tables.items() if v is not None},
+                        globals={"variance": dg.var_glob, "normality": dg.norm_glob},
+                        warnings=warnings, extras=extras,
+                        plot_data={"masks": dg.masks, "qq": dg.qq, "block_long": ba.block_long})
