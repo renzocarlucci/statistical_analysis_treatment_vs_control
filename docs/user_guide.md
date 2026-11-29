@@ -259,6 +259,42 @@ Override keys are dotted plan paths (`analysis.delta`, `thresholds.robust_z`, `r
 
 Only a `PRIMARY` run can be reported as the pre-specified result.
 
+### 4.6 `vsctrl verify`: check a run folder for later modification
+
+```bash
+vsctrl verify runs/20261119-021304_PRIMARY_0b7f2263
+vsctrl verify runs/20261119-021304_PRIMARY_0b7f2263 --data data/      # also check the data files
+```
+
+Every run folder ends with `outputs.sha256`, written last: the SHA-256 of every other file the run wrote (the manifest included), in write order. `vsctrl verify` reads it and prints one line per item, in this order:
+
+| Check | Lines |
+|---|---|
+| Inventory | `OK`, `MODIFIED` or `MISSING` + path for each line of `outputs.sha256`; then `UNLISTED` + path for every file in the folder that it does not list |
+| Plan | `OK`, `MODIFIED` or `ABSENT plan_used.yaml`: the copy against the manifest's `plan_sha256` (the SHA-256 of the plan file's bytes) |
+| Data (only with `--data`) | `OK`, `MODIFIED` or `NOT FOUND` + file name, for each data file in the manifest. `--data` takes a file or a folder (searched by file name) and can be repeated. Without it: `data: not checked` |
+
+A summary line with the counts comes last.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Everything checked passed, and the inventory was present |
+| 1 | Something is `MODIFIED`, `MISSING`, `UNLISTED` or `NOT FOUND`, or the plan copy does not match |
+| 2 | The folder cannot be read or has no `run_manifest.json` |
+| 3 | Nothing failed, but `outputs.sha256` is absent (a run made before this feature) |
+
+**What it proves:** that the files are the ones the run wrote, i.e. nothing was changed, removed or added since. **What it does not prove:** reproducibility. Excel files store the time they were written, so re-running the same plan on the same data gives the same numbers but different file hashes. `verify` never re-runs anything.
+
+`verify` only reads; it writes nothing, anywhere. A run made before this feature is never given an `outputs.sha256` afterwards: hashes made later would prove nothing about the earlier state. For such runs `verify` still checks the plan copy and, with `--data`, the data files, and exits 3 if they pass.
+
+The inventory check does not need vsctrl:
+
+```bash
+cd runs/20261119-021304_PRIMARY_0b7f2263 && sha256sum -c outputs.sha256
+```
+
+It reports the same `OK` / `FAILED` per listed file (it does not report unlisted files).
+
 ---
 
 ## 5. Input data
@@ -407,7 +443,8 @@ runs/20261119-021304_PRIMARY_0b7f2263/
 ├── results_results.xlsx     all tables (one family) – or <family>/<family>_results.xlsx
 ├── results_*.png            figures
 ├── summary_families.xlsx    (several families) classifications side by side
-└── mixed_model.R/.csv       (only with --export-r)
+├── mixed_model.R/.csv       (only with --export-r)
+└── outputs.sha256           written last: SHA-256 of every other file (vsctrl verify, sha256sum -c)
 ```
 
 ### Excel sheets (README sheet first)
@@ -564,6 +601,7 @@ A calculation in a notebook is **exploratory**. It carries no plan hash, no labe
 | `vsctrl.report`, `vsctrl.plots` | — | Excel, text, HTML, figures |
 | `vsctrl.template`, `vsctrl.assistant` | `write_template`, `Assistant` | Data template, guided plan |
 | `vsctrl.rng` | `Streams` | Independent random stream per component |
+| `vsctrl.verify` | `verify` | Integrity check of a run folder (reads only) |
 
 ---
 
@@ -637,6 +675,7 @@ The run is labelled `EXPLORATORY (NO PLAN)`.
 - **Same inputs give the same numbers.** Every simulation and permutation uses a named, independent random stream derived from `analysis.seed`. A component's result does not change when you switch another component on or off.
 - **The manifest records everything needed to reproduce a run:** plan and data SHA-256, overrides and reason, package version and git commit (`+dirty` if uncommitted changes), and the versions of Python and the libraries.
 - **Run folders are never overwritten.** Keep them: the set of runs *is* the analysis record, sensitivity runs included.
+- **A run folder can be checked for later changes** with `vsctrl verify` or `sha256sum -c outputs.sha256` (section 4.6). This is integrity, not reproducibility: a re-run gives the same numbers but different Excel file hashes.
 - **Regression against the frozen v2 script:**
 
   ```bash

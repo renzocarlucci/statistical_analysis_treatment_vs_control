@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **New:** every run folder ends with `outputs.sha256`, written last after `report.html`. It holds the SHA-256 of every other file the run wrote, the manifest included, in write order, in the format `sha256sum -c` reads. The manifest and all other outputs are unchanged.
+- **New:** `vsctrl verify RUN_DIR [--data PATH ...]` checks a run folder for later modification: the inventory (modified, missing and unlisted files), `plan_used.yaml` against the manifest's plan SHA-256 and, with `--data`, the data files against the manifest. Exit codes: 0 passed, 1 failed, 2 not a run folder, 3 no inventory (older runs). It only reads, and it proves integrity since the run, not reproducibility (Excel files embed their write time). Older runs are not given an inventory afterwards.
+- **Internal:** `blocks.export_r` returns both paths it writes (data CSV, then R script).
+
 ## 3.0.1 – 2026-11-19
 
 - **Fix:** the label check no longer reports series names ('Compound A' / 'Compound B', 'Drug 1' / 'Drug 2') as typos.

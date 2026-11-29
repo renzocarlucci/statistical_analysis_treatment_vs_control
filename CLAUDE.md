@@ -57,10 +57,11 @@ Module dependencies (internal imports only):
 - plan → io (+ lazy diagnostics); validate → io (+ lazy plan._as_date); report → (lazy plan.get).
 - pipeline → blocks, diagnostics, inference, io, precision, rng.
 - families → pipeline, diagnostics, blocks, io, plan, plots, report, rng, validate.
-- assistant → io, plan; cli → families, io, plan, assistant, template, validate.
+- verify → io (io.sha256 only; otherwise standard library, no pandas use of its own). Nothing but cli imports verify.
+- assistant → io, plan; cli → families, io, plan, assistant, template, validate, verify (lazy).
 
 Modules:
-- `cli.py`: subcommands plan, template, validate, analyze. `CLI_TO_PLAN` maps CLI options to plan keys. An option that contradicts the plan is an error (`plan.cli_conflicts`).
+- `cli.py`: subcommands plan, template, validate, analyze, verify. `CLI_TO_PLAN` maps CLI options to plan keys. An option that contradicts the plan is an error (`plan.cli_conflicts`).
 - `plan.py`: the single source of truth for analysis choices.
   - `DEFAULT_PLAN` is the schema: unknown keys are rejected; `REQUIRED` marks mandatory keys.
   - `resolve_run()` returns a `RunSpec` with the effective config dict and the run label: PRIMARY / PRIMARY (PLAN WRITTEN AFTER DATA WERE SEEN) / SENSITIVITY[ (POST HOC)] / EXPLORATORY.
@@ -71,8 +72,9 @@ Modules:
   - `alpha_scope(eff, family_names) -> (dict[family, α], warnings)`: α per family and the `ALPHA_*` warnings. `family_eff(eff, α)` sets `analysis.alpha`.
   - `analyze_families(prepared, eff, alphas, streams) -> list[FamilyResult]`: `pipeline.analyze_family` once per family, in family order. The `Streams` object is created in `run()`.
   - `reconcile_warnings(run_warnings, family_results)`: applies `warn.SUPERSEDED_BY` (see Warnings below).
-  - `write_run(...)`: creates a new run folder `runs/<timestamp>_<label>_<planhash>/` and writes the manifest, plan copy, per family the Excel file, figures and optional R script, the summary workbook (several families), interpretation.txt and report.html, in that order. It runs only after every family was analysed, so a failing analysis leaves no folder behind.
+  - `write_run(...)`: creates a new run folder `runs/<timestamp>_<label>_<planhash>/` and writes the manifest, plan copy, per family the Excel file, figures and optional R script, the summary workbook (several families), interpretation.txt, report.html and, last, outputs.sha256, in that order. It runs only after every family was analysed, so a failing analysis leaves no folder behind.
     - It returns a frozen `WriteResult(run_dir, written)`: `written` is the path, relative to the run folder (POSIX separators), of every file it wrote, in write order. `run()` returns `write_result.run_dir`. Every file a run writes must appear in `written`, exactly once: a new output records its path where it is written, and a writer that writes files whose names write_run does not know returns their paths (as `plots.all_figures` does). `tests/test_families_phases.py` compares `written` with the files found on disk and with the write order above.
+    - `outputs.sha256` (`OUTPUTS_SHA256`) is written last and is the last element of `written`. It lists every other element of `written` (the manifest included, itself excluded), in order, one `<64 lowercase hex>  <path>` line each, LF endings: the format `sha256sum` writes and `sha256sum -c` reads. Hashes use `io.sha256`, the data-file helper. The manifest is written first and does not hash the outputs. The inventory is for integrity only (Excel files embed write timestamps, so a re-run gives other hashes). A new output is covered automatically when it is recorded in `written`.
     - The manifest dict is built by `build_manifest(spec, prepared, alphas, control, created, git_commit, versions)`, which is pure: no I/O, no clock, no git. Volatile values (the `created` timestamp, the `_git_commit()` result, the versions dict) are computed in write_run and passed in, so the test stub of `_git_commit` applies. Key order is part of the manifest file.
     - α guard: the manifest records one `alpha_per_family`. `common_alpha(alphas)` raises `ValueError`, naming each family and its α, when the families' α values differ; `build_manifest` calls it, and write_run calls it before creating the run folder.
   - Run-level warnings are concatenated in emission order: `spec.warnings`, then `prepare_inputs`, then `alpha_scope`; then reconciled. This order is part of the golden snapshots.
@@ -82,6 +84,7 @@ Modules:
   - Each step takes explicit inputs and returns `(result, warnings, extras)`. The result is a frozen dataclass (`Diagnosis`, `PrimaryResult`, …; `closing_warnings` returns None). Steps never receive or mutate a shared list. Where a step calls an API that appends to a list (`D.check_range`, `D.gaps`, `D.colocation`, `B.block_design`), it passes a list local to the step and returns it.
   - Warning order and extras order are emission order, and both are part of the golden snapshots. That is why `DIAG_ROBUST_Z_FLAGGED` is emitted at the end of `sens_flagged` and not in `diagnose`.
   - A new analysis (e.g. within-block max-t, mixed model) is added as a new step returning `(result, warnings, extras)` and called from `analyze_family`. Its stream name is fixed at the call site: pass `rngs.get("<name>")`, or a factory such as `lambda: rngs.get("<name>")` when the stream is requested only if the step runs. A step never builds stream names itself. Adding a step changes outputs only through what it emits, its tables and its new stream; `tests/test_pipeline_steps.py` tests the steps directly.
+- `verify.py`: `vsctrl verify RUN_DIR [--data PATH ...]`, the integrity check of a run folder: outputs.sha256 (OK / MODIFIED / MISSING, then UNLISTED), plan_used.yaml against the manifest's `plan_sha256` (SHA-256 of the plan file's raw bytes, which plan_used.yaml reproduces), and with `--data` the manifest's data files, found by file name. Exit 0 passed, 1 failed, 2 no readable manifest, 3 no outputs.sha256. It never writes anything, and never gives an old run an inventory after the fact (invariant 7). `tests/test_verify.py`.
 - `report.py`, `plots.py`, `template.py`, `assistant.py`: outputs, the Excel data template, and the interactive plan questionnaire.
 
 External interfaces:
