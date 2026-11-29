@@ -3,9 +3,10 @@
 Each step returns (result, warnings, extras). These tests pin each step's
 result type and warning codes on small synthetic groups, the position of
 DIAG_ROBUST_Z_FLAGGED at the end of sens_flagged, that conditional streams
-are requested only when their step runs, and (on golden scenario S1) that
-concatenating the steps' warnings and extras in step order gives exactly
-FamilyResult.warnings / extras.
+are requested only when their step runs, and (on golden scenario S1, by
+spying on the steps during one analyze_family call) that each step runs once,
+in order, and that concatenating their warnings and extras in step order gives
+exactly FamilyResult.warnings / extras.
 """
 
 import copy
@@ -198,30 +199,23 @@ def test_closing_warnings(full):
 # ---------------------------------------------------------------------------
 # Equivalence on golden scenario S1
 # ---------------------------------------------------------------------------
-def run_steps(long, eff, streams, name, control, order, fmt):
-    """The steps in analyze_family's order, with its stream names."""
-    a, th = eff["analysis"], eff["thresholds"]
-    cfg = P.inference_config(eff)
-    long = long.copy()
-    long.attrs["format"] = fmt
-    fam = to_family(long, control=control, order=order, name=name)
-    rngs = streams if name is None else streams.child(f"family={name}")
-    g, c, m = fam.groups, fam.control, a["method"]
-    dg, *o_dg = P.diagnose(fam, a, th, eff["response"], rngs.get("normality"))
-    pr, *o_pr = P.primary_analysis(g, c, m, a["adjustment"], cfg, eff["sensitivity_analyses"], True, dg.var_glob,
-                                   th, lambda k: rngs.get(f"method:{k}"))
-    _, *o_sf = P.sens_flagged(g, c, dg.masks, dg.outl, m, cfg, pr.primary, lambda: rngs.get("sens:flagged"))
-    _, *o_se = P.sens_excluded(long, c, order, name, m, cfg, pr.primary, lambda: rngs.get("sens:excluded"))
-    _, *o_ba = P.block_analysis(fam, cfg, pr.primary)
-    _, *o_co = P.colocation_step(fam, dg.masks, dg.out_masks, dg.gap_tab, fmt, eff["block"]["wide_rows_are_sessions"],
-                                 a["n_sim"]["colocation"], lambda: rngs.get("colocation"))
-    _, *o_pc = P.precision_step(g, c, cfg, a["power"], a["n_sim"]["maxt"], rngs.get("precision"))
-    _, *o_cl = P.closing_warnings(m, pr.primary, cfg)
-    outs = [o_dg, o_pr, o_sf, o_se, o_ba, o_co, o_pc, o_cl]
-    return [w for o in outs for w in o[0]], [x for o in outs for x in o[1]]
+STEPS = ["diagnose", "primary_analysis", "sens_flagged", "sens_excluded", "block_analysis", "colocation_step",
+         "precision_step", "closing_warnings"]
 
 
-def test_steps_concatenate_to_analyze_family_s1(tmp_path):
+def spy_steps(monkeypatch):
+    """Wrap the eight steps in vsctrl.pipeline; each call records (step, warnings, extras)."""
+    calls = []
+    for step in STEPS:
+        def wrapper(*args, _step=step, _orig=getattr(P, step), **kwargs):
+            out = _orig(*args, **kwargs)
+            calls.append((_step, out[1], out[2]))
+            return out
+        monkeypatch.setattr(P, step, wrapper)
+    return calls
+
+
+def test_steps_concatenate_to_analyze_family_s1(tmp_path, monkeypatch):
     from test_golden_scenarios import PLANS, make_s1
 
     data = make_s1(tmp_path / "s1_data.xlsx")
@@ -233,9 +227,11 @@ def test_steps_concatenate_to_analyze_family_s1(tmp_path):
     eff = {**eff, "analysis": {**eff["analysis"], "alpha": eff["analysis"]["alpha"] / len(fams)}}  # as families.run
     for f in fams:
         sub = long[long["family"] == f]
-        fr = P.analyze_family(sub, eff, Streams(eff["analysis"]["seed"]), name=f, control=plan.control,
-                              order=plan.groups, fmt=fmt)
-        warnings, extras = run_steps(sub, eff, Streams(eff["analysis"]["seed"]), f, plan.control, plan.groups, fmt)
+        with monkeypatch.context() as m:
+            calls = spy_steps(m)
+            fr = P.analyze_family(sub, eff, Streams(eff["analysis"]["seed"]), name=f, control=plan.control,
+                                  order=plan.groups, fmt=fmt)
+        assert [c[0] for c in calls] == STEPS  # each step exactly once, in this order
         assert fr.warnings and fr.extras
-        assert warnings == fr.warnings
-        assert extras == fr.extras
+        assert fr.warnings == [w for _, ws, _ in calls for w in ws]
+        assert fr.extras == [x for _, _, xs in calls for x in xs]
