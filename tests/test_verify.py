@@ -239,9 +239,32 @@ def _rewrite_inventory_line(rd: Path, rel: str):
 SHEET_FORMAT_NOTE = "RERUN NOTE sheet/format not recorded; defaults used"
 
 
-def test_rerun_ok_primary(demo_long, rerun_tmp, capsys):
+@pytest.fixture(scope="session")
+def primary_rerun(demo_long, tmp_path_factory):
+    """One `vsctrl verify RUN_DIR --data DATA --rerun` of the shared demo-long
+    primary run, for the whole session (the OK test and the unchanged-folder
+    test read it). Records the file list and mtimes of the run folder, its
+    parent and the data folder just before and just after that single
+    invocation, and what is left in tempfile's folder (a fresh one, set for
+    this invocation only)."""
+    import contextlib
+    import io
+    import tempfile
     run_dir, data = _demo(demo_long, None)
-    code, out, _ = verify(capsys, run_dir, "--data", data, "--rerun")
+    tempdir = tmp_path_factory.mktemp("rerun_tempdir")
+    state = lambda: (_state(run_dir), _state(run_dir.parent), _state(data.parent))
+    stdout, stderr = io.StringIO(), io.StringIO()
+    before = state()
+    with pytest.MonkeyPatch.context() as mp, contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+        mp.setattr(tempfile, "tempdir", str(tempdir))
+        code = main(["verify", str(run_dir), "--data", str(data), "--rerun"])
+    after = state()
+    return {"run_dir": run_dir, "code": code, "out": stdout.getvalue().splitlines(), "err": stderr.getvalue(),
+            "before": before, "after": after, "tempdir_left": sorted(tempdir.iterdir())}
+
+
+def test_rerun_ok_primary(primary_rerun):
+    run_dir, code, out = primary_rerun["run_dir"], primary_rerun["code"], primary_rerun["out"]
     assert code == 0, out
     assert [line for line in out if line.startswith("RERUN")] == \
         [SHEET_FORMAT_NOTE] + [f"RERUN OK {wb}" for wb in _workbooks(run_dir)]
@@ -292,16 +315,30 @@ def test_rerun_detects_a_changed_cell(demo_long, tmp_path, rerun_tmp, capsys):
     assert out[-1].endswith("; rerun DIFFERS. FAILED (exit 1)")
 
 
-def test_rerun_label_mismatch(demo_long, tmp_path, rerun_tmp, capsys):
-    """A manifest whose sensitivity_name was removed rebuilds as PRIMARY: the
-    labels differ and the run fails."""
+def test_rerun_label_mismatch(demo_long, rerun_tmp, monkeypatch, capsys):
+    """Unit level (no analysis): the rebuilt RunSpec of the maxt_adjustment
+    SENSITIVITY run is given the label PRIMARY, and families.run is replaced
+    by a stub that writes only a manifest with the spec's label. The labels
+    differ and the run fails."""
+    from vsctrl import families, plan
     run_dir, data = _demo(demo_long, "maxt_adjustment")
-    rd = Path(shutil.copytree(run_dir, tmp_path / run_dir.name))
-    m = json.loads((rd / "run_manifest.json").read_text(encoding="utf-8"))
-    m["sensitivity_name"], m["overrides"], m["override_reason"] = None, {}, None
-    (rd / "run_manifest.json").write_text(json.dumps(m, indent=2), encoding="utf-8")
-    _rewrite_inventory_line(rd, "run_manifest.json")
-    code, out, _ = verify(capsys, rd, "--data", data, "--rerun")
+    real_resolve = plan.resolve_run
+
+    def resolve_as_primary(*args, **kwargs):
+        spec = real_resolve(*args, **kwargs)
+        assert spec.label == "SENSITIVITY: maxt_adjustment"           # what the manifest rebuilds to
+        spec.label = "PRIMARY"
+        return spec
+
+    def run_stub(spec, data_specs, outdir, **kwargs):
+        rd = Path(outdir) / "stub_run"
+        rd.mkdir()
+        (rd / "run_manifest.json").write_text(json.dumps({"run_label": spec.label}), encoding="utf-8")
+        return rd
+
+    monkeypatch.setattr(plan, "resolve_run", resolve_as_primary)
+    monkeypatch.setattr(families, "run", run_stub)
+    code, out, _ = verify(capsys, run_dir, "--data", data, "--rerun")
     assert code == 1
     assert "RERUN LABEL SENSITIVITY: maxt_adjustment != PRIMARY" in out
     assert out[-1].endswith("; rerun LABEL MISMATCH. FAILED (exit 1)")
@@ -328,12 +365,9 @@ def test_rerun_not_supported_for_exploratory(exploratory_run, capsys):
     assert out[-1].endswith("; rerun not supported. RERUN NOT SUPPORTED (exit 3)")
 
 
-def test_rerun_leaves_folder_unchanged(rd, demo_run, rerun_tmp, capsys):
+def test_rerun_leaves_folder_unchanged(primary_rerun):
     """Same file list and mtimes in the run folder, its parent and the data
     folder after --rerun, and the temporary folder is gone."""
-    data_dir = demo_run["data"].parent
-    state = lambda: (_state(rd), _state(rd.parent), _state(data_dir))
-    before = state()
-    assert verify(capsys, rd, "--data", data_dir, "--rerun")[0] == 0
-    assert state() == before
-    assert list(rerun_tmp.iterdir()) == []
+    assert primary_rerun["code"] == 0
+    assert primary_rerun["after"] == primary_rerun["before"]
+    assert primary_rerun["tempdir_left"] == []

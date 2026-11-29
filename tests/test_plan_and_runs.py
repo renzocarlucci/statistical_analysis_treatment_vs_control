@@ -196,6 +196,21 @@ def test_validator_requires_block_when_declared(tmp_path):
 
 
 # ---------------------------------------------------------------- full runs
+@pytest.fixture
+def no_text_write_of_plan_used(monkeypatch):
+    """pathlib.Path.write_text raises for a file named plan_used.yaml: a run
+    that still succeeds wrote plan_used.yaml as bytes (on every platform)."""
+    real = Path.write_text
+
+    def write_text(self, *args, **kwargs):
+        if self.name == "plan_used.yaml":
+            raise AssertionError("plan_used.yaml written in text mode")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", write_text)
+
+
+@pytest.mark.usefixtures("no_text_write_of_plan_used")
 def test_dict_plan_run_writes_plan_used(tmp_path):
     """A plan built from a dict carries its YAML text: the run writes it as
     plan_used.yaml, whose raw-bytes hash is the manifest's plan_sha256, and
@@ -223,9 +238,12 @@ def test_dict_plan_run_writes_plan_used(tmp_path):
     pytest.param(lambda text: text.replace("\n", "\r\n").encode("utf-8"), id="crlf"),
     pytest.param(lambda text: b"\xef\xbb\xbf" + text.encode("utf-8"), id="utf8-bom"),
 ])
-def test_plan_used_is_byte_identical(tmp_path, encode):
+def test_plan_used_is_byte_identical(tmp_path, encode, no_text_write_of_plan_used):
     """plan_used.yaml is the plan file's raw bytes, unchanged (no text-mode
-    write, no decode/encode round trip), so its SHA-256 is plan_sha256."""
+    write, no decode/encode round trip), so its SHA-256 is plan_sha256. The
+    CRLF and BOM cases document the requirement; on Linux a text-mode write
+    would also keep these bytes, so no_text_write_of_plan_used is what makes
+    the test fail there if plan_used.yaml were written as text."""
     p = tmp_path / "plan.yaml"
     p.write_bytes(encode(yaml.safe_dump(_plan_dict(), sort_keys=False)))
     original = p.read_bytes()
