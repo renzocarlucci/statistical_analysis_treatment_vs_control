@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Callable
 
 import numpy as np
 import pandas as pd
@@ -107,34 +108,33 @@ def diagnose(fam: FamilyData, analysis: dict, thresholds: dict, response: dict,
             warnings, extras)
 
 
-def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, control=None,
-                   order=None, fmt="long", compute_concordance=True) -> FamilyResult:
-    a, th, resp = eff["analysis"], eff["thresholds"], eff["response"]
-    cfg = inference_config(eff)
-    method = a["method"]
+@dataclass(frozen=True)
+class PrimaryResult:
+    method_name: str
+    results: dict                   # method -> comparison table (primary + concordance methods)
+    primary: pd.DataFrame
+    invalid: dict                   # method -> reason it is not counted in the concordance
+    conc: pd.DataFrame | None
+    omni: object
+
+
+def primary_analysis(groups: dict, ctrl: str, method: str, adjustment: str, cfg: I.InferenceConfig,
+                     sensitivity_analyses: list, compute_concordance: bool, var_glob: dict, thresholds: dict,
+                     method_rng: Callable[[str], np.random.Generator]
+                     ) -> tuple[PrimaryResult, list[RunWarning], list[str]]:
+    """Primary method, concordance methods, Dunnett validity, discordance,
+    bound-consistency warnings and omnibus. method_rng(m) returns the stream
+    of method m (the caller fixes its name)."""
+    th = thresholds
     warnings, extras = [], []
-    long = long.copy()
-    long.attrs["format"] = fmt
-    fam = to_family(long, control=control, order=order, name=name)
-    groups, ctrl = fam.groups, fam.control
-    rngs = streams if name is None else streams.child(f"family={name}")
-
-    dg, w, ex = diagnose(fam, a, th, resp, rngs.get("normality"))
-    warnings += w
-    extras += ex
-    desc, outl, masks, rng_tab, out_masks = dg.desc, dg.outl, dg.masks, dg.rng_tab, dg.out_masks
-    var_tab, var_glob, mv = dg.var_tab, dg.var_glob, dg.mv
-    norm_tab, norm_glob, qq, gap_tab = dg.norm_tab, dg.norm_glob, dg.qq, dg.gap_tab
-
-    # ---- primary + concordance
-    nm = I.METHOD_NAMES[method] + (f" + {a['adjustment']}" if method == "welch" else "")
-    results = {method: I.compare(groups, ctrl, method, cfg, rngs.get(f"method:{method}"))}
-    sa = [s for s in eff["sensitivity_analyses"] if isinstance(s, str)]
+    nm = I.METHOD_NAMES[method] + (f" + {adjustment}" if method == "welch" else "")
+    results = {method: I.compare(groups, ctrl, method, cfg, method_rng(method))}
+    sa = [s for s in sensitivity_analyses if isinstance(s, str)]
     if compute_concordance:
         for m, key in (("welch", None), ("brunner_munzel", "brunner_munzel_holm"),
                        ("dunnett", "dunnett_concordance")):
             if m not in results and (key is None or key in sa):
-                results[m] = I.compare(groups, ctrl, m, cfg, rngs.get(f"method:{m}"))
+                results[m] = I.compare(groups, ctrl, m, cfg, method_rng(m))
     primary = results[method]
     invalid = {}
     vr = var_glob["variance_ratio_max_min"]
@@ -155,6 +155,35 @@ def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, c
                                    treatments=tuple(conc.loc[~conc["concordant"], "treatment"])))
     warnings += I.bound_consistency_warnings(primary, cfg)
     omni = I.omnibus(groups, method)
+    return (PrimaryResult(method_name=nm, results=results, primary=primary, invalid=invalid, conc=conc,
+                          omni=omni),
+            warnings, extras)
+
+
+def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, control=None,
+                   order=None, fmt="long", compute_concordance=True) -> FamilyResult:
+    a, th, resp = eff["analysis"], eff["thresholds"], eff["response"]
+    cfg = inference_config(eff)
+    method = a["method"]
+    warnings, extras = [], []
+    long = long.copy()
+    long.attrs["format"] = fmt
+    fam = to_family(long, control=control, order=order, name=name)
+    groups, ctrl = fam.groups, fam.control
+    rngs = streams if name is None else streams.child(f"family={name}")
+
+    dg, w, ex = diagnose(fam, a, th, resp, rngs.get("normality"))
+    warnings += w
+    extras += ex
+    desc, outl, masks, rng_tab, out_masks = dg.desc, dg.outl, dg.masks, dg.rng_tab, dg.out_masks
+    var_tab, var_glob, mv = dg.var_tab, dg.var_glob, dg.mv
+    norm_tab, norm_glob, qq, gap_tab = dg.norm_tab, dg.norm_glob, dg.qq, dg.gap_tab
+
+    pr, w, ex = primary_analysis(groups, ctrl, method, a["adjustment"], cfg, eff["sensitivity_analyses"],
+                                 compute_concordance, dg.var_glob, th, lambda m: rngs.get(f"method:{m}"))
+    warnings += w
+    extras += ex
+    nm, primary, conc, omni = pr.method_name, pr.primary, pr.conc, pr.omni
 
     # ---- sensitivity without flagged values
     sens = None
