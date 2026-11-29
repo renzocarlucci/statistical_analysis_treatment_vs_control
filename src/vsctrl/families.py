@@ -95,16 +95,30 @@ def load_inputs(specs: list[DataSpec], label_map: dict, plan_family_var: str | N
     return long, fmt
 
 
-def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False,
-        title: str | None = None, figures: bool = True) -> Path:
-    """Analyse every family and write a new run folder. figures=False draws no
-    PNGs and leaves the figure blocks out of report.html; every other output is
-    the same. It is for tests only and is not exposed in the CLI."""
-    eff = spec.effective
-    plan = spec.plan
+@dataclass(frozen=True)
+class Prepared:
+    """The inputs of one run, as every phase after prepare_inputs reads them."""
+    frames: tuple           # ((family name, or None for a single unnamed family), long frame), in family order
+    fmt: str                # "long" or "wide"
+    label_map: dict         # data_cleaning.label_map as given (recorded in the manifest)
+    labels: pd.DataFrame    # label consistency table, with resolved_by_label_map
+    data_files: tuple       # manifest records {"path", "family", "sha256"}, one per data spec, in order
+    control: str | None
+    order: list | None
+
+    @property
+    def family_names(self) -> list:
+        return [f for f, _ in self.frames]
+
+
+def prepare_inputs(data_specs: list[DataSpec], eff: dict, plan) -> tuple[Prepared, list]:
+    """Load the data, check label consistency across sources and the plan, and
+    validate the data against the plan. Returns the inputs and the run-level
+    warnings these checks emit, in emission order. Raises ValidationFailed
+    when the data do not match the plan."""
     label_map = eff["data_cleaning"]["label_map"] or {}
     long, fmt = load_inputs(data_specs, label_map, eff["families"]["variable"])
-    global_warnings = list(spec.warnings)       # plan-level warnings of this run's effective config
+    warnings = []
 
     # label consistency across sources and families, on the labels as found in the files
     srcs = raw_labels(data_specs)
@@ -117,26 +131,45 @@ def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False
         a_, b_ = r["label_a"], r["label_b"]
         if lm.get(a_) == b_ or lm.get(b_) == a_:
             resolved.append(True)
-            global_warnings.append(RunWarning("LABEL_MISMATCH_RESOLVED",
-                                              f"Label mismatch '{a_}' ({r['in_a']}) vs '{b_}' ({r['in_b']}) resolved by "
-                                              f"data_cleaning.label_map ({'→'.join((a_, b_) if lm.get(a_) == b_ else (b_, a_))}); "
-                                              "recorded in the manifest."))
+            warnings.append(RunWarning("LABEL_MISMATCH_RESOLVED",
+                                       f"Label mismatch '{a_}' ({r['in_a']}) vs '{b_}' ({r['in_b']}) resolved by "
+                                       f"data_cleaning.label_map ({'→'.join((a_, b_) if lm.get(a_) == b_ else (b_, a_))}); "
+                                       "recorded in the manifest."))
         else:
             resolved.append(False)
-            global_warnings.append(RunWarning("LABEL_MISMATCH",
-                                              f"LABEL MISMATCH: '{a_}' ({r['in_a']}) vs '{b_}' ({r['in_b']}), {r['kind']}, "
-                                              f"similarity {r['similarity']:.2f}. Fix the data (or add a documented "
-                                              "data_cleaning.label_map entry) before any joint analysis."))
+            warnings.append(RunWarning("LABEL_MISMATCH",
+                                       f"LABEL MISMATCH: '{a_}' ({r['in_a']}) vs '{b_}' ({r['in_b']}), {r['kind']}, "
+                                       f"similarity {r['similarity']:.2f}. Fix the data (or add a documented "
+                                       "data_cleaning.label_map entry) before any joint analysis."))
     labels["resolved_by_label_map"] = resolved
     if plan is not None:
         errors, warns = validate_data(long, plan, fmt)
-        global_warnings += warns
+        warnings += warns
         if errors:
             raise ValidationFailed("Data do not match the plan:\n  - " + "\n  - ".join(errors))
 
-    fams = [None] if long["family"].isna().all() else list(dict.fromkeys(long["family"]))
+    if long["family"].isna().all():
+        frames = ((None, long),)
+    else:
+        frames = tuple((f, long[long["family"] == f]) for f in dict.fromkeys(long["family"]))
     control = plan.control if plan else eff["groups"]["control"] if isinstance(eff["groups"]["control"], str) else None
     order = plan.groups if plan else None
+    data_files = tuple({"path": str(s.path), "family": s.family, "sha256": sha256(s.path)} for s in data_specs)
+    return Prepared(frames, fmt, label_map, labels, data_files, control, order), warnings
+
+
+def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False,
+        title: str | None = None, figures: bool = True) -> Path:
+    """Analyse every family and write a new run folder. figures=False draws no
+    PNGs and leaves the figure blocks out of report.html; every other output is
+    the same. It is for tests only and is not exposed in the CLI."""
+    eff = spec.effective
+    plan = spec.plan
+    prepared, input_warnings = prepare_inputs(data_specs, eff, plan)
+    # plan-level warnings of this run's effective config, then those of the input checks
+    global_warnings = list(spec.warnings) + input_warnings
+    fams = prepared.family_names
+    fmt, label_map, labels = prepared.fmt, prepared.label_map, prepared.labels
     alpha = eff["analysis"]["alpha"]
     if len(fams) > 1 and eff["families"]["alpha_scope"] == "across_families":
         eff = {**eff, "analysis": {**eff["analysis"], "alpha": alpha / len(fams)}}
@@ -153,9 +186,9 @@ def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False
 
     streams = Streams(eff["analysis"]["seed"])
     results = []
-    for f in fams:
-        sub = long if f is None else long[long["family"] == f]
-        results.append(analyze_family(sub, eff, streams, name=f, control=control, order=order, fmt=fmt))
+    for f, sub in prepared.frames:
+        results.append(analyze_family(sub, eff, streams, name=f, control=prepared.control, order=prepared.order,
+                                      fmt=fmt))
     # a run-level warning whose condition a family-level warning reports again is dropped (warn.SUPERSEDED_BY)
     global_warnings = drop_superseded(global_warnings, [(fr.name, w) for fr in results for w in fr.warnings])
 
@@ -173,7 +206,7 @@ def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False
         "overrides": spec.overrides, "override_reason": spec.reason or None,
         **({"auto_filled": spec.auto_filled} if spec.auto_filled else {}),
         "sensitivity_name": spec.sensitivity_name,
-        "data_files": [{"path": str(s.path), "family": s.family, "sha256": sha256(s.path)} for s in data_specs],
+        "data_files": list(prepared.data_files),
         "data_format": fmt, "data_cleaning_label_map": label_map,
         "families": [f for f in fams if f is not None], "control": results[0].control,
         "method": eff["analysis"]["method"], "adjustment": eff["analysis"]["adjustment"],
