@@ -331,12 +331,18 @@ def load_plan(path) -> Plan:
 
 
 def plan_from_dict(d: dict) -> Plan:
+    """A plan built in Python (no file). Its raw text is the YAML dump of the
+    dict as given, before default-filling, and its SHA-256 is that of the
+    text's UTF-8 encoding: the run writes the text as plan_used.yaml, whose
+    raw-bytes hash then equals the manifest's plan_sha256, as for a file."""
+    text = yaml.safe_dump(d, sort_keys=False, allow_unicode=True)
     errors = []
     data = _merge(DEFAULT_PLAN, d, "", errors)
     e2, warnings = validate_plan(data)
     if errors + e2:
         raise PlanError("Invalid plan:\n  - " + "\n  - ".join(errors + e2))
-    return Plan(data=data, path=None, sha256=None, raw_text=None, warnings=warnings)
+    return Plan(data=data, path=None, sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(), raw_text=text,
+                warnings=warnings)
 
 
 def dump_plan(data: dict) -> str:

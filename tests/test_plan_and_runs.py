@@ -1,6 +1,7 @@
 """Plan handling, run labels, never-overwrite, template round trip, multi-family,
 reproducibility of random streams, HTML report."""
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -16,7 +17,7 @@ from vsctrl import inference as I
 from vsctrl.families import DataSpec, ValidationFailed, new_run_dir, run
 from vsctrl.io import read_data
 from vsctrl.pipeline import analyze_family
-from vsctrl.plan import PlanError, load_plan, resolve_run
+from vsctrl.plan import PlanError, load_plan, plan_from_dict, resolve_run
 from vsctrl.rng import Streams
 from vsctrl.template import write_template
 from vsctrl.validate import validate_data
@@ -171,6 +172,29 @@ def test_validator_requires_block_when_declared(tmp_path):
 
 
 # ---------------------------------------------------------------- full runs
+def test_dict_plan_run_writes_plan_used(tmp_path):
+    """A plan built from a dict carries its YAML text: the run writes it as
+    plan_used.yaml, whose raw-bytes hash is the manifest's plan_sha256, and
+    which loads back to the same effective configuration."""
+    d = _plan_dict()
+    _long_df().to_excel(tmp_path / "d.xlsx", index=False)
+    plan = plan_from_dict(d)
+    assert plan.path is None
+    assert plan.raw_text == yaml.safe_dump(d, sort_keys=False, allow_unicode=True)
+    assert plan.sha256 == hashlib.sha256(plan.raw_text.encode("utf-8")).hexdigest()
+    spec = resolve_run(plan)
+    rd = run(spec, [DataSpec(tmp_path / "d.xlsx")], tmp_path / "runs", figures=False)
+    m = json.loads((rd / "run_manifest.json").read_text())
+    assert m["plan_file"] is None and m["plan_sha256"] == plan.sha256
+    copy = rd / "plan_used.yaml"
+    assert hashlib.sha256(copy.read_bytes()).hexdigest() == m["plan_sha256"]
+    assert "plan_used.yaml" in (rd / "outputs.sha256").read_text(encoding="utf-8")
+    again = load_plan(copy)
+    assert again.sha256 == plan.sha256
+    assert resolve_run(again).effective == spec.effective
+    assert resolve_run(again, sensitivity="one_sided").effective == resolve_run(plan, sensitivity="one_sided").effective
+
+
 def test_full_run_outputs_and_html(tmp_path):
     p = _write_plan(tmp_path)
     df = _long_df()
@@ -183,6 +207,7 @@ def test_full_run_outputs_and_html(tmp_path):
         assert "Including the technically excluded" in (rd / "interpretation.txt").read_text()
     m = json.loads((rd / "run_manifest.json").read_text())
     assert m["run_label"] == "PRIMARY" and m["plan_sha256"] == plan.sha256
+    assert plan.sha256 == hashlib.sha256(p.read_bytes()).hexdigest()   # a file plan: its raw bytes
     assert (rd / "plan_used.yaml").read_text() == p.read_text()
     html = (rd / "report.html").read_text()
     assert "PRIMARY" in html and "Plan vs run" in html and "data:image/png;base64" in html

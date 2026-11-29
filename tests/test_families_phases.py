@@ -272,9 +272,24 @@ def s1_r(tmp_path_factory):
 
 @pytest.fixture
 def few_shared_inventory(few_shared_run):
-    """conftest.few_shared_run: one unnamed family, figures=False, no R script."""
+    """conftest.few_shared_run: a plan built from a dict (it writes plan_used.yaml
+    like a file plan), one unnamed family, figures=False, no R script."""
     return {"spec": few_shared_run["spec"], "families": [None], "figures": False, "r_script": False,
             "write_result": few_shared_run["write_result"]}
+
+
+@pytest.fixture(scope="module")
+def exploratory_inventory(tmp_path_factory):
+    """An EXPLORATORY run (no plan, so no plan_used.yaml), one unnamed family,
+    figures=False, no R script."""
+    from test_warning_codes import SMALL_N_SIM, long_df
+    tmp = tmp_path_factory.mktemp("inventory_exploratory")
+    long_df().to_excel(tmp / "d.xlsx", index=False)
+    spec = resolve_run(None, exploratory_config={"groups.control": "Vehicle", **{
+        f"analysis.n_sim.{k}": v for k, v in SMALL_N_SIM.items()}})
+    assert spec.plan is None
+    return {"spec": spec, "families": [None], "figures": False, "r_script": False,
+            "write_result": _run_capturing(spec, [DataSpec(tmp / "d.xlsx")], tmp / "runs", figures=False)}
 
 
 def expected_written(spec, family_names, figures, r_script):
@@ -282,7 +297,7 @@ def expected_written(spec, family_names, figures, r_script):
     workbook, figures and R script (data file first), then the summary
     workbook (several families), interpretation.txt, report.html, and last
     the integrity inventory outputs.sha256."""
-    out = ["run_manifest.json"] + (["plan_used.yaml"] if spec.plan is not None and spec.plan.raw_text else [])
+    out = ["run_manifest.json"] + (["plan_used.yaml"] if spec.plan is not None else [])
     for f in family_names:
         sub, stem = ("", "results") if f is None else (f"{f}/", f)
         out.append(f"{sub}{stem}_results.xlsx")
@@ -293,7 +308,7 @@ def expected_written(spec, family_names, figures, r_script):
     return out + ["interpretation.txt", "report.html", "outputs.sha256"]
 
 
-@pytest.mark.parametrize("case", ["demo_long_r", "s1_r", "few_shared_inventory"])
+@pytest.mark.parametrize("case", ["demo_long_r", "s1_r", "few_shared_inventory", "exploratory_inventory"])
 def test_written_is_every_file_in_write_order(case, request):
     c = request.getfixturevalue(case)
     wr = c["write_result"]
@@ -308,7 +323,7 @@ def test_written_is_every_file_in_write_order(case, request):
 SHA256SUM_LINE = re.compile(r"[0-9a-f]{64}  [^\r\n]+")
 
 
-@pytest.mark.parametrize("case", ["demo_long_r", "s1_r", "few_shared_inventory"])
+@pytest.mark.parametrize("case", ["demo_long_r", "s1_r", "few_shared_inventory", "exploratory_inventory"])
 def test_outputs_sha256_hashes_every_other_written_file(case, request):
     wr = request.getfixturevalue(case)["write_result"]
     assert wr.written[-1] == "outputs.sha256"
@@ -319,7 +334,7 @@ def test_outputs_sha256_hashes_every_other_written_file(case, request):
         assert digest == hashlib.sha256((wr.run_dir / path).read_bytes()).hexdigest(), path
 
 
-@pytest.mark.parametrize("case", ["demo_long_r", "s1_r", "few_shared_inventory"])
+@pytest.mark.parametrize("case", ["demo_long_r", "s1_r", "few_shared_inventory", "exploratory_inventory"])
 def test_outputs_sha256_format(case, request):
     wr = request.getfixturevalue(case)["write_result"]
     raw = (wr.run_dir / "outputs.sha256").read_bytes()
