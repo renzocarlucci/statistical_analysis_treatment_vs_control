@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 3.1.0 – 2026-11-29
+
+- **New:** every warning has a structured code (`warn.RunWarning(code, message, family, treatments)`, codes listed in `warn.CODES`) and exactly one category: `conclusion` (affects a conclusion), `assumption` (assumptions and data quality) or `context` (design and context). `interpretation.txt`, the report.html "Warnings (read first)" list and the Excel `warnings` sheet group warnings by category in that order, keeping the original order within a category. The `warnings` sheet has the columns `warning`, `code`, `category`. `vsctrl validate` still prints warnings ungrouped. Warning messages are unchanged.
+- **Changed:** a validation warning that the analysis later reports itself is shown once: `VALIDATE_BLOCKS_NO_CONTROL`, `VALIDATE_CONFOUNDED`, `VALIDATE_FEW_SHARED_BLOCKS` and `PLAN_NO_DELTA` are dropped from a run's outputs only when the corresponding family-level warning (`BLOCK_NO_CONTROL`, `BLOCK_CONFOUNDED`, `BLOCK_FEW_SHARED`, `INFER_NO_DELTA`) fired for the same family and treatments (`PLAN_NO_DELTA`: `INFER_NO_DELTA` in any family), so no condition is lost. `vsctrl validate` still shows them. Each family's `warnings` sheet gets only the run-level warnings for that family or for no family, and the family interpretation embedded in report.html refers to the warnings list instead of repeating it.
+- **Fix:** plan-level warnings (`PLAN_NO_DELTA`, `PLAN_DELTA_BELOW_DRIFT`, `PLAN_DUNNETT_EQUAL_VARIANCES`, `PLAN_DELTA_NOT_FOR_BM`) are computed from each run's effective configuration, not from the plan file. A SENSITIVITY run that overrides δ, the adjustment or the method no longer reports the plan's situation (e.g. "No δ" in a run with δ = 5). EXPLORATORY runs carry no plan-level warnings. `vsctrl validate` still reports the plan file's warnings.
+- **New:** a key that `resolve_run` fills in automatically (currently `analysis.direction_justification` of a one-sided override without one in the plan, filled from the override reason) is shown: `plan_vs_run` (Excel, report.html, interpretation.txt) adds a row with its plan and effective values, and the manifest gets an `auto_filled` entry right after `override_reason` (key → source, e.g. `"from override_reason"`), only when something was filled in. PRIMARY runs are unchanged.
 - **New:** every run folder ends with `outputs.sha256`, written last after `report.html`. It holds the SHA-256 of every other file the run wrote, the manifest included, in write order, in the format `sha256sum -c` reads. The manifest and all other outputs are unchanged.
 - **New:** `vsctrl verify RUN_DIR [--data PATH ...]` checks a run folder for later modification: the inventory (modified, missing and unlisted files), `plan_used.yaml` against the manifest's plan SHA-256 and, with `--data`, the data files against the manifest. Exit codes: 0 passed, 1 failed, 2 not a run folder, 3 no inventory (older runs). It only reads, and it proves integrity since the run, not reproducibility (Excel files embed their write time). Older runs are not given an inventory afterwards.
 - **Internal:** `blocks.export_r` returns both paths it writes (data CSV, then R script).
@@ -13,6 +19,13 @@
 - **Fix:** `plan_used.yaml` is written as the exact bytes whose SHA-256 is `plan_sha256` (no text-mode write), so it is byte-identical to the plan file on every platform, CRLF and UTF-8 BOM included.
 - **Fix:** the `vsctrl verify --help` text for exit 3 names both incomplete cases.
 - **Changed:** a plan sensitivity marked `label_post_hoc: true` without `reason` now gets the default reason "declared in the plan as post hoc; no reason given" (previously "pre-declared sensitivity analysis", which is kept for entries not marked post hoc). It also reaches the auto-filled `direction_justification` of a one-sided entry.
+
+### Compatibility
+
+- No numerical result changed: the v2 regression (`pytest -m regression`) and the Monte Carlo pins (`--runslow`) are unchanged.
+- Result sheet and column names are unchanged.
+- Output changes are additive: the `warnings` sheet's columns (`warning`, `code`, `category`) and its grouping by category; `outputs.sha256` in every run folder; `plan_used.yaml` (and `plan_sha256`) for plans built from a dict; the manifest's `auto_filled` entry and the matching `plan_vs_run` rows.
+- Runs made with 3.0.x pass `vsctrl verify` with exit 3 at best (no inventory), and under `--rerun` they may show provenance notes (`RERUN NOTE`), which never fail.
 
 ## 3.0.1 – 2026-11-19
 
