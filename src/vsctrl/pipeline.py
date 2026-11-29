@@ -61,7 +61,7 @@ class Diagnosis:
     gap_tab: pd.DataFrame
 
 
-def diagnose(fam: FamilyData, analysis: dict, thresholds: dict, response: dict,
+def diagnose(fam: FamilyData, *, analysis: dict, thresholds: dict, response: dict,
              normality_rng: np.random.Generator) -> tuple[Diagnosis, list[RunWarning], list[str]]:
     """Descriptives, outliers, range, small n, variances, mean–variance,
     normality (+ Q–Q envelope) and gaps. D.gaps gets the raw seed
@@ -118,7 +118,7 @@ class PrimaryResult:
     omni: object
 
 
-def primary_analysis(groups: dict, ctrl: str, method: str, adjustment: str, cfg: I.InferenceConfig,
+def primary_analysis(groups: dict, ctrl: str, *, method: str, adjustment: str, cfg: I.InferenceConfig,
                      sensitivity_analyses: list, compute_concordance: bool, var_glob: dict, thresholds: dict,
                      method_rng: Callable[[str], np.random.Generator]
                      ) -> tuple[PrimaryResult, list[RunWarning], list[str]]:
@@ -165,7 +165,7 @@ class SensFlaggedResult:
     table: pd.DataFrame | None      # None when no value is flagged
 
 
-def sens_flagged(groups: dict, ctrl: str, masks: dict, outl: pd.DataFrame, method: str, cfg: I.InferenceConfig,
+def sens_flagged(groups: dict, ctrl: str, *, masks: dict, outl: pd.DataFrame, method: str, cfg: I.InferenceConfig,
                  primary: pd.DataFrame, rng: Callable[[], np.random.Generator]
                  ) -> tuple[SensFlaggedResult, list[RunWarning], list[str]]:
     """Primary method without the robust-z flagged values. Ends with
@@ -211,7 +211,7 @@ class SensExcludedResult:
     table: pd.DataFrame | None      # None when no row is technically excluded
 
 
-def sens_excluded(long: pd.DataFrame, ctrl: str, order, name, method: str, cfg: I.InferenceConfig,
+def sens_excluded(long: pd.DataFrame, ctrl: str, *, order, name, method: str, cfg: I.InferenceConfig,
                   primary: pd.DataFrame, rng: Callable[[], np.random.Generator]
                   ) -> tuple[SensExcludedResult, list[RunWarning], list[str]]:
     """Primary method including the technically excluded rows. rng() is
@@ -245,7 +245,7 @@ class BlockAnalysis:
     block_long: pd.DataFrame | None
 
 
-def block_analysis(fam: FamilyData, cfg: I.InferenceConfig, primary: pd.DataFrame
+def block_analysis(fam: FamilyData, *, cfg: I.InferenceConfig, primary: pd.DataFrame
                    ) -> tuple[BlockAnalysis, list[RunWarning], list[str]]:
     """Block design, within-block contrasts and their warnings. B.block_design
     appends to a list local to the step."""
@@ -287,7 +287,7 @@ class ColocationResult:
     table: pd.DataFrame | None      # None when neither blocks nor usable wide rows exist
 
 
-def colocation_step(fam: FamilyData, masks: dict, out_masks: dict, gap_tab: pd.DataFrame, fmt: str,
+def colocation_step(fam: FamilyData, *, masks: dict, out_masks: dict, gap_tab: pd.DataFrame, fmt: str,
                     wide_rows_are_sessions, n_sim: int, rng: Callable[[], np.random.Generator]
                     ) -> tuple[ColocationResult, list[RunWarning], list[str]]:
     """Co-location of flagged values (robust z, out of range, gap minority)
@@ -316,7 +316,7 @@ class PrecisionResult:
     table: pd.DataFrame
 
 
-def precision_step(groups: dict, ctrl: str, cfg: I.InferenceConfig, power: float, n_sim_maxt: int,
+def precision_step(groups: dict, ctrl: str, *, cfg: I.InferenceConfig, power: float, n_sim_maxt: int,
                    rng: np.random.Generator) -> tuple[PrecisionResult, list[RunWarning], list[str]]:
     """Precision / MDE table. n_sim = min(n_sim_maxt, 10000) (known
     exception, CLAUDE.md invariant 3)."""
@@ -325,7 +325,7 @@ def precision_step(groups: dict, ctrl: str, cfg: I.InferenceConfig, power: float
     return PrecisionResult(table=prec), [], []
 
 
-def closing_warnings(method: str, primary: pd.DataFrame, cfg: I.InferenceConfig
+def closing_warnings(*, method: str, primary: pd.DataFrame, cfg: I.InferenceConfig
                      ) -> tuple[None, list[RunWarning], list[str]]:
     """Closing warnings: Brunner–Munzel p_min, one-sided, no δ. No result
     object, so the result is None."""
@@ -358,19 +358,23 @@ def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, c
     groups, ctrl = fam.groups, fam.control
     rngs = streams if name is None else streams.child(f"family={name}")
 
-    dg, w_dg, x_dg = diagnose(fam, a, th, resp, rngs.get("normality"))
-    pr, w_pr, x_pr = primary_analysis(groups, ctrl, method, a["adjustment"], cfg, eff["sensitivity_analyses"],
-                                      compute_concordance, dg.var_glob, th, lambda m: rngs.get(f"method:{m}"))
-    sf, w_sf, x_sf = sens_flagged(groups, ctrl, dg.masks, dg.outl, method, cfg, pr.primary,
-                                  lambda: rngs.get("sens:flagged"))
-    se, w_se, x_se = sens_excluded(long, ctrl, order, name, method, cfg, pr.primary,
-                                   lambda: rngs.get("sens:excluded"))
-    ba, w_ba, x_ba = block_analysis(fam, cfg, pr.primary)
-    co, w_co, x_co = colocation_step(fam, dg.masks, dg.out_masks, dg.gap_tab, fmt,
-                                     eff["block"]["wide_rows_are_sessions"], a["n_sim"]["colocation"],
-                                     lambda: rngs.get("colocation"))
-    pc, w_pc, x_pc = precision_step(groups, ctrl, cfg, a["power"], a["n_sim"]["maxt"], rngs.get("precision"))
-    _, w_cl, x_cl = closing_warnings(method, pr.primary, cfg)
+    dg, w_dg, x_dg = diagnose(fam, analysis=a, thresholds=th, response=resp,
+                              normality_rng=rngs.get("normality"))
+    pr, w_pr, x_pr = primary_analysis(groups, ctrl, method=method, adjustment=a["adjustment"], cfg=cfg,
+                                      sensitivity_analyses=eff["sensitivity_analyses"],
+                                      compute_concordance=compute_concordance, var_glob=dg.var_glob,
+                                      thresholds=th, method_rng=lambda m: rngs.get(f"method:{m}"))
+    sf, w_sf, x_sf = sens_flagged(groups, ctrl, masks=dg.masks, outl=dg.outl, method=method, cfg=cfg,
+                                  primary=pr.primary, rng=lambda: rngs.get("sens:flagged"))
+    se, w_se, x_se = sens_excluded(long, ctrl, order=order, name=name, method=method, cfg=cfg,
+                                   primary=pr.primary, rng=lambda: rngs.get("sens:excluded"))
+    ba, w_ba, x_ba = block_analysis(fam, cfg=cfg, primary=pr.primary)
+    co, w_co, x_co = colocation_step(fam, masks=dg.masks, out_masks=dg.out_masks, gap_tab=dg.gap_tab, fmt=fmt,
+                                     wide_rows_are_sessions=eff["block"]["wide_rows_are_sessions"],
+                                     n_sim=a["n_sim"]["colocation"], rng=lambda: rngs.get("colocation"))
+    pc, w_pc, x_pc = precision_step(groups, ctrl, cfg=cfg, power=a["power"], n_sim_maxt=a["n_sim"]["maxt"],
+                                    rng=rngs.get("precision"))
+    _, w_cl, x_cl = closing_warnings(method=method, primary=pr.primary, cfg=cfg)
 
     warnings = w_dg + w_pr + w_sf + w_se + w_ba + w_co + w_pc + w_cl
     extras = x_dg + x_pr + x_sf + x_se + x_ba + x_co + x_pc + x_cl
