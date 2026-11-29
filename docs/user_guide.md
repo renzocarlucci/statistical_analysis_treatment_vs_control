@@ -61,8 +61,10 @@ conda create -n vsctrl_env -c conda-forge python=3.11 pip "setuptools>=61" \
 conda activate vsctrl_env
 cd /path/to/statistical-analysis
 python -m pip install -e . --no-deps --no-build-isolation
-vsctrl --version          # vsctrl 3.0.0
+vsctrl --version          # prints the installed version
 ```
+
+To rebuild the exact environment of the Cav3 study runs, use environment.yml or conda-linux-64.lock.txt in the repository root (docs/reproduce.md).
 
 The dependencies come from conda. pip only links the package (`--no-deps`), so it cannot replace conda's numpy or scipy.
 
@@ -695,7 +697,7 @@ The run is labelled `EXPLORATORY (NO PLAN)`.
 ## 12. Reproducibility and provenance
 
 - **Same inputs give the same numbers.** Every simulation and permutation uses a named, independent random stream derived from `analysis.seed`. A component's result does not change when you switch another component on or off.
-- **The manifest records everything needed to reproduce a run:** plan and data SHA-256, overrides and reason, package version and git commit (`+dirty` if uncommitted changes), and the versions of Python and the libraries.
+- **The manifest records what identifies a run:** plan and data SHA-256, overrides and reason, package version and git commit (`+dirty` if uncommitted changes), and the versions of Python and the libraries. It does not record the --sheet and --format options or the openpyxl and PyYAML versions; see docs/reproduce.md.
 - **Run folders are never overwritten.** Keep them: the set of runs *is* the analysis record, sensitivity runs included.
 - **A run folder can be checked for later changes** with `vsctrl verify` or `sha256sum -c outputs.sha256` (section 4.6). This is integrity, not reproducibility: a re-run gives the same numbers but different Excel file hashes.
 - **A run can be re-run and compared** with `vsctrl verify RUN_DIR --data DATA --rerun` (section 4.6): it certifies that the results follow from the plan, the data and the current code.
