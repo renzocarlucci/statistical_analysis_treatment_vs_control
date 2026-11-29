@@ -239,6 +239,78 @@ def sens_excluded(long: pd.DataFrame, ctrl: str, order, name, method: str, cfg: 
     return SensExcludedResult(table=sens_excl), warnings, extras
 
 
+@dataclass(frozen=True)
+class BlockAnalysis:
+    tables: dict                    # sheet name -> DataFrame, in sheet order; empty without blocks
+    block_long: pd.DataFrame | None
+
+
+def block_analysis(fam: FamilyData, cfg: I.InferenceConfig, primary: pd.DataFrame
+                   ) -> tuple[BlockAnalysis, list[RunWarning], list[str]]:
+    """Block design, within-block contrasts and their warnings. B.block_design
+    appends to a list local to the step."""
+    warnings, extras = [], []
+    blk = {}
+    if fam.blocks is not None:
+        btab, bsum, bglob, blong = B.block_design(fam, warnings)
+        blk = {"block_table": btab, "block_summary": bsum, "block_global": pd.DataFrame([bglob])}
+        wbc = B.within_block_contrasts(fam, cfg.alpha, cfg.direction)
+        if wbc is not None:
+            blk["within_block_contrasts"] = wbc
+            ok = wbc["p_adj"].notna()
+            prim_sig = primary.set_index("treatment")["significant"]
+            changed = [t for t, s in zip(wbc.loc[ok, "treatment"], wbc.loc[ok, "significant"]) if s != prim_sig[t]]
+            if changed:
+                warnings.append(RunWarning("BLOCK_WITHIN_CHANGES",
+                                           "With the block as experimental unit the conclusion (H0: Δ = 0) changes for: "
+                                           + ", ".join(changed) + ". The primary result depends on assuming independence.",
+                                           treatments=tuple(changed)))
+            if cfg.adjustment == "maxt":
+                extras.append("Within-block contrasts use Holm (max-t is not implemented for them).")
+        else:
+            warnings.append(RunWarning("BLOCK_WITHIN_NOT_POSSIBLE",
+                                       "No treatment shares ≥ 3 blocks with the control: the within-block analysis "
+                                       "is not possible."))
+        extras.append(f"Blocks: {bglob['n_blocks']} | ICC ≈ {bglob['icc_approx']:.3g} | "
+                      f"design effect ≈ {bglob['design_effect']:.3g}")
+        blk["_long"] = blong
+    else:
+        warnings.append(RunWarning("BLOCK_NONE",
+                                   "No block information: each measurement is assumed to be an independent "
+                                   "experimental unit. This is the most influential assumption and it was not verified."))
+    blong = blk.pop("_long", None)
+    return BlockAnalysis(tables=blk, block_long=blong), warnings, extras
+
+
+@dataclass(frozen=True)
+class ColocationResult:
+    table: pd.DataFrame | None      # None when neither blocks nor usable wide rows exist
+
+
+def colocation_step(fam: FamilyData, masks: dict, out_masks: dict, gap_tab: pd.DataFrame, fmt: str,
+                    wide_rows_are_sessions, n_sim: int, rng: Callable[[], np.random.Generator]
+                    ) -> tuple[ColocationResult, list[RunWarning], list[str]]:
+    """Co-location of flagged values (robust z, out of range, gap minority)
+    by block, or by row in wide format. D.colocation appends to a list local
+    to the step. rng() is called only when the check runs."""
+    groups = fam.groups
+    warnings, extras = [], []
+    flags = {g: masks[g] | out_masks.get(g, np.zeros(len(x), bool)) for g, x in groups.items()}
+    gm = D.gap_minority_masks(groups, gap_tab)
+    flags = {g: flags[g] | gm[g] for g in groups}
+    coloc = None
+    if fam.blocks is not None:
+        coloc = D.colocation(fam, flags, "block", rng(), n_sim, warnings)
+    elif fmt == "wide" and wide_rows_are_sessions is not False:
+        cav = (None if wide_rows_are_sessions is True else
+               "(Rows are only meaningful if they correspond to recording sessions; the plan says this is unknown.)")
+        coloc = D.colocation(fam, flags, "row", rng(), n_sim, warnings, cav)
+    if coloc is not None:
+        extras.append(f"Co-location chance probability of the most-flagged {'block' if fam.blocks is not None else 'row'}: "
+                      f"{coloc.attrs['p_chance']:.3g}")
+    return ColocationResult(table=coloc), warnings, extras
+
+
 def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, control=None,
                    order=None, fmt="long", compute_concordance=True) -> FamilyResult:
     a, th, resp = eff["analysis"], eff["thresholds"], eff["response"]
@@ -274,47 +346,16 @@ def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, c
     extras += ex
     sens_excl = se.table
 
-    # ---- blocks
-    blk = {}
-    if fam.blocks is not None:
-        btab, bsum, bglob, blong = B.block_design(fam, warnings)
-        blk = {"block_table": btab, "block_summary": bsum, "block_global": pd.DataFrame([bglob])}
-        wbc = B.within_block_contrasts(fam, cfg.alpha, cfg.direction)
-        if wbc is not None:
-            blk["within_block_contrasts"] = wbc
-            ok = wbc["p_adj"].notna()
-            prim_sig = primary.set_index("treatment")["significant"]
-            changed = [t for t, s in zip(wbc.loc[ok, "treatment"], wbc.loc[ok, "significant"]) if s != prim_sig[t]]
-            if changed:
-                warnings.append(RunWarning("BLOCK_WITHIN_CHANGES",
-                                           "With the block as experimental unit the conclusion (H0: Δ = 0) changes for: "
-                                           + ", ".join(changed) + ". The primary result depends on assuming independence.",
-                                           treatments=tuple(changed)))
-            if cfg.adjustment == "maxt":
-                extras.append("Within-block contrasts use Holm (max-t is not implemented for them).")
-        else:
-            warnings.append(RunWarning("BLOCK_WITHIN_NOT_POSSIBLE",
-                                       "No treatment shares ≥ 3 blocks with the control: the within-block analysis "
-                                       "is not possible."))
-        extras.append(f"Blocks: {bglob['n_blocks']} | ICC ≈ {bglob['icc_approx']:.3g} | "
-                      f"design effect ≈ {bglob['design_effect']:.3g}")
-        blk["_long"] = blong
-    else:
-        warnings.append(RunWarning("BLOCK_NONE",
-                                   "No block information: each measurement is assumed to be an independent "
-                                   "experimental unit. This is the most influential assumption and it was not verified."))
+    ba, w, ex = block_analysis(fam, cfg, primary)
+    warnings += w
+    extras += ex
+    blk = ba.tables
 
-    # ---- co-location of flagged values
-    flags = {g: masks[g] | out_masks.get(g, np.zeros(len(x), bool)) for g, x in groups.items()}
-    gm = D.gap_minority_masks(groups, gap_tab)
-    flags = {g: flags[g] | gm[g] for g in groups}
-    coloc = None
-    if fam.blocks is not None:
-        coloc = D.colocation(fam, flags, "block", rngs.get("colocation"), a["n_sim"]["colocation"], warnings)
-    elif fmt == "wide" and eff["block"]["wide_rows_are_sessions"] is not False:
-        cav = (None if eff["block"]["wide_rows_are_sessions"] is True else
-               "(Rows are only meaningful if they correspond to recording sessions; the plan says this is unknown.)")
-        coloc = D.colocation(fam, flags, "row", rngs.get("colocation"), a["n_sim"]["colocation"], warnings, cav)
+    co, w, ex = colocation_step(fam, masks, out_masks, gap_tab, fmt, eff["block"]["wide_rows_are_sessions"],
+                                a["n_sim"]["colocation"], lambda: rngs.get("colocation"))
+    warnings += w
+    extras += ex
+    coloc = co.table
 
     # ---- precision
     prec = precision(groups, ctrl, cfg.alpha, cfg.direction, cfg.adjustment, a["power"], cfg.delta,
@@ -340,13 +381,9 @@ def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, c
               "mean_variance": pd.DataFrame([mv]), "normality": norm_tab,
               "normality_global": pd.DataFrame([norm_glob]), "gaps": gap_tab, "outliers": outl,
               "range": rng_tab, "colocation": coloc, "precision": prec, "descriptives": desc}
-    if coloc is not None:
-        extras.append(f"Co-location chance probability of the most-flagged {'block' if fam.blocks is not None else 'row'}: "
-                      f"{coloc.attrs['p_chance']:.3g}")
     res = FamilyResult(name=name, control=ctrl, method_name=nm, cfg=cfg, fam=fam, primary=primary,
                        tables={k: v for k, v in tables.items() if v is not None},
                        globals={"variance": var_glob, "normality": norm_glob},
                        warnings=warnings, extras=extras,
-                       plot_data={"masks": masks, "qq": qq, "block_long": blk.get("_long")})
-    res.tables.pop("_long", None)
+                       plot_data={"masks": masks, "qq": qq, "block_long": ba.block_long})
     return res
