@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **New:** `environment.yml` (top-level packages pinned to the environment the Cav3 runs were made and verified in) and `conda-linux-64.lock.txt` (exact linux-64 package list from `conda list --explicit --md5`).
+- **Docs:** `docs/reproduce.md`: rebuild the environment, install from a release archive, verify and re-run a run folder; the November 2026 Cav3 runs as the worked example.
 
 ## 3.1.0 – 2026-11-29
 

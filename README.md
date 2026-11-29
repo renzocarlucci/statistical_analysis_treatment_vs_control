@@ -106,6 +106,10 @@ pytest -m regression                  # v3 vs frozen v2 (two-sided) on the study
 
 The regression test compares v3 with `legacy/welch_vs_control_v2.py`. It runs the legacy script in-process: on synthetic data always, and on your study data when `VSCTRL_REGRESSION_DATA` is set. Study data are never stored in this repository.
 
+## Reproducing a run
+
+How to rebuild the environment, install from a release archive, and verify or re-run a run folder: [`docs/reproduce.md`](docs/reproduce.md).
+
 ## Layout
 
 ```
