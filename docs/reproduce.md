@@ -31,6 +31,8 @@ vsctrl --version
 python -m pytest -rs        # the slow Monte Carlo tests are skipped unless --runslow (several minutes)
 ```
 
+Without study data, four more tests skip, with the reasons `VSCTRL_REGRESSION_DATA not set` and `VSCTRL_GOLDEN_RUN does not point to a run folder`. They run when `VSCTRL_REGRESSION_DATA` points to a study's data folder and `VSCTRL_GOLDEN_RUN` to that study's PRIMARY run folder (absolute paths): `pytest -m regression` then re-runs the frozen v2 reference script and the analysis on those data, and compares every result sheet with the run folder.
+
 ## 2. Check a run folder
 
 ```bash
