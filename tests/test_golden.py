@@ -434,9 +434,31 @@ def test_golden_study_run(tmp_path):
     assert spec.label == manifest["run_label"]
     rd = run(spec, specs, tmp_path / "runs")
 
-    # the comparison rules (tolerances, the declared Shapiro exception, masked
-    # fields, the warnings layouts) live in vsctrl.compare
-    differences, notes = compare_workbooks(golden, rd, mode="strict")
+    differences, notes = _compare_study_workbooks(golden, rd)
     assert notes == []                          # strict mode never gives notes
-    assert not differences,(f"{len(differences)} difference(s) from the golden run:\n  "
+    assert not differences, (f"{len(differences)} difference(s) from the golden run:\n  "
                              + "\n  ".join(map(str, differences[:40])))
+
+
+def _compare_study_workbooks(expected_dir, actual_dir):
+    """The only comparison test_golden_study_run uses: every workbook in
+    strict mode. The comparison rules (tolerances, the declared Shapiro
+    exception, masked fields, the warnings layouts) live in vsctrl.compare.
+    test_study_comparison_is_strict pins the mode."""
+    return compare_workbooks(expected_dir, actual_dir, mode="strict")
+
+
+def test_study_comparison_is_strict(demo_long, tmp_path):
+    """The study comparison flags a change that "rerun" mode accepts as a
+    note: one extra non-identity row in the 'run' sheet of a copy of the
+    shared demo-long primary run (the shared run is never modified)."""
+    import shutil
+
+    from openpyxl import load_workbook
+    original = next(r["run_dir"] for r in demo_long["runs"] if r["spec"].sensitivity_name is None)
+    copy = Path(shutil.copytree(original, tmp_path / original.name))
+    wb = load_workbook(copy / "results_results.xlsx")
+    wb["run"].append(["extra_field", "described differently"])
+    wb.save(copy / "results_results.xlsx")
+    differences, _ = _compare_study_workbooks(original, copy)
+    assert [(d.workbook, d.sheet, d.kind) for d in differences] == [("results_results.xlsx", "run", "rows")]
