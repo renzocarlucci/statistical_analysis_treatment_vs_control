@@ -401,7 +401,8 @@ def resolve_run(plan: Plan | None, overrides: dict | None = None, reason: str = 
         merged = dict(entry["override"])
         merged.update(overrides)
         overrides = merged
-        reason = reason or entry.get("reason", "pre-declared sensitivity analysis")
+        reason = reason or entry.get("reason", "declared in the plan as post hoc; no reason given" if post_hoc
+                                     else "pre-declared sensitivity analysis")
     for k, v in overrides.items():
         _check_override_key(plan.data, k)
         set_value(eff, k, v)

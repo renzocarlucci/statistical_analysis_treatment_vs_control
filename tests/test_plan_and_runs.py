@@ -121,6 +121,30 @@ def test_labels_primary_post_and_sensitivity(tmp_path):
         resolve_run(plan, {"study.data_seen": True}, "x")
 
 
+def test_default_reason_of_plan_sensitivity_without_reason():
+    """A plan sensitivity without 'reason': the default says whether it was
+    declared post hoc, and a one-sided entry's auto-filled
+    direction_justification carries that default."""
+    d = _plan_dict()
+    d["sensitivity_analyses"] = [
+        {"name": "greater_post", "override": {"analysis.direction": "greater"}, "label_post_hoc": True},
+        {"name": "greater_pre", "override": {"analysis.direction": "greater"}},
+        {"name": "greater_post_why", "override": {"analysis.direction": "greater"}, "label_post_hoc": True,
+         "reason": "reviewer asked"}]
+    plan = plan_from_dict(d)
+    post = resolve_run(plan, sensitivity="greater_post")
+    assert post.label == "SENSITIVITY (POST HOC): greater_post"
+    assert post.reason == "declared in the plan as post hoc; no reason given"
+    assert post.effective["analysis"]["direction_justification"] == (
+        "(sensitivity run) declared in the plan as post hoc; no reason given")
+    assert post.auto_filled == {"analysis.direction_justification": "from override_reason"}
+    pre = resolve_run(plan, sensitivity="greater_pre")
+    assert pre.label == "SENSITIVITY: greater_pre" and pre.reason == "pre-declared sensitivity analysis"
+    assert pre.effective["analysis"]["direction_justification"] == "(sensitivity run) pre-declared sensitivity analysis"
+    assert resolve_run(plan, sensitivity="greater_post_why").reason == "reviewer asked"
+    assert resolve_run(plan, {}, "from the CLI", sensitivity="greater_post").reason == "from the CLI"
+
+
 def test_cli_conflict_is_error(tmp_path, capsys=None):
     p = _write_plan(tmp_path)
     df = _long_df()
