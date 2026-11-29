@@ -249,13 +249,32 @@ def reconcile_warnings(run_warnings: list, family_results: list) -> list:
     return drop_superseded(run_warnings, [(fr.name, w) for fr in family_results for w in fr.warnings])
 
 
+@dataclass(frozen=True)
+class WriteResult:
+    """What write_run wrote: the run folder, and the path relative to it
+    (POSIX separators) of every file written, in write order."""
+    run_dir: Path
+    written: tuple
+
+
+# blocks.export_r writes this data file next to the R script it returns,
+# before the script itself.
+R_DATA_FILE = "mixed_model_data.csv"
+
+
 def write_run(spec: RunSpec, prepared: Prepared, alphas: dict, results: list, run_warnings: list, outdir,
-              write_r: bool = False, title: str | None = None, figures: bool = True) -> Path:
+              write_r: bool = False, title: str | None = None, figures: bool = True) -> WriteResult:
     """Create a new run folder and write every output into it, in this order:
     manifest, plan copy, per family the Excel workbook, figures and R script,
     the summary workbook (several families), interpretation.txt, report.html.
     Called only after every family was analysed, so a failing analysis leaves
-    no folder behind. Returns the run folder."""
+    no folder behind. Returns the run folder and every file written, in
+    write order (WriteResult)."""
+    written = []
+
+    def wrote(path):
+        written.append(Path(path).relative_to(rd).as_posix())
+
     plan = spec.plan
     eff = family_eff(spec.effective, common_alpha(alphas))     # raises before any folder exists if α differs
     labels = prepared.labels
@@ -268,8 +287,10 @@ def write_run(spec: RunSpec, prepared: Prepared, alphas: dict, results: list, ru
                 "scipy": scipy.__version__, "pandas": pd.__version__, "matplotlib": matplotlib.__version__}
     manifest = build_manifest(spec, prepared, alphas, results[0].control, created, _git_commit(), versions)
     report.write_manifest(rd / "run_manifest.json", manifest)
+    wrote(rd / "run_manifest.json")
     if plan is not None and plan.raw_text:
         (rd / "plan_used.yaml").write_text(plan.raw_text, encoding="utf-8")
+        wrote(rd / "plan_used.yaml")
     diff = report.plan_diff_table(spec)
     mrows = [(k, report._fmt(v) if not isinstance(v, (list, dict)) else str(v)) for k, v in manifest.items()]
     figs = {}
@@ -279,10 +300,15 @@ def write_run(spec: RunSpec, prepared: Prepared, alphas: dict, results: list, ru
         stem = _slug(fr.name) if fr.name else "results"
         allw = [w for w in global_warnings if w.family is None or w.family == fr.name] + fr.warnings
         report.write_excel(sub / f"{stem}_results.xlsx", fr, mrows, diff, allw)
+        wrote(sub / f"{stem}_results.xlsx")
         figs[fr.name] = plots.all_figures(fr, eff, sub, stem) if figures else {}
+        for p in figs[fr.name].values():                    # all_figures returns its paths in write order
+            wrote(p)
         if write_r and fr.fam.blocks is not None:
-            export_r(fr.fam, sub, eff["analysis"]["alpha"], eff["analysis"]["direction"],
-                     eff["analysis"]["adjustment"], spec.label, manifest["plan_sha256"], __version__)
+            r_script = export_r(fr.fam, sub, eff["analysis"]["alpha"], eff["analysis"]["direction"],
+                                eff["analysis"]["adjustment"], spec.label, manifest["plan_sha256"], __version__)
+            wrote(Path(r_script).parent / R_DATA_FILE)
+            wrote(r_script)
     summary = None
     if len(results) > 1:
         rows = []
@@ -302,15 +328,18 @@ def write_run(spec: RunSpec, prepared: Prepared, alphas: dict, results: list, ru
             summary.to_excel(w, sheet_name="summary", index=False, inf_rep="inf")
             piv.to_excel(w, sheet_name="classification_by_family")
             labels.to_excel(w, sheet_name="label_consistency", index=False)
-    head = [f"vsctrl {__version__} | {spec.label}",
+        wrote(rd / "summary_families.xlsx")
+    head =[f"vsctrl {__version__} | {spec.label}",
             f"Created {created} | plan SHA-256 {manifest['plan_sha256'] or '—'} | written "
             f"{manifest['plan_date_written'] or '—'} | data seen before plan: {manifest['plan_data_seen']}"]
     if spec.reason:
         head.append(f"Reason for deviation: {spec.reason}")
     report.write_interpretation(rd / "interpretation.txt", head, results, spec.label, diff, global_warnings)
+    wrote(rd / "interpretation.txt")
     t = title or (plan.data["study"]["title"] if plan else "Exploratory run")
     report.write_html(rd / "report.html", t, spec, manifest, diff, results, figs, summary, global_warnings)
-    return rd
+    wrote(rd / "report.html")
+    return WriteResult(rd, tuple(written))
 
 
 def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False,
@@ -324,5 +353,6 @@ def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False
     results = analyze_families(prepared, spec.effective, alphas, streams)
     # run-level warnings in emission order: the effective plan's, the input checks', the α scope's
     run_warnings = reconcile_warnings(list(spec.warnings) + input_warnings + alpha_warnings, results)
-    return write_run(spec, prepared, alphas, results, run_warnings, outdir,
-                     write_r=write_r, title=title, figures=figures)
+    write_result = write_run(spec, prepared, alphas, results, run_warnings, outdir,
+                             write_r=write_r, title=title, figures=figures)
+    return write_result.run_dir

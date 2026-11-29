@@ -1,6 +1,7 @@
 """Direct tests of the pure phases of families.run: the α scope across
 families, the de-duplication of run-level warnings (warn.SUPERSEDED_BY) and
-the run manifest (build_manifest)."""
+the run manifest (build_manifest); and the output inventory of write_run
+(WriteResult.written) against what lands on disk."""
 
 import copy
 import dataclasses
@@ -10,8 +11,9 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from vsctrl import report
-from vsctrl.families import Prepared, alpha_scope, build_manifest, common_alpha, family_eff, reconcile_warnings
+from vsctrl import families, report
+from vsctrl.families import (DataSpec, Prepared, WriteResult, alpha_scope, build_manifest, common_alpha, family_eff,
+                             reconcile_warnings)
 from vsctrl.plan import DEFAULT_PLAN, load_plan, resolve_run
 from vsctrl.warn import SUPERSEDED_BY, RunWarning
 
@@ -221,3 +223,84 @@ def test_alpha_guard_raises_and_names_families():
         build_manifest(_spec(), _prepared(["A", "B", "C"]), alphas, "control", "t", "g", VERSIONS)
     assert all(s in str(e.value) for s in ("'A': 0.025", "'B': 0.05", "'C': 0.025"))
     assert common_alpha({"A": 0.025, "B": 0.025}) == 0.025 and common_alpha({None: 0.05}) == 0.05
+
+
+# ---------------------------------------------------------------------------
+# write_run: the output inventory (WriteResult.written)
+# ---------------------------------------------------------------------------
+# Every file a run writes must appear in WriteResult.written, once, in write order.
+FIGURES = ("raw_data", "qq_calibrated", "residuals", "estimates", "precision", "block_means")
+
+
+def _run_capturing(spec, data_specs, outdir, **kwargs):
+    """families.run, keeping the WriteResult that write_run returns."""
+    seen = {}
+    real = families.write_run
+
+    def spy(*args, **kw):
+        seen["result"] = real(*args, **kw)
+        return seen["result"]
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(families, "write_run", spy)
+        rd = families.run(spec, data_specs, outdir, **kwargs)
+    assert rd == seen["result"].run_dir
+    return seen["result"]
+
+
+@pytest.fixture(scope="module")
+def demo_long_r(demo_root, tmp_path_factory):
+    """The long demo (one unnamed family, blocks), primary, figures and R script on."""
+    spec = resolve_run(load_plan(REPO / "examples" / "plan_demo.yaml"), {}, "")
+    data = [DataSpec(demo_root / "data" / "demo_data_long.xlsx")]
+    return {"spec": spec, "families": [None], "figures": True, "r_script": True,
+            "write_result": _run_capturing(spec, data, tmp_path_factory.mktemp("inventory_demo"), write_r=True)}
+
+
+@pytest.fixture(scope="module")
+def s1_r(tmp_path_factory):
+    """Scenario S1 (families HEK and CHO, blocks), primary, figures and R script on."""
+    from test_golden_scenarios import make_s1
+    tmp = tmp_path_factory.mktemp("inventory_s1")
+    spec = resolve_run(load_plan(REPO / "tests" / "golden" / "plans" / "s1.yaml"), {}, "")
+    data = [DataSpec(make_s1(tmp / "s1_data.xlsx"))]
+    return {"spec": spec, "families": ["HEK", "CHO"], "figures": True, "r_script": True,
+            "write_result": _run_capturing(spec, data, tmp / "runs", write_r=True)}
+
+
+@pytest.fixture
+def few_shared_inventory(few_shared_run):
+    """conftest.few_shared_run: one unnamed family, figures=False, no R script."""
+    return {"spec": few_shared_run["spec"], "families": [None], "figures": False, "r_script": False,
+            "write_result": few_shared_run["write_result"]}
+
+
+def expected_written(spec, family_names, figures, r_script):
+    """The write order of write_run: manifest, plan copy, per family the Excel
+    workbook, figures and R script (data file first), then the summary
+    workbook (several families), interpretation.txt, report.html."""
+    out = ["run_manifest.json"] + (["plan_used.yaml"] if spec.plan is not None and spec.plan.raw_text else [])
+    for f in family_names:
+        sub, stem = ("", "results") if f is None else (f"{f}/", f)
+        out.append(f"{sub}{stem}_results.xlsx")
+        out += [f"{sub}{stem}_{name}.png" for name in FIGURES] if figures else []
+        out += [f"{sub}mixed_model_data.csv", f"{sub}mixed_model.R"] if r_script else []
+    if len(family_names) > 1:
+        out.append("summary_families.xlsx")
+    return out + ["interpretation.txt", "report.html"]
+
+
+@pytest.mark.parametrize("case", ["demo_long_r", "s1_r", "few_shared_inventory"])
+def test_written_is_every_file_in_write_order(case, request):
+    c = request.getfixturevalue(case)
+    wr = c["write_result"]
+    assert isinstance(wr, WriteResult) and isinstance(wr.written, tuple)
+    on_disk = {p.relative_to(wr.run_dir).as_posix() for p in wr.run_dir.rglob("*") if p.is_file()}
+    assert len(set(wr.written)) == len(wr.written), "a file is listed twice"
+    assert set(wr.written) == on_disk
+    assert list(wr.written) == expected_written(c["spec"], c["families"], c["figures"], c["r_script"])
+
+
+def test_write_result_is_frozen(few_shared_run):
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        few_shared_run["write_result"].written = ()
