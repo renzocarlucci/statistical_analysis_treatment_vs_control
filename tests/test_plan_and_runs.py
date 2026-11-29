@@ -219,6 +219,25 @@ def test_dict_plan_run_writes_plan_used(tmp_path):
     assert resolve_run(again, sensitivity="one_sided").effective == resolve_run(plan, sensitivity="one_sided").effective
 
 
+@pytest.mark.parametrize("encode", [
+    pytest.param(lambda text: text.replace("\n", "\r\n").encode("utf-8"), id="crlf"),
+    pytest.param(lambda text: b"\xef\xbb\xbf" + text.encode("utf-8"), id="utf8-bom"),
+])
+def test_plan_used_is_byte_identical(tmp_path, encode):
+    """plan_used.yaml is the plan file's raw bytes, unchanged (no text-mode
+    write, no decode/encode round trip), so its SHA-256 is plan_sha256."""
+    p = tmp_path / "plan.yaml"
+    p.write_bytes(encode(yaml.safe_dump(_plan_dict(), sort_keys=False)))
+    original = p.read_bytes()
+    _long_df().to_excel(tmp_path / "d.xlsx", index=False)
+    plan = load_plan(p)
+    rd = run(resolve_run(plan), [DataSpec(tmp_path / "d.xlsx")], tmp_path / "runs", figures=False)
+    m = json.loads((rd / "run_manifest.json").read_text(encoding="utf-8"))
+    copy = (rd / "plan_used.yaml").read_bytes()
+    assert hashlib.sha256(copy).hexdigest() == m["plan_sha256"] == hashlib.sha256(original).hexdigest()
+    assert copy == original
+
+
 def test_full_run_outputs_and_html(tmp_path):
     p = _write_plan(tmp_path)
     df = _long_df()

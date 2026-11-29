@@ -298,6 +298,9 @@ class Plan:
     sha256: str | None
     raw_text: str | None
     warnings: list[RunWarning] = field(default_factory=list)
+    # the exact bytes whose SHA-256 is sha256 (a file's raw bytes; a dict plan's text as UTF-8),
+    # written unchanged as plan_used.yaml
+    raw_bytes: bytes | None = None
 
     @property
     def control(self):
@@ -327,22 +330,23 @@ def load_plan(path) -> Plan:
     if errors:
         raise PlanError("Invalid plan:\n  - " + "\n  - ".join(errors))
     return Plan(data=data, path=path, sha256=hashlib.sha256(raw).hexdigest(), raw_text=text,
-                warnings=warnings)
+                warnings=warnings, raw_bytes=raw)
 
 
 def plan_from_dict(d: dict) -> Plan:
     """A plan built in Python (no file). Its raw text is the YAML dump of the
     dict as given, before default-filling, and its SHA-256 is that of the
-    text's UTF-8 encoding: the run writes the text as plan_used.yaml, whose
+    text's UTF-8 encoding: the run writes those bytes as plan_used.yaml, whose
     raw-bytes hash then equals the manifest's plan_sha256, as for a file."""
     text = yaml.safe_dump(d, sort_keys=False, allow_unicode=True)
+    raw = text.encode("utf-8")
     errors = []
     data = _merge(DEFAULT_PLAN, d, "", errors)
     e2, warnings = validate_plan(data)
     if errors + e2:
         raise PlanError("Invalid plan:\n  - " + "\n  - ".join(errors + e2))
-    return Plan(data=data, path=None, sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(), raw_text=text,
-                warnings=warnings)
+    return Plan(data=data, path=None, sha256=hashlib.sha256(raw).hexdigest(), raw_text=text,
+                warnings=warnings, raw_bytes=raw)
 
 
 def dump_plan(data: dict) -> str:

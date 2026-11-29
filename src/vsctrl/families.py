@@ -293,8 +293,8 @@ def write_run(spec: RunSpec, prepared: Prepared, alphas: dict, results: list, ru
     manifest = build_manifest(spec, prepared, alphas, results[0].control, created, _git_commit(), versions)
     report.write_manifest(rd / "run_manifest.json", manifest)
     wrote(rd / "run_manifest.json")
-    if plan is not None and plan.raw_text:
-        (rd / "plan_used.yaml").write_text(plan.raw_text, encoding="utf-8")
+    if plan is not None and plan.raw_bytes:
+        (rd / "plan_used.yaml").write_bytes(plan.raw_bytes)     # the bytes plan_sha256 hashes, unchanged
         wrote(rd / "plan_used.yaml")
     diff = report.plan_diff_table(spec)
     mrows = [(k, report._fmt(v) if not isinstance(v, (list, dict)) else str(v)) for k, v in manifest.items()]

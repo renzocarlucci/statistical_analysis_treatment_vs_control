@@ -191,7 +191,8 @@ def build_parser():
                        description="Check a run folder against its outputs.sha256, plan_used.yaml against the "
                                    "manifest's plan SHA-256 and, with --data, the data files against the manifest. "
                                    "Exit 0 all passed; 1 a file was modified, missing, unlisted or not found; "
-                                   "2 not a readable run folder; 3 nothing failed but outputs.sha256 is absent.")
+                                   "2 not a readable run folder; 3 nothing failed but verification is incomplete "
+                                   "(outputs.sha256 absent, or no plan record).")
     p.add_argument("run_dir", metavar="RUN_DIR")
     p.add_argument("--data", action="append", metavar="PATH",
                    help="data file, or folder searched by file name; repeat for several")
