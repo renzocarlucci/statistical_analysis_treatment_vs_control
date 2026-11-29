@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **New:** `environment.yml` (top-level packages pinned to the environment the Cav3 runs were made and verified in) and `conda-linux-64.lock.txt` (exact linux-64 package list from `conda list --explicit --md5`).
+
 ## 3.1.0 – 2026-11-29
 
 - **New:** every warning has a structured code (`warn.RunWarning(code, message, family, treatments)`, codes listed in `warn.CODES`) and exactly one category: `conclusion` (affects a conclusion), `assumption` (assumptions and data quality) or `context` (design and context). `interpretation.txt`, the report.html "Warnings (read first)" list and the Excel `warnings` sheet group warnings by category in that order, keeping the original order within a category. The `warnings` sheet has the columns `warning`, `code`, `category`. `vsctrl validate` still prints warnings ungrouped. Warning messages are unchanged.

@@ -1,0 +1,23 @@
+# Conda environment in which the Cav3 study runs were made and verified.
+# Top-level packages are pinned to the exact versions of that environment;
+# their dependencies are resolved when the environment is built.
+# For an exact linux-64 rebuild use conda-linux-64.lock.txt instead:
+#   conda create -n vsctrl --file conda-linux-64.lock.txt
+# vsctrl itself is installed afterwards, without dependencies:
+#   python -m pip install --no-deps --no-build-isolation .
+name: vsctrl
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11.17
+  - numpy=2.4.6
+  - scipy=1.17.1
+  - pandas=3.1.0
+  - matplotlib-base=3.11.2
+  - openpyxl=3.1.5
+  - pyyaml=6.0.3
+  - pytest=9.1.1
+  - pip=26.2.2
+  - setuptools=84.2.1
+  - wheel=0.48.0
