@@ -18,6 +18,7 @@ import pandas as pd
 import pytest
 
 from vsctrl import diagnostics, families
+from vsctrl.compare import compare_workbooks
 from vsctrl.families import DataSpec, run
 from vsctrl.plan import load_plan, resolve_run
 from vsctrl.rng import Streams
@@ -405,19 +406,6 @@ def test_golden_demo(case, request):
 # ---------------------------------------------------------------------------
 # 4. Golden run on the study data (read in place; nothing is copied into the repo)
 # ---------------------------------------------------------------------------
-# The single declared exception to RTOL: scipy's classical Shapiro-Wilk W and
-# its p-value depend on the scipy version (measured differences < 5e-9). It
-# covers these four (sheet, column) pairs and nothing else; the calibrated p
-# and every other column keep RTOL.
-SHAPIRO_RTOL = 1e-7
-STUDY_COL_RTOL = {
-    ("normality", "W"): SHAPIRO_RTOL,
-    ("normality", "p_classical"): SHAPIRO_RTOL,
-    ("normality_global", "W"): SHAPIRO_RTOL,
-    ("normality_global", "p_classical"): SHAPIRO_RTOL,
-}
-
-
 @pytest.mark.regression
 def test_golden_study_run(tmp_path):
     import os
@@ -446,37 +434,8 @@ def test_golden_study_run(tmp_path):
     assert spec.label == manifest["run_label"]
     rd = run(spec, specs, tmp_path / "runs")
 
-    expected = normalise_run_dir(golden, mask_data_sha=False)["workbooks"]
-    got = json.loads(json.dumps(normalise_run_dir(rd, mask_data_sha=False, tmp=tmp_path)["workbooks"]))
-    assert [w["file"] for w in got] == [w["file"] for w in expected]
-    for e, g in zip(expected, got):
-        ew = [s for s in e["sheets"] if s["name"] == "warnings"]
-        gw = [s for s in g["sheets"] if s["name"] == "warnings"]
-        assert len(ew) == len(gw), e["file"]
-        if ew:
-            check_study_warnings(ew[0], gw[0], e["file"])
-            e["sheets"] = [s for s in e["sheets"] if s["name"] != "warnings"]
-            g["sheets"] = [s for s in g["sheets"] if s["name"] != "warnings"]
-    assert_same(expected, got, col_rtol=STUDY_COL_RTOL)
-
-
-def check_study_warnings(exp: dict, got: dict, file: str) -> None:
-    """The frozen run's warnings sheet has one column (warning, in emission
-    order); the current layout adds code and category and orders the rows by
-    category. The messages must be the same multiset, each row's category
-    must be its code's, and within each category the frozen order is kept."""
-    from collections import Counter
-
-    from vsctrl.warn import CATEGORIES, CODES
-
-    assert [c for c, _ in exp["columns"]] == ["warning"], file
-    assert [c for c, _ in got["columns"]] == ["warning", "code", "category"], file
-    old = [r[0] for r in exp["rows"]]
-    new = [tuple(r) for r in got["rows"]]
-    assert Counter(m for m, _, _ in new) == Counter(old), file
-    assert all(CODES[code][0] == cat for _, code, cat in new), file
-    order = list(CATEGORIES)
-    assert [order.index(c) for _, _, c in new] == sorted(order.index(c) for _, _, c in new), file
-    cat_of = {m: c for m, _, c in new}
-    for c in order:
-        assert [m for m, _, cc in new if cc == c] == [m for m in old if cat_of[m] == c], (file, c)
+    # the comparison rules (tolerances, the declared Shapiro exception, masked
+    # fields, the warnings layouts) live in vsctrl.compare
+    differences = compare_workbooks(golden, rd)
+    assert not differences, (f"{len(differences)} difference(s) from the golden run:\n  "
+                             + "\n  ".join(map(str, differences[:40])))
