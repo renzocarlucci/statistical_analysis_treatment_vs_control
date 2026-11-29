@@ -138,6 +138,8 @@ def plan_diff_table(spec) -> pd.DataFrame:
         return pd.DataFrame([{"field": "(no plan)", "plan": "", "run": "all options from the command line"}])
     from .plan import get
     rows = [{"field": k, "plan": repr(get(spec.plan.data, k)), "run": repr(v)} for k, v in spec.overrides.items()]
+    rows += [{"field": k, "plan": repr(get(spec.plan.data, k)), "run": repr(get(spec.effective, k))}
+             for k in spec.auto_filled]
     return pd.DataFrame(rows, columns=["field", "plan", "run"])
 
 

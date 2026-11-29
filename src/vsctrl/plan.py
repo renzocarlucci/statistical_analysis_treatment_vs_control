@@ -365,6 +365,8 @@ class RunSpec:
     sensitivity_name: str | None = None
     # plan-level warnings of this run: validate_plan on the effective config (empty for EXPLORATORY)
     warnings: list[RunWarning] = field(default_factory=list)
+    # plan keys filled in by resolve_run, not by the user -> where the value came from
+    auto_filled: dict = field(default_factory=dict)
 
     @property
     def is_primary(self):
@@ -401,14 +403,16 @@ def resolve_run(plan: Plan | None, overrides: dict | None = None, reason: str = 
         if not str(reason).strip():
             raise PlanError("Overrides need --reason.")
         a = eff["analysis"]
+        auto_filled = {}
         if a["direction"] != "two-sided" and not str(a["direction_justification"]).strip():
             a["direction_justification"] = f"(sensitivity run) {reason}"
+            auto_filled["analysis.direction_justification"] = "from override_reason"
         e2, run_warnings = validate_plan(eff, check_sensitivity=False)
         if e2:
             raise PlanError("The overridden configuration is invalid:\n  - " + "\n  - ".join(e2))
         name = sensitivity or ", ".join(f"{k}={v}" for k, v in overrides.items())
         label = f"SENSITIVITY{' (POST HOC)' if post_hoc or sensitivity is None else ''}: {name}"
-        return RunSpec(plan, eff, overrides, reason, label, "sensitivity", sensitivity, run_warnings)
+        return RunSpec(plan, eff, overrides, reason, label, "sensitivity", sensitivity, run_warnings, auto_filled)
     # no overrides: eff equals the plan, which load_plan already validated (errors raised there)
     _, run_warnings = validate_plan(eff, check_sensitivity=False)
     if plan.data["study"]["data_seen"]:

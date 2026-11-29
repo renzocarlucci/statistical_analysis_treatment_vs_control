@@ -171,6 +171,7 @@ def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False
         "plan_data_seen": plan.data["study"]["data_seen"] if plan else None,
         "plan_data_seen_details": plan.data["study"]["data_seen_details"] if plan else None,
         "overrides": spec.overrides, "override_reason": spec.reason or None,
+        **({"auto_filled": spec.auto_filled} if spec.auto_filled else {}),
         "sensitivity_name": spec.sensitivity_name,
         "data_files": [{"path": str(s.path), "family": s.family, "sha256": sha256(s.path)} for s in data_specs],
         "data_format": fmt, "data_cleaning_label_map": label_map,

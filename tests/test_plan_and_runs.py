@@ -195,7 +195,34 @@ def test_full_run_outputs_and_html(tmp_path):
     assert rd2 != rd
     assert "SENSITIVITY" in (rd2 / "report.html").read_text()
     diff = pd.read_excel(rd2 / "results_results.xlsx", sheet_name="plan_vs_run")
-    assert list(diff["field"]) == ["analysis.direction"]
+    # the plan gives no direction_justification: it is auto-filled from the reason and shown
+    assert list(diff["field"]) == ["analysis.direction", "analysis.direction_justification"]
+
+
+def test_one_sided_auto_fill_visible(tmp_path):
+    """A one-sided override without a plan justification auto-fills
+    analysis.direction_justification from --reason; plan_vs_run (Excel and
+    report.html) and the manifest show it next to the override."""
+    import html
+
+    _long_df().to_excel(tmp_path / "d.xlsx", index=False)
+    spec = resolve_run(load_plan(_write_plan(tmp_path)), {"analysis.direction": "greater"}, "visibility check")
+    rd = run(spec, [DataSpec(tmp_path / "d.xlsx")], tmp_path / "runs", figures=False)
+    expected = {"analysis.direction": ("'two-sided'", "'greater'"),
+                "analysis.direction_justification": ("''", "'(sensitivity run) visibility check'")}
+
+    diff = pd.read_excel(rd / "results_results.xlsx", sheet_name="plan_vs_run", keep_default_na=False)
+    assert {r.field: (r.plan, r.run) for r in diff.itertuples()} == expected
+
+    page = (rd / "report.html").read_text(encoding="utf-8")
+    section = page.split("<h2>Plan vs run</h2>", 1)[1].split("<h2>", 1)[0]
+    cells = re.findall(r"<tr>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*</tr>", section, re.S)
+    assert {html.unescape(f): (html.unescape(p), html.unescape(r)) for f, p, r in cells} == expected
+
+    m = json.loads((rd / "run_manifest.json").read_text(encoding="utf-8"))
+    assert m["overrides"] == {"analysis.direction": "greater"}
+    assert m["override_reason"] == "visibility check"
+    assert m["auto_filled"] == {"analysis.direction_justification": "from override_reason"}
 
 
 def test_multi_family_summary_and_warning(tmp_path):
