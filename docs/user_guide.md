@@ -56,7 +56,7 @@ You need Python ≥ 3.10. R is **not** needed.
 ### Option A: conda (recommended; Linux, WSL or macOS)
 
 ```bash
-conda create -n vsctrl_env -c conda-forge python=3.11 pip "setuptools>=61" \
+conda create -n vsctrl_env -c conda-forge python=3.11 pip "setuptools>=77" \
       "numpy>=1.24" "scipy>=1.11" "pandas>=2.0" "matplotlib>=3.7" "openpyxl>=3.1" "pyyaml>=6" pytest
 conda activate vsctrl_env
 cd /path/to/statistical-analysis

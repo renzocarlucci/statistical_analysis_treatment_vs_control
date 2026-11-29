@@ -119,3 +119,7 @@ tests/        pytest suite
 legacy/       v1 and v2 single-file scripts (frozen)
 docs/         operating guide (v3), design proposal, v2 exports
 ```
+
+## Licence
+
+vsctrl is released under the MIT License (see LICENSE).

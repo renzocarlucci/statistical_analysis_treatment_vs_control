@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "vsctrl"
 version = "3.1.0"
 description = "k-1 treatments vs one control: pre-specified analysis plans, Welch/Holm/max-t inference, diagnostics and reports"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Renzo Carluccio" }]
 dependencies = [
