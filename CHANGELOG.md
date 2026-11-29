@@ -5,6 +5,10 @@
 - **New:** every run folder ends with `outputs.sha256`, written last after `report.html`. It holds the SHA-256 of every other file the run wrote, the manifest included, in write order, in the format `sha256sum -c` reads. The manifest and all other outputs are unchanged.
 - **New:** `vsctrl verify RUN_DIR [--data PATH ...]` checks a run folder for later modification: the inventory (modified, missing and unlisted files), `plan_used.yaml` against the manifest's plan SHA-256 and, with `--data`, the data files against the manifest. Exit codes: 0 passed, 1 failed, 2 not a run folder, 3 no inventory (older runs). It only reads, and it proves integrity since the run, not reproducibility (Excel files embed their write time). Older runs are not given an inventory afterwards.
 - **Internal:** `blocks.export_r` returns both paths it writes (data CSV, then R script).
+- **New:** a plan built from a dict (`plan_from_dict`) is now recorded like a plan file: its YAML text (`yaml.safe_dump` of the dict as given, key order kept) is written as `plan_used.yaml`, listed in `outputs.sha256`, and its SHA-256 is the manifest's `plan_sha256` (null before). `plan_file` stays null. Numbers, warnings and sheets are unchanged.
+- **Changed:** `vsctrl verify` exit 3 now means "nothing failed, something incomplete": the inventory is absent, or a non-exploratory run recorded no plan (`plan: none recorded (run predates plan recording)`). An `EXPLORATORY` run prints `plan: not applicable (exploratory run)` and can pass with exit 0. The summary names every incomplete item.
+- **Changed:** `vsctrl verify` ignores operating-system files that are not in the inventory (named exactly `Thumbs.db`, `desktop.ini`, `.DS_Store`, or starting with `~$`): `IGNORED <path> (operating-system file)`, not a failure.
+- **Changed:** a plan sensitivity marked `label_post_hoc: true` without `reason` now gets the default reason "declared in the plan as post hoc; no reason given" (previously "pre-declared sensitivity analysis", which is kept for entries not marked post hoc). It also reaches the auto-filled `direction_justification` of a one-sided entry.
 
 ## 3.0.1 – 2026-11-19
 

@@ -259,6 +259,8 @@ Override keys are dotted plan paths (`analysis.delta`, `thresholds.robust_z`, `r
 
 Only a `PRIMARY` run can be reported as the pre-specified result.
 
+A plan sensitivity without `reason` gets a default reason in the manifest (and, if it is one-sided, in the auto-filled `direction_justification`): "pre-declared sensitivity analysis", or "declared in the plan as post hoc; no reason given" when it is marked `label_post_hoc: true`.
+
 ### 4.6 `vsctrl verify`: check a run folder for later modification
 
 ```bash
@@ -270,18 +272,20 @@ Every run folder ends with `outputs.sha256`, written last: the SHA-256 of every 
 
 | Check | Lines |
 |---|---|
-| Inventory | `OK`, `MODIFIED` or `MISSING` + path for each line of `outputs.sha256`; then `UNLISTED` + path for every file in the folder that it does not list |
-| Plan | `OK`, `MODIFIED` or `ABSENT plan_used.yaml`: the copy against the manifest's `plan_sha256` (the SHA-256 of the plan file's bytes) |
+| Inventory | `OK`, `MODIFIED` or `MISSING` + path for each line of `outputs.sha256`; then `UNLISTED` + path for every file in the folder that it does not list, except operating-system files (below) |
+| Plan | `OK`, `MODIFIED` or `ABSENT plan_used.yaml`: the copy against the manifest's `plan_sha256` (the SHA-256 of the plan file's bytes). `plan: not applicable (exploratory run)` for an `EXPLORATORY` run; `plan: none recorded (run predates plan recording)` when any other run's manifest has no plan SHA-256 (a run from a plan built in Python before such plans were recorded) |
 | Data (only with `--data`) | `OK`, `MODIFIED` or `NOT FOUND` + file name, for each data file in the manifest. `--data` takes a file or a folder (searched by file name) and can be repeated. Without it: `data: not checked` |
 
 A summary line with the counts comes last.
 
+**Operating-system files** that Windows, macOS or Office create when a folder is opened are not failures: a file not listed in `outputs.sha256` whose name is exactly `Thumbs.db`, `desktop.ini` or `.DS_Store`, or starts with `~$` (an Office lock file, e.g. `~$results_results.xlsx` while the workbook is open), gives `IGNORED <path> (operating-system file)`. Nothing else is ignored: `a~$b.xlsx` or `thumbs.db` are still `UNLISTED`.
+
 | Exit code | Meaning |
 |---|---|
-| 0 | Everything checked passed, and the inventory was present |
+| 0 | Nothing failed and nothing is incomplete |
 | 1 | Something is `MODIFIED`, `MISSING`, `UNLISTED` or `NOT FOUND`, or the plan copy does not match |
 | 2 | The folder cannot be read or has no `run_manifest.json` |
-| 3 | Nothing failed, but `outputs.sha256` is absent (a run made before this feature) |
+| 3 | Nothing failed, but something could not be checked: `outputs.sha256` is absent (a run made before this feature) or the plan was not recorded (`plan: none recorded`). The summary names each one: `NO INVENTORY`, `NO PLAN RECORD` |
 
 **What it proves:** that the files are the ones the run wrote, i.e. nothing was changed, removed or added since. **What it does not prove:** reproducibility. Excel files store the time they were written, so re-running the same plan on the same data gives the same numbers but different file hashes. `verify` never re-runs anything.
 
@@ -437,7 +441,7 @@ Each run creates a **new** folder; nothing is overwritten:
 ```
 runs/20261119-021304_PRIMARY_0b7f2263/
 ├── run_manifest.json        plan + data SHA-256, label, overrides, reason, versions, seed
-├── plan_used.yaml           byte-for-byte copy of the plan
+├── plan_used.yaml           byte-for-byte copy of the plan (YAML text of a plan built from a dict)
 ├── interpretation.txt       results in words + warnings + checklist
 ├── report.html              self-contained report (open this first)
 ├── results_results.xlsx     all tables (one family) – or <family>/<family>_results.xlsx
@@ -561,6 +565,8 @@ spec = resolve_run(plan)                                  # or resolve_run(plan,
 run_dir = run(spec, [DataSpec(Path("demo_data_long.xlsx"))], outdir="runs")
 print(spec.label, run_dir)                                # PRIMARY runs/2026..._PRIMARY_0b7f2263
 ```
+
+A plan can also be built from a dict with `vsctrl.plan.plan_from_dict(d)`. It is recorded like a plan file: its text is `yaml.safe_dump(d, sort_keys=False, allow_unicode=True)` of the dict as given (before defaults are filled in), the manifest's `plan_sha256` is the SHA-256 of that text in UTF-8, `plan_file` is null, and the run writes the text as `plan_used.yaml`. `load_plan("plan_used.yaml")` gives back the same effective configuration.
 
 One comparison table, with no files written (e.g. inside a notebook):
 
