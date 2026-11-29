@@ -17,7 +17,7 @@ import pytest
 
 from vsctrl import inference as I
 from vsctrl import pipeline as P
-from vsctrl.families import DataSpec, load_inputs
+from vsctrl.families import DataSpec, alpha_scope, family_eff, load_inputs
 from vsctrl.io import LONG_COLUMNS, to_family
 from vsctrl.plan import DEFAULT_PLAN, load_plan, resolve_run
 from vsctrl.rng import Streams
@@ -235,12 +235,13 @@ def test_steps_concatenate_to_analyze_family_s1(tmp_path, monkeypatch):
     long, fmt = load_inputs([DataSpec(data)], eff["data_cleaning"]["label_map"], eff["families"]["variable"])
     fams = list(dict.fromkeys(long["family"]))
     assert fams == ["HEK", "CHO"]
-    eff = {**eff, "analysis": {**eff["analysis"], "alpha": eff["analysis"]["alpha"] / len(fams)}}  # as families.run
+    alphas, _ = alpha_scope(eff, fams)  # as families.run
     for f in fams:
         sub = long[long["family"] == f]
+        eff_f = family_eff(eff, alphas[f])
         with monkeypatch.context() as m:
             calls = spy_steps(m)
-            fr = P.analyze_family(sub, eff, Streams(eff["analysis"]["seed"]), name=f, control=plan.control,
+            fr = P.analyze_family(sub, eff_f, Streams(eff["analysis"]["seed"]), name=f, control=plan.control,
                                   order=plan.groups, fmt=fmt)
         assert [c[0] for c in calls] == STEPS  # each step exactly once, in this order
         assert fr.warnings and fr.extras

@@ -158,6 +158,36 @@ def prepare_inputs(data_specs: list[DataSpec], eff: dict, plan) -> tuple[Prepare
     return Prepared(frames, fmt, label_map, labels, data_files, control, order), warnings
 
 
+def alpha_scope(eff: dict, family_names: list) -> tuple[dict, list]:
+    """The α each family is tested at, keyed by family name, and the ALPHA_*
+    run-level warnings. With several families and families.alpha_scope =
+    across_families every family gets α/k (Bonferroni); otherwise each gets
+    the plan's α. Every family gets the same α. Pure: no I/O, eff unchanged."""
+    alpha = eff["analysis"]["alpha"]
+    k = len(family_names)
+    each = alpha
+    warnings = []
+    if k > 1 and eff["families"]["alpha_scope"] == "across_families":
+        each = alpha / k
+        warnings.append(RunWarning("ALPHA_ACROSS_FAMILIES",
+                                   f"α controlled across {k} families: each family is tested at "
+                                   f"α/{k} = {each:.4g} (Bonferroni)."))
+    elif k > 1:
+        warnings.append(RunWarning("ALPHA_PER_FAMILY",
+                                   f"α = {alpha} per family: the error rate across the {k} families is "
+                                   "not controlled."))
+    if k > 1:
+        warnings.append(RunWarning("ALPHA_BETWEEN_FAMILIES_NOT_TESTED", report.BETWEEN_FAMILY_WARNING))
+    return {f: each for f in family_names}, warnings
+
+
+def family_eff(eff: dict, alpha: float) -> dict:
+    """eff with analysis.alpha = alpha; eff itself when that is already its α."""
+    if alpha == eff["analysis"]["alpha"]:
+        return eff
+    return {**eff, "analysis": {**eff["analysis"], "alpha": alpha}}
+
+
 def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False,
         title: str | None = None, figures: bool = True) -> Path:
     """Analyse every family and write a new run folder. figures=False draws no
@@ -170,19 +200,9 @@ def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False
     global_warnings = list(spec.warnings) + input_warnings
     fams = prepared.family_names
     fmt, label_map, labels = prepared.fmt, prepared.label_map, prepared.labels
-    alpha = eff["analysis"]["alpha"]
-    if len(fams) > 1 and eff["families"]["alpha_scope"] == "across_families":
-        eff = {**eff, "analysis": {**eff["analysis"], "alpha": alpha / len(fams)}}
-        global_warnings.append(RunWarning("ALPHA_ACROSS_FAMILIES",
-                                          f"α controlled across {len(fams)} families: each family is tested at "
-                                          f"α/{len(fams)} = {alpha / len(fams):.4g} (Bonferroni)."))
-    elif len(fams) > 1:
-        global_warnings.append(RunWarning("ALPHA_PER_FAMILY",
-                                          f"α = {alpha} per family: the error rate across the {len(fams)} families is "
-                                          "not controlled."))
-    if len(fams) > 1:
-        global_warnings.append(RunWarning("ALPHA_BETWEEN_FAMILIES_NOT_TESTED",
-                                          report.BETWEEN_FAMILY_WARNING))
+    alphas, alpha_warnings = alpha_scope(eff, fams)
+    global_warnings += alpha_warnings
+    eff = family_eff(eff, alphas[fams[0]])      # alpha_scope gives every family the same α
 
     streams = Streams(eff["analysis"]["seed"])
     results = []
