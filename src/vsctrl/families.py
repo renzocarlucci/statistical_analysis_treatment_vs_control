@@ -182,7 +182,11 @@ def alpha_scope(eff: dict, family_names: list) -> tuple[dict, list]:
 
 
 def family_eff(eff: dict, alpha: float) -> dict:
-    """eff with analysis.alpha = alpha; eff itself when that is already its α."""
+    """The effective config a family is analysed with: eff with
+    analysis.alpha = alpha. When alpha already equals eff's α, returns eff
+    itself (the same object, not a copy); only when α differs does it
+    return a new dict, shallow-copying eff and its analysis section. eff is
+    never modified."""
     if alpha == eff["analysis"]["alpha"]:
         return eff
     return {**eff, "analysis": {**eff["analysis"], "alpha": alpha}}
