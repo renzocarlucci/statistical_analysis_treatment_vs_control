@@ -169,17 +169,20 @@ print(summary(ct, infer = c(TRUE, TRUE), adjust = "{r_adjust}", level = {level},
 
 
 def export_r(fam, path_dir, alpha, direction, adjustment, label, plan_hash, version):
-    """Write mixed_model.R and mixed_model_data.csv into path_dir."""
+    """Write mixed_model_data.csv, then mixed_model.R, into path_dir. Returns
+    both paths in write order (data file, script)."""
     from pathlib import Path
     path_dir = Path(path_dir)
     rows = [{"group": g, "block": b, "value": v}
             for g in fam.groups for v, b in zip(fam.groups[g], fam.blocks[g])]
-    pd.DataFrame(rows).to_csv(path_dir / "mixed_model_data.csv", index=False)
+    data_path = path_dir / "mixed_model_data.csv"
+    pd.DataFrame(rows).to_csv(data_path, index=False)
     side = {"two-sided": "two-sided", "greater": ">", "less": "<"}[direction]
     side_text = "two-sided" if direction == "two-sided" else f"one-sided ({direction})"
     levels = ", ".join('"' + g.replace('"', '\\"') + '"' for g in fam.groups)
     txt = R_TEMPLATE.format(version=version, label=label, plan_hash=plan_hash,
                             r_adjust="mvt" if adjustment == "maxt" else "holm",
                             side_text=side_text, levels=levels, level=1 - alpha, side=side)
-    (path_dir / "mixed_model.R").write_text(txt, encoding="utf-8")
-    return path_dir / "mixed_model.R"
+    script_path = path_dir / "mixed_model.R"
+    script_path.write_text(txt, encoding="utf-8")
+    return data_path, script_path

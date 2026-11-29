@@ -57,7 +57,9 @@ def test_r_export(tmp_path):
     rng = np.random.default_rng(0)
     bl = np.repeat([f"d{i}" for i in range(5)], 2)
     g = {k: rng.normal(0, 1, 10) for k in ("ctrl", "A")}
-    p = B.export_r(_fam(g, {k: bl for k in g}), tmp_path, 0.05, "greater", "maxt", "PRIMARY", "abc", "3.0.0")
+    data_path, p = B.export_r(_fam(g, {k: bl for k in g}), tmp_path, 0.05, "greater", "maxt", "PRIMARY", "abc",
+                              "3.0.0")
+    assert (data_path, p) == (tmp_path / "mixed_model_data.csv", tmp_path / "mixed_model.R")
     txt = p.read_text()
     assert 'adjust = "mvt"' in txt and 'side = ">"' in txt and "varIdent" in txt and "trt.vs.ctrl" in txt
     assert txt.count("(") == txt.count(")")

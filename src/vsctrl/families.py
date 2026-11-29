@@ -261,11 +261,6 @@ class WriteResult:
     written: tuple
 
 
-# blocks.export_r writes this data file next to the R script it returns,
-# before the script itself.
-R_DATA_FILE = "mixed_model_data.csv"
-
-
 def write_run(spec: RunSpec, prepared: Prepared, alphas: dict, results: list, run_warnings: list, outdir,
               write_r: bool = False, title: str | None = None, figures: bool = True) -> WriteResult:
     """Create a new run folder and write every output into it, in this order:
@@ -309,10 +304,9 @@ def write_run(spec: RunSpec, prepared: Prepared, alphas: dict, results: list, ru
         for p in figs[fr.name].values():                    # all_figures returns its paths in write order
             wrote(p)
         if write_r and fr.fam.blocks is not None:
-            r_script = export_r(fr.fam, sub, eff["analysis"]["alpha"], eff["analysis"]["direction"],
-                                eff["analysis"]["adjustment"], spec.label, manifest["plan_sha256"], __version__)
-            wrote(Path(r_script).parent / R_DATA_FILE)
-            wrote(r_script)
+            for p in export_r(fr.fam, sub, eff["analysis"]["alpha"], eff["analysis"]["direction"],
+                              eff["analysis"]["adjustment"], spec.label, manifest["plan_sha256"], __version__):
+                wrote(p)                                    # export_r returns its paths in write order
     summary = None
     if len(results) > 1:
         rows = []
