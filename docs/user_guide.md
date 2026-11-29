@@ -266,6 +266,7 @@ A plan sensitivity without `reason` gets a default reason in the manifest (and, 
 ```bash
 vsctrl verify runs/20261119-021304_PRIMARY_0b7f2263
 vsctrl verify runs/20261119-021304_PRIMARY_0b7f2263 --data data/      # also check the data files
+vsctrl verify runs/20261119-021304_PRIMARY_0b7f2263 --data data/ --rerun   # and re-run (below)
 ```
 
 Every run folder ends with `outputs.sha256`, written last: the SHA-256 of every other file the run wrote (the manifest included), in write order. `vsctrl verify` reads it and prints one line per item, in this order:
@@ -283,13 +284,27 @@ A summary line with the counts comes last.
 | Exit code | Meaning |
 |---|---|
 | 0 | Nothing failed and nothing is incomplete |
-| 1 | Something is `MODIFIED`, `MISSING`, `UNLISTED` or `NOT FOUND`, or the plan copy does not match |
-| 2 | The folder cannot be read or has no `run_manifest.json` |
-| 3 | Nothing failed, but something could not be checked: `outputs.sha256` is absent (a run made before this feature) or the plan was not recorded (`plan: none recorded`). The summary names each one: `NO INVENTORY`, `NO PLAN RECORD` |
+| 1 | Something is `MODIFIED`, `MISSING`, `UNLISTED` or `NOT FOUND`, or the plan copy does not match; with `--rerun`, also `RERUN DIFFERS`, `RERUN LABEL` or `RERUN ERROR` |
+| 2 | The folder cannot be read or has no `run_manifest.json`, or `--rerun` was given without `--data` |
+| 3 | Nothing failed, but something could not be checked: `outputs.sha256` is absent (a run made before this feature), the plan was not recorded (`plan: none recorded`), or the run cannot be re-run (`rerun: not supported`). The summary names each one: `NO INVENTORY`, `NO PLAN RECORD`, `RERUN NOT SUPPORTED` |
 
-**What it proves:** that the files are the ones the run wrote, i.e. nothing was changed, removed or added since. **What it does not prove:** reproducibility. Excel files store the time they were written, so re-running the same plan on the same data gives the same numbers but different file hashes. `verify` never re-runs anything.
+**What it proves without `--rerun`:** that the files are the ones the run wrote, i.e. nothing was changed, removed or added since. **What it does not prove:** reproducibility. Excel files store the time they were written, so re-running the same plan on the same data gives the same numbers but different file hashes; `--rerun` compares their content instead.
 
-`verify` only reads; it writes nothing, anywhere. A run made before this feature is never given an `outputs.sha256` afterwards: hashes made later would prove nothing about the earlier state. For such runs `verify` still checks the plan copy and, with `--data`, the data files, and exits 3 if they pass.
+`verify` writes nothing into the run folder or the data folders. A run made before this feature is never given an `outputs.sha256` afterwards: hashes made later would prove nothing about the earlier state. For such runs `verify` still checks the plan copy and, with `--data`, the data files (and with `--rerun`, re-runs), and exits 3 if they pass.
+
+#### `--rerun`: do the results follow from the plan, the data and the code?
+
+`--rerun` (needs `--data`) re-runs the run's own plan on the verified data files with the current vsctrl, in a temporary folder outside the run folder that is removed afterwards, and compares every sheet of every workbook with the run's. **What it certifies:** that the results reproduce from `plan_used.yaml` + the data + the current code. Integrity (above) shows the files were not changed; `--rerun` shows they follow from their inputs.
+
+- It runs only when the plan copy and every data file are `OK`; otherwise `rerun: skipped (plan or data mismatch)` (the run already fails).
+- The run is rebuilt from `plan_used.yaml` and the manifest's `overrides`, `override_reason` and `sensitivity_name`, which covers `PRIMARY`, `PRIMARY (PLAN WRITTEN AFTER DATA WERE SEEN)` and `SENSITIVITY` runs (plan entries and `--override`). The re-run's label must equal the manifest's: `RERUN LABEL <original> != <rerun>` is a failure.
+- **`EXPLORATORY` runs are not supported:** their command-line options are not recorded, so they cannot be rebuilt without guessing. `rerun: not supported for EXPLORATORY (NO PLAN)` is an incomplete item (exit 3).
+- **Sheet and format:** no manifest records `--sheet` or `--format` yet, so the data files are read with the defaults (format detected, sheet `data` or the first) and one line says so: `RERUN NOTE sheet/format not recorded; defaults used`. A run that used `--sheet` may then differ, which the comparison shows.
+- Per workbook: `RERUN OK <workbook>`, or `RERUN DIFFERS <workbook>` followed by at most 20 differences (sheet, column, row, expected and actual) and a count of the rest. Any difference is exit 1.
+
+**Results vs provenance.** The result sheets (every sheet except `run`, `plan_vs_run` and `README`) must match as in the golden tests: same columns and value kinds, strings identical, numbers within 1e-12 + 1e-10 × |expected| (the classical Shapiro–Wilk W and p within 1e-7, the single declared exception). The provenance sheets describe the run, and only their **identity** items must match: in `run`, `run_label`, `run_kind`, `sensitivity_name`, `overrides`, `override_reason`, `plan_sha256`, `data_files` (SHA-256s), `alpha_per_family`, `data_cleaning_label_map`, `data_format` and `seed`; in `plan_vs_run`, the rows of the overridden keys. Volatile fields (creation time, versions, git commit, paths) are ignored. Any other change in a provenance sheet is **description**, not identity: a later vsctrl may record a run more fully (for example `auto_filled`, added after 3.0.1, records a direction justification filled in from the override reason) without changing what was run or its results. Such a change is printed under `RERUN OK` as `RERUN NOTE <workbook> <sheet>: added|removed|changed <key>`, counted in the summary (`rerun OK (N provenance notes)`), and never changes the exit code.
+
+**Versions.** `--rerun` always prints one line with the run's `vsctrl_version`, `vsctrl_git_commit` and library versions next to the current ones. A version difference is not a failure by itself: `RERUN OK` with other versions means the results did not depend on the difference. If the re-run differs, the version line is the first place to look (e.g. a scipy change in the classical Shapiro–Wilk p beyond its declared tolerance).
 
 The inventory check does not need vsctrl:
 
@@ -607,7 +622,8 @@ A calculation in a notebook is **exploratory**. It carries no plan hash, no labe
 | `vsctrl.report`, `vsctrl.plots` | — | Excel, text, HTML, figures |
 | `vsctrl.template`, `vsctrl.assistant` | `write_template`, `Assistant` | Data template, guided plan |
 | `vsctrl.rng` | `Streams` | Independent random stream per component |
-| `vsctrl.verify` | `verify` | Integrity check of a run folder (reads only) |
+| `vsctrl.verify` | `verify` | Integrity check of a run folder, and with `rerun=True` the reproducibility check (writes only into a temporary folder) |
+| `vsctrl.compare` | `compare_workbooks`, `Difference`, `Note` | Workbook comparison of two run folders, mode `"strict"` (tests) or `"rerun"` (`verify --rerun`) |
 
 ---
 
@@ -682,6 +698,7 @@ The run is labelled `EXPLORATORY (NO PLAN)`.
 - **The manifest records everything needed to reproduce a run:** plan and data SHA-256, overrides and reason, package version and git commit (`+dirty` if uncommitted changes), and the versions of Python and the libraries.
 - **Run folders are never overwritten.** Keep them: the set of runs *is* the analysis record, sensitivity runs included.
 - **A run folder can be checked for later changes** with `vsctrl verify` or `sha256sum -c outputs.sha256` (section 4.6). This is integrity, not reproducibility: a re-run gives the same numbers but different Excel file hashes.
+- **A run can be re-run and compared** with `vsctrl verify RUN_DIR --data DATA --rerun` (section 4.6): it certifies that the results follow from the plan, the data and the current code.
 - **Regression against the frozen v2 script:**
 
   ```bash
