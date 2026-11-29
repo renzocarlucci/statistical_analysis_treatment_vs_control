@@ -28,10 +28,11 @@ Checks, in this order, one output line per item:
              label must equal the manifest's (RERUN LABEL <original> !=
              <rerun> otherwise), and every sheet of every workbook is compared
              by compare.compare_workbooks in mode "rerun": RERUN OK + workbook,
-             then one RERUN NOTE line per provenance note (a description
-             change, e.g. a field a later version records; notes never change
-             the exit code), or RERUN DIFFERS + workbook and at most
-             MAX_LISTED differences. The data files are read with the default
+             or RERUN DIFFERS + workbook and at most MAX_LISTED differences
+             (plus the count of the rest); in both cases followed by one
+             RERUN NOTE line per provenance note of that workbook (a
+             description change, e.g. a field a later version records; notes
+             never change the exit code). The data files are read with the default
              sheet and format: no manifest records --sheet or --format yet,
              which gives "RERUN NOTE sheet/format not recorded; defaults
              used" once. A run whose
@@ -234,17 +235,17 @@ def _rerun(run_dir: Path, manifest: dict, data_ok: list, out, counts) -> str:
         mine = [d for d in differences if d.workbook == wb]
         if not mine:
             out(f"RERUN OK {wb}")
-            for n in notes:
-                if n.workbook == wb:
-                    counts["RERUN NOTE"] += 1
-                    out(f"RERUN NOTE {n.describe()}")
-            continue
-        counts["RERUN DIFFERS"] += 1
-        out(f"RERUN DIFFERS {wb}")
-        for d in mine[:MAX_LISTED]:
-            out(f"  {d.describe(workbook=False)}")
-        if len(mine) > MAX_LISTED:
-            out(f"  ... and {len(mine) - MAX_LISTED} more difference(s)")
+        else:
+            counts["RERUN DIFFERS"] += 1
+            out(f"RERUN DIFFERS {wb}")
+            for d in mine[:MAX_LISTED]:
+                out(f"  {d.describe(workbook=False)}")
+            if len(mine) > MAX_LISTED:
+                out(f"  ... and {len(mine) - MAX_LISTED} more difference(s)")
+        for n in notes:                                 # never change the exit code
+            if n.workbook == wb:
+                counts["RERUN NOTE"] += 1
+                out(f"RERUN NOTE {n.describe()}")
     if counts["RERUN DIFFERS"]:
         return "rerun DIFFERS"
     return f"rerun OK ({counts['RERUN NOTE']} provenance notes)" if counts["RERUN NOTE"] else "rerun OK"

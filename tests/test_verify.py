@@ -294,8 +294,10 @@ def test_rerun_ok_maxt_adjustment_with_a_provenance_note(demo_long, tmp_path, re
 
 
 def test_rerun_detects_a_changed_cell(demo_long, tmp_path, rerun_tmp, capsys):
-    """One numeric cell changed, outputs.sha256 rewritten to match: only the
-    re-run can see it, and it names the sheet, column and row."""
+    """One numeric cell changed and one extra non-identity 'run' row, with
+    outputs.sha256 rewritten to match: only the re-run can see them. The
+    DIFFERS block names the sheet, column and row of the cell, and the
+    workbook's RERUN NOTE line follows it; the note does not change exit 1."""
     from openpyxl import load_workbook
     run_dir, data = _demo(demo_long, None)
     rd = Path(shutil.copytree(run_dir, tmp_path / run_dir.name))
@@ -304,6 +306,7 @@ def test_rerun_detects_a_changed_cell(demo_long, tmp_path, rerun_tmp, capsys):
     ws = wb["comparisons"]
     col = [c.value for c in ws[1]].index("difference") + 1
     ws.cell(row=3, column=col).value += 0.5                  # data row 1
+    wb["run"].append(["extra_field", "described differently"])
     wb.save(wb_path)
     _rewrite_inventory_line(rd, "results_results.xlsx")
     code, out, _ = verify(capsys, rd, "--data", data, "--rerun")
@@ -312,6 +315,7 @@ def test_rerun_detects_a_changed_cell(demo_long, tmp_path, rerun_tmp, capsys):
     i = out.index("RERUN DIFFERS results_results.xlsx")
     assert out[i + 1].startswith("  sheet 'comparisons' column 'difference' row 1: value: expected ")
     assert not out[i + 2].startswith("  "), out[i:]                 # the only difference
+    assert out[i + 2] == "RERUN NOTE results_results.xlsx run: removed extra_field"   # in the original only
     assert out[-1].endswith("; rerun DIFFERS. FAILED (exit 1)")
 
 
