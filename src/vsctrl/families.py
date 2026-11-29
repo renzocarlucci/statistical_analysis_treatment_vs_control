@@ -188,6 +188,22 @@ def family_eff(eff: dict, alpha: float) -> dict:
     return {**eff, "analysis": {**eff["analysis"], "alpha": alpha}}
 
 
+def analyze_families(prepared: Prepared, eff: dict, alphas: dict, streams: Streams) -> list:
+    """pipeline.analyze_family once per family, in family order, each at its
+    α from alpha_scope. All families share the run's Streams; analyze_family
+    takes the child stream family=<name> itself."""
+    return [analyze_family(sub, family_eff(eff, alphas[f]), streams, name=f, control=prepared.control,
+                           order=prepared.order, fmt=prepared.fmt)
+            for f, sub in prepared.frames]
+
+
+def reconcile_warnings(run_warnings: list, family_results: list) -> list:
+    """run_warnings without those whose condition a family-level warning
+    reports again (warn.SUPERSEDED_BY, rule in warn.drop_superseded). Order
+    is kept. Pure."""
+    return drop_superseded(run_warnings, [(fr.name, w) for fr in family_results for w in fr.warnings])
+
+
 def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False,
         title: str | None = None, figures: bool = True) -> Path:
     """Analyse every family and write a new run folder. figures=False draws no
@@ -200,17 +216,13 @@ def run(spec: RunSpec, data_specs: list[DataSpec], outdir, write_r: bool = False
     global_warnings = list(spec.warnings) + input_warnings
     fams = prepared.family_names
     fmt, label_map, labels = prepared.fmt, prepared.label_map, prepared.labels
-    alphas, alpha_warnings = alpha_scope(eff, fams)
+    alphas, alpha_warnings = alpha_scope(spec.effective, fams)
     global_warnings += alpha_warnings
     eff = family_eff(eff, alphas[fams[0]])      # alpha_scope gives every family the same α
 
     streams = Streams(eff["analysis"]["seed"])
-    results = []
-    for f, sub in prepared.frames:
-        results.append(analyze_family(sub, eff, streams, name=f, control=prepared.control, order=prepared.order,
-                                      fmt=fmt))
-    # a run-level warning whose condition a family-level warning reports again is dropped (warn.SUPERSEDED_BY)
-    global_warnings = drop_superseded(global_warnings, [(fr.name, w) for fr in results for w in fr.warnings])
+    results = analyze_families(prepared, spec.effective, alphas, streams)
+    global_warnings = reconcile_warnings(global_warnings, results)
 
     # ---- outputs
     rd = new_run_dir(Path(outdir), spec.label, plan.sha256 if plan else None)

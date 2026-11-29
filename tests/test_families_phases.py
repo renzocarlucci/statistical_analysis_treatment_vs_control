@@ -2,12 +2,14 @@
 families and the de-duplication of run-level warnings (warn.SUPERSEDED_BY)."""
 
 import copy
+from types import SimpleNamespace
 
 import pytest
 
 from vsctrl import report
-from vsctrl.families import alpha_scope, family_eff
+from vsctrl.families import alpha_scope, family_eff, reconcile_warnings
 from vsctrl.plan import DEFAULT_PLAN
+from vsctrl.warn import SUPERSEDED_BY, RunWarning
 
 ALPHA = 0.05
 
@@ -70,3 +72,63 @@ def test_family_eff():
     assert scoped["analysis"]["alpha"] == ALPHA / 2 and eff["analysis"]["alpha"] == ALPHA
     assert {**scoped["analysis"], "alpha": ALPHA} == eff["analysis"]
     assert {k: v for k, v in scoped.items() if k != "analysis"} == {k: v for k, v in eff.items() if k != "analysis"}
+
+
+# ---------------------------------------------------------------------------
+# reconcile_warnings (warn.SUPERSEDED_BY)
+# ---------------------------------------------------------------------------
+# Only .name and .warnings of a FamilyResult are read.
+def _fr(name, *warnings):
+    return SimpleNamespace(name=name, warnings=list(warnings))
+
+
+def _w(code, family=None, treatments=()):
+    return RunWarning(code, f"message of {code}", family, tuple(treatments))
+
+
+FAMILY_PAIRS = [(old, new) for old, new in SUPERSEDED_BY.items() if old != "PLAN_NO_DELTA"]
+
+
+def test_pairs_cover_superseded_by():
+    assert {old for old, _ in FAMILY_PAIRS} | {"PLAN_NO_DELTA"} == set(SUPERSEDED_BY)
+
+
+# (case, family results for a run-level warning of family "A", treatments ("T1",), kept?)
+FAMILY_CASES = [
+    ("same_family_same_treatments", lambda new: [_fr("A", _w(new, "A", ["T1"]))], False),
+    ("not_emitted", lambda new: [_fr("A", _w("INFER_NO_DELTA", "A"))], True),
+    ("other_family", lambda new: [_fr("A"), _fr("B", _w(new, "B", ["T1"]))], True),
+    ("other_treatments", lambda new: [_fr("A", _w(new, "A", ["T2"]))], True),
+    ("nothing_emitted", lambda new: [_fr("A"), _fr("B")], True),
+]
+
+
+@pytest.mark.parametrize("case,emitted,kept", FAMILY_CASES, ids=[c[0] for c in FAMILY_CASES])
+@pytest.mark.parametrize("old,new", FAMILY_PAIRS, ids=[p[0] for p in FAMILY_PAIRS])
+def test_reconcile_family_pairs(old, new, case, emitted, kept):
+    target = _w(old, "A", ["T1"])
+    before, after = _w("LABEL_MISMATCH"), _w("ALPHA_PER_FAMILY")
+    got = reconcile_warnings([before, target, after], emitted(new))
+    assert got == ([before, target, after] if kept else [before, after])
+
+
+@pytest.mark.parametrize("results,kept", [
+    ([_fr("A", _w("INFER_NO_DELTA", "A"))], False),
+    ([_fr("A"), _fr("B", _w("INFER_NO_DELTA", "B"))], False),     # any family
+    ([_fr(None, _w("INFER_NO_DELTA"))], False),
+    ([_fr("A"), _fr("B")], True),
+    ([_fr("A", _w("BLOCK_CONFOUNDED", "A"))], True),
+], ids=["family_A", "other_family", "single_unnamed_family", "none", "other_code"])
+def test_reconcile_plan_no_delta(results, kept):
+    w = _w("PLAN_NO_DELTA")
+    others = [_w("LABEL_MISMATCH"), _w("ALPHA_PER_FAMILY")]
+    got = reconcile_warnings([others[0], w, others[1]], results)
+    assert got == ([others[0], w, others[1]] if kept else others)
+
+
+def test_reconcile_keeps_codes_without_counterpart_and_is_pure():
+    ws = [_w("LABEL_MISMATCH"), _w("ALPHA_ACROSS_FAMILIES"), _w("ALPHA_BETWEEN_FAMILIES_NOT_TESTED")]
+    results = [_fr("A", _w("BLOCK_CONFOUNDED", "A", ["T1"]), _w("INFER_NO_DELTA", "A"))]
+    before = list(ws)
+    assert reconcile_warnings(ws, results) == before
+    assert ws == before
