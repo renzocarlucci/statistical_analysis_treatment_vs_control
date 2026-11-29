@@ -77,12 +77,16 @@ class Difference:
     expected: Any
     actual: Any
 
-    def __str__(self):
-        where = " ".join(x for x in (f"sheet {self.sheet!r}" if self.sheet is not None else "",
+    def describe(self, workbook: bool = True) -> str:
+        """One line; workbook=False leaves out the workbook path."""
+        where = " ".join(x for x in (self.workbook if workbook else "",
+                                     f"sheet {self.sheet!r}" if self.sheet is not None else "",
                                      f"column {self.column!r}" if self.column is not None else "",
                                      f"row {self.row}" if self.row is not None else "") if x)
-        return f"{self.workbook}{' ' + where if where else ''}: {self.kind}: expected {self.expected!r}, " \
-               f"actual {self.actual!r}"
+        return f"{where + ': ' if where else ''}{self.kind}: expected {self.expected!r}, actual {self.actual!r}"
+
+    def __str__(self):
+        return self.describe()
 
 
 # ---------------------------------------------------------------------------
@@ -229,7 +233,9 @@ def _compare_workbook(wb: str, expected: Path, actual: Path, out: list) -> None:
             _compare_sheet(wb, e, g, out)
 
 
-def _workbooks(folder: Path) -> list:
+def workbook_paths(folder) -> list:
+    """The *.xlsx files below folder: paths relative to it (POSIX), sorted."""
+    folder = Path(folder)
     return sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*.xlsx"))
 
 
@@ -237,7 +243,7 @@ def compare_workbooks(expected_dir, actual_dir) -> list:
     """Every difference between the workbooks of two run folders, by the rules
     in the module docstring; [] when they are the same. Reads only."""
     expected_dir, actual_dir = Path(expected_dir), Path(actual_dir)
-    ef, af = _workbooks(expected_dir), _workbooks(actual_dir)
+    ef, af = workbook_paths(expected_dir), workbook_paths(actual_dir)
     out = []
     for wb in ef:
         if wb not in af:

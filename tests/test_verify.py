@@ -202,3 +202,115 @@ def test_verify_leaves_folder_unchanged(rd, demo_run, capsys):
     before = state()
     assert verify(capsys, rd, "--data", data_dir)[0] == 3
     assert state() == before
+
+
+# ---------------------------------------------------------------------------
+# --rerun: the reproducibility check. The originals are the session demo_long
+# runs (primary, then the maxt_adjustment sensitivity); a test that alters a
+# run works on a copy in tmp_path.
+# ---------------------------------------------------------------------------
+@pytest.fixture
+def rerun_tmp(tmp_path_factory, monkeypatch):
+    """tempfile's folder for this test, empty and outside tmp_path (the parent
+    of the run copies): the re-run's temporary folder goes there, so the test
+    can check that it is removed."""
+    import tempfile
+    t = tmp_path_factory.mktemp("tempdir")
+    monkeypatch.setattr(tempfile, "tempdir", str(t))
+    return t
+
+
+def _demo(demo_long, name):
+    r = next(r for r in demo_long["runs"] if r["spec"].sensitivity_name == name)
+    return r["run_dir"], demo_long["data"]
+
+
+def _workbooks(run_dir: Path) -> list:
+    return sorted(p.relative_to(run_dir).as_posix() for p in run_dir.rglob("*.xlsx"))
+
+
+def _rewrite_inventory_line(rd: Path, rel: str):
+    """outputs.sha256 with rel's line re-hashed, so the inventory still passes."""
+    lines = [f"{_sha(rd / rel)}  {rel}" if line.split("  ", 1)[1] == rel else line
+             for line in (rd / "outputs.sha256").read_text(encoding="utf-8").splitlines()]
+    (rd / "outputs.sha256").write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+
+
+@pytest.mark.parametrize("sensitivity", [None, "maxt_adjustment"], ids=["primary", "maxt_adjustment"])
+def test_rerun_ok(demo_long, sensitivity, rerun_tmp, capsys):
+    run_dir, data = _demo(demo_long, sensitivity)
+    code, out, _ = verify(capsys, run_dir, "--data", data, "--rerun")
+    assert code == 0, out
+    assert [line for line in out if line.startswith("RERUN")] == [f"RERUN OK {wb}" for wb in _workbooks(run_dir)]
+    versions = next(line for line in out if line.startswith("versions (original -> current): "))
+    assert "vsctrl_version " in versions and "vsctrl_git_commit " in versions and "numpy " in versions
+    assert out[-1].endswith("; rerun OK. PASSED (exit 0)")
+
+
+def test_rerun_detects_a_changed_cell(demo_long, tmp_path, rerun_tmp, capsys):
+    """One numeric cell changed, outputs.sha256 rewritten to match: only the
+    re-run can see it, and it names the sheet, column and row."""
+    from openpyxl import load_workbook
+    run_dir, data = _demo(demo_long, None)
+    rd = Path(shutil.copytree(run_dir, tmp_path / run_dir.name))
+    wb_path = rd / "results_results.xlsx"
+    wb = load_workbook(wb_path)
+    ws = wb["comparisons"]
+    col = [c.value for c in ws[1]].index("difference") + 1
+    ws.cell(row=3, column=col).value += 0.5                  # data row 1
+    wb.save(wb_path)
+    _rewrite_inventory_line(rd, "results_results.xlsx")
+    code, out, _ = verify(capsys, rd, "--data", data, "--rerun")
+    assert code == 1
+    assert "OK results_results.xlsx" in out and not any(line.startswith(("MODIFIED", "UNLISTED")) for line in out)
+    i = out.index("RERUN DIFFERS results_results.xlsx")
+    assert out[i + 1].startswith("  sheet 'comparisons' column 'difference' row 1: value: expected ")
+    assert not out[i + 2].startswith("  "), out[i:]                 # the only difference
+    assert out[-1].endswith("; rerun DIFFERS. FAILED (exit 1)")
+
+
+def test_rerun_label_mismatch(demo_long, tmp_path, rerun_tmp, capsys):
+    """A manifest whose sensitivity_name was removed rebuilds as PRIMARY: the
+    labels differ and the run fails."""
+    run_dir, data = _demo(demo_long, "maxt_adjustment")
+    rd = Path(shutil.copytree(run_dir, tmp_path / run_dir.name))
+    m = json.loads((rd / "run_manifest.json").read_text(encoding="utf-8"))
+    m["sensitivity_name"], m["overrides"], m["override_reason"] = None, {}, None
+    (rd / "run_manifest.json").write_text(json.dumps(m, indent=2), encoding="utf-8")
+    _rewrite_inventory_line(rd, "run_manifest.json")
+    code, out, _ = verify(capsys, rd, "--data", data, "--rerun")
+    assert code == 1
+    assert "RERUN LABEL SENSITIVITY: maxt_adjustment != PRIMARY" in out
+    assert out[-1].endswith("; rerun LABEL MISMATCH. FAILED (exit 1)")
+
+
+def test_rerun_skipped_when_plan_changed(rd, demo_run, rerun_tmp, capsys):
+    p = rd / "plan_used.yaml"
+    p.write_bytes(p.read_bytes() + b"# edited\n")
+    code, out, _ = verify(capsys, rd, "--data", demo_run["data"], "--rerun")
+    assert code == 1
+    assert "rerun: skipped (plan or data mismatch)" in out and not any(line.startswith("RERUN") for line in out)
+    assert out[-1].endswith("; rerun skipped. FAILED (exit 1)")
+
+
+def test_rerun_needs_data(rd, capsys):
+    code, out, err = verify(capsys, rd, "--rerun")
+    assert code == 2 and out == [] and "--rerun needs --data" in err
+
+
+def test_rerun_not_supported_for_exploratory(exploratory_run, capsys):
+    code, out, _ = verify(capsys, exploratory_run, "--data", exploratory_run.parent.parent / "d.xlsx", "--rerun")
+    assert code == 3
+    assert "rerun: not supported for EXPLORATORY (NO PLAN)" in out
+    assert out[-1].endswith("; rerun not supported. RERUN NOT SUPPORTED (exit 3)")
+
+
+def test_rerun_leaves_folder_unchanged(rd, demo_run, rerun_tmp, capsys):
+    """Same file list and mtimes in the run folder, its parent and the data
+    folder after --rerun, and the temporary folder is gone."""
+    data_dir = demo_run["data"].parent
+    state = lambda: (_state(rd), _state(rd.parent), _state(data_dir))
+    before = state()
+    assert verify(capsys, rd, "--data", data_dir, "--rerun")[0] == 0
+    assert state() == before
+    assert list(rerun_tmp.iterdir()) == []

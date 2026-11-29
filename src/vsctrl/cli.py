@@ -8,6 +8,7 @@
     vsctrl analyze   plan.yaml --data d.xlsx --override analysis.direction=greater --reason "..."
     vsctrl analyze   --no-plan --data d.xlsx [--direction ... --delta ...]   (EXPLORATORY)
     vsctrl verify    RUN_DIR [--data PATH ...]             were the run's files changed since?
+    vsctrl verify    RUN_DIR --data PATH --rerun           ... and does a re-run give the same results?
 
 Several families: repeat --data FAMILY=path (one file per family), or use a
 'family' column in a single long file.
@@ -131,7 +132,7 @@ def cmd_analyze(a):
 
 def cmd_verify(a):
     from .verify import verify
-    return verify(a.run_dir, a.data, err=lambda m: print(m, file=sys.stderr))
+    return verify(a.run_dir, a.data, err=lambda m: print(m, file=sys.stderr), rerun=a.rerun)
 
 
 def build_parser():
@@ -189,13 +190,19 @@ def build_parser():
 
     p = sub.add_parser("verify", help="check a run folder for later modification (reads only)",
                        description="Check a run folder against its outputs.sha256, plan_used.yaml against the "
-                                   "manifest's plan SHA-256 and, with --data, the data files against the manifest. "
-                                   "Exit 0 all passed; 1 a file was modified, missing, unlisted or not found; "
-                                   "2 not a readable run folder; 3 nothing failed but verification is incomplete "
-                                   "(outputs.sha256 absent, or no plan record).")
+                                   "manifest's plan SHA-256 and, with --data, the data files against the manifest; "
+                                   "with --rerun, re-run the run's plan on the verified data in a temporary folder "
+                                   "and compare every sheet of every workbook. "
+                                   "Exit 0 all passed; 1 a file was modified, missing, unlisted or not found, or the "
+                                   "re-run differs; 2 not a readable run folder, or --rerun without --data; "
+                                   "3 nothing failed but verification is incomplete "
+                                   "(outputs.sha256 absent, no plan record, or re-run not supported).")
     p.add_argument("run_dir", metavar="RUN_DIR")
     p.add_argument("--data", action="append", metavar="PATH",
                    help="data file, or folder searched by file name; repeat for several")
+    p.add_argument("--rerun", action="store_true",
+                   help="re-run the run's plan on the verified data (in a temporary folder) and compare "
+                        "every workbook; needs --data")
     p.set_defaults(func=cmd_verify)
     return ap
 
