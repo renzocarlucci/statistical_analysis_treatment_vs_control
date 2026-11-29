@@ -27,8 +27,14 @@ Checks, in this order, one output line per item:
              folder outside RUN_DIR, removed afterwards. The re-run's run
              label must equal the manifest's (RERUN LABEL <original> !=
              <rerun> otherwise), and every sheet of every workbook is compared
-             by compare.compare_workbooks: RERUN OK + workbook, or RERUN
-             DIFFERS + workbook and at most MAX_LISTED differences. A run whose
+             by compare.compare_workbooks in mode "rerun": RERUN OK + workbook,
+             then one RERUN NOTE line per provenance note (a description
+             change, e.g. a field a later version records; notes never change
+             the exit code), or RERUN DIFFERS + workbook and at most
+             MAX_LISTED differences. The data files are read with the default
+             sheet and format: no manifest records --sheet or --format yet,
+             which gives "RERUN NOTE sheet/format not recorded; defaults
+             used" once. A run whose
              label cannot be rebuilt from the manifest (EXPLORATORY: its
              command-line options are not recorded) gives "rerun: not
              supported for <label>", an incomplete item; it is never guessed.
@@ -71,6 +77,8 @@ RERUN_KINDS = ("primary", "primary_post", "sensitivity")   # manifest run_kind v
 RERUN_KEYS = ("run_label", "run_kind", "overrides", "override_reason", "sensitivity_name", "data_files")
 VERSION_KEYS = ("vsctrl_version", "vsctrl_git_commit", "python", "numpy", "scipy", "pandas", "matplotlib")
 MAX_LISTED = 20                                            # differences listed per workbook
+# data_files keys that would record how a file was read (--sheet, --format); no manifest records them yet
+DATA_READ_KEYS = {"sheet", "format"}
 
 
 def _file_name(recorded: str) -> str:
@@ -205,6 +213,8 @@ def _rerun(run_dir: Path, manifest: dict, data_ok: list, out, counts) -> str:
         spec = resolve_run(load_plan(run_dir / PLAN_COPY), manifest["overrides"] or {},
                            manifest["override_reason"] or "", sensitivity=manifest["sensitivity_name"])
         specs = [families.DataSpec(path, entry.get("family")) for entry, path in data_ok]
+        if not all(DATA_READ_KEYS <= set(entry) for entry, _ in data_ok):
+            out("RERUN NOTE sheet/format not recorded; defaults used")
         with tempfile.TemporaryDirectory(prefix="vsctrl-rerun-") as tmp:
             if Path(tmp).resolve().is_relative_to(run_dir.resolve()):
                 raise OSError(f"the temporary folder {tmp} is inside {run_dir}")
@@ -214,7 +224,7 @@ def _rerun(run_dir: Path, manifest: dict, data_ok: list, out, counts) -> str:
                 counts["RERUN LABEL"] += 1
                 out(f"RERUN LABEL {manifest['run_label']} != {label}")
                 return "rerun LABEL MISMATCH"
-            differences, _ = compare_workbooks(run_dir, rd, mode="strict")
+            differences, notes = compare_workbooks(run_dir, rd, mode="rerun")
             workbooks = list(dict.fromkeys(workbook_paths(run_dir) + workbook_paths(rd)))
     except (PlanError, DataError, ValueError, KeyError) as e:
         counts["RERUN ERROR"] += 1
@@ -224,6 +234,10 @@ def _rerun(run_dir: Path, manifest: dict, data_ok: list, out, counts) -> str:
         mine = [d for d in differences if d.workbook == wb]
         if not mine:
             out(f"RERUN OK {wb}")
+            for n in notes:
+                if n.workbook == wb:
+                    counts["RERUN NOTE"] += 1
+                    out(f"RERUN NOTE {n.describe()}")
             continue
         counts["RERUN DIFFERS"] += 1
         out(f"RERUN DIFFERS {wb}")
@@ -231,7 +245,9 @@ def _rerun(run_dir: Path, manifest: dict, data_ok: list, out, counts) -> str:
             out(f"  {d.describe(workbook=False)}")
         if len(mine) > MAX_LISTED:
             out(f"  ... and {len(mine) - MAX_LISTED} more difference(s)")
-    return "rerun DIFFERS" if counts["RERUN DIFFERS"] else "rerun OK"
+    if counts["RERUN DIFFERS"]:
+        return "rerun DIFFERS"
+    return f"rerun OK ({counts['RERUN NOTE']} provenance notes)" if counts["RERUN NOTE"] else "rerun OK"
 
 
 def verify(run_dir, data_paths=None, out=print, err=print, rerun: bool = False) -> int:
@@ -250,7 +266,7 @@ def verify(run_dir, data_paths=None, out=print, err=print, rerun: bool = False) 
         return EXIT_UNREADABLE
     counts = {k: 0 for k in ("OK", "MODIFIED", "MISSING", "UNLISTED", "MALFORMED", "IGNORED", "PLAN OK",
                              "PLAN MODIFIED", "PLAN ABSENT", "DATA OK", "DATA MODIFIED", "NOT FOUND",
-                             "RERUN DIFFERS", "RERUN LABEL", "RERUN ERROR")}
+                             "RERUN DIFFERS", "RERUN LABEL", "RERUN ERROR", "RERUN NOTE")}
     rerun_status, rerun_supported = None, True
     try:
         has_inventory = _check_inventory(run_dir, out, counts)
@@ -272,7 +288,7 @@ def verify(run_dir, data_paths=None, out=print, err=print, rerun: bool = False) 
     except OSError as e:
         err(f"ERROR: cannot read {run_dir}: {e}")
         return EXIT_UNREADABLE
-    failed = sum(counts[k] for k in counts if k not in ("OK", "IGNORED", "PLAN OK", "DATA OK"))
+    failed = sum(counts[k] for k in counts if k not in ("OK", "IGNORED", "PLAN OK", "DATA OK", "RERUN NOTE"))
     incomplete = [item for item, ok in (("NO INVENTORY", has_inventory), ("NO PLAN RECORD", plan_recorded),
                                         ("RERUN NOT SUPPORTED", rerun_supported)) if not ok]
     code = EXIT_FAILED if failed else (EXIT_INCOMPLETE if incomplete else EXIT_OK)

@@ -236,15 +236,38 @@ def _rewrite_inventory_line(rd: Path, rel: str):
     (rd / "outputs.sha256").write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
 
 
-@pytest.mark.parametrize("sensitivity", [None, "maxt_adjustment"], ids=["primary", "maxt_adjustment"])
-def test_rerun_ok(demo_long, sensitivity, rerun_tmp, capsys):
-    run_dir, data = _demo(demo_long, sensitivity)
+SHEET_FORMAT_NOTE = "RERUN NOTE sheet/format not recorded; defaults used"
+
+
+def test_rerun_ok_primary(demo_long, rerun_tmp, capsys):
+    run_dir, data = _demo(demo_long, None)
     code, out, _ = verify(capsys, run_dir, "--data", data, "--rerun")
     assert code == 0, out
-    assert [line for line in out if line.startswith("RERUN")] == [f"RERUN OK {wb}" for wb in _workbooks(run_dir)]
+    assert [line for line in out if line.startswith("RERUN")] == \
+        [SHEET_FORMAT_NOTE] + [f"RERUN OK {wb}" for wb in _workbooks(run_dir)]
     versions = next(line for line in out if line.startswith("versions (original -> current): "))
     assert "vsctrl_version " in versions and "vsctrl_git_commit " in versions and "numpy " in versions
     assert out[-1].endswith("; rerun OK. PASSED (exit 0)")
+
+
+def test_rerun_ok_maxt_adjustment_with_a_provenance_note(demo_long, tmp_path, rerun_tmp, capsys):
+    """The SENSITIVITY run re-runs OK. A 'run' row that is not an identity
+    field (added to a copy of the original, outputs.sha256 rewritten; the
+    re-run does not have it, so it is "removed") is a RERUN NOTE under
+    RERUN OK, counted in the summary, and leaves the exit code at 0."""
+    from openpyxl import load_workbook
+    run_dir, data = _demo(demo_long, "maxt_adjustment")
+    rd = Path(shutil.copytree(run_dir, tmp_path / run_dir.name))
+    wb = load_workbook(rd / "results_results.xlsx")
+    wb["run"].append(["extra_field", "described differently"])
+    wb.save(rd / "results_results.xlsx")
+    _rewrite_inventory_line(rd, "results_results.xlsx")
+    code, out, _ = verify(capsys, rd, "--data", data, "--rerun")
+    assert code == 0, out
+    assert [line for line in out if line.startswith("RERUN")] == \
+        [SHEET_FORMAT_NOTE, "RERUN OK results_results.xlsx",
+         "RERUN NOTE results_results.xlsx run: removed extra_field"]      # in the original, not in the re-run
+    assert out[-1].endswith("; rerun OK (1 provenance notes). PASSED (exit 0)")
 
 
 def test_rerun_detects_a_changed_cell(demo_long, tmp_path, rerun_tmp, capsys):
