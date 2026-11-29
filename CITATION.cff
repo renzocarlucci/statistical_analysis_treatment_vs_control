@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "vsctrl: k-1 treatments vs one control, driven by a pre-specified analysis plan"
+type: software
+authors:
+  - family-names: Carluccio
+    given-names: Renzo
+version: 3.1.1
+date-released: 2026-11-29
+license: MIT

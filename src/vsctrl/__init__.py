@@ -6,4 +6,4 @@ sensitivity analyses, prospective precision and self-documenting reports.
 See README.md and docs/guia_pipeline_estadistico.md.
 """
 
-__version__ = "3.1.0"
+__version__ = "3.1.1"

@@ -2,11 +2,17 @@
 
 ## Unreleased
 
+## 3.1.1 – 2026-11-29
+
 - **New:** `environment.yml` (top-level packages pinned to the environment the Cav3 runs were made and verified in) and `conda-linux-64.lock.txt` (exact linux-64 package list from `conda list --explicit --md5`).
 - **Docs:** `docs/reproduce.md`: rebuild the environment, install from a release archive, verify and re-run a run folder; the November 2026 Cav3 runs as the worked example.
 - **Docs:** `docs/release.md`: how a release archive is made, hashed and checked against the tag.
 - **Erratum (3.1.0 entry):** the plan-level warnings entry says a SENSITIVITY run "overrides δ, the adjustment or the method". None of the four codes depends on the adjustment: they depend on δ and the method, and `PLAN_DELTA_BELOW_DRIFT` also on `analysis.assay_noise.between_session_sd_of_mean`. Behaviour is unchanged; the 3.1.0 entry is left as released.
 - **New:** MIT licence (`LICENSE`); `pyproject.toml` declares `license = "MIT"` (SPDX) and `license-files`, which needs setuptools ≥ 77 to build (the user guide's conda command now asks for it).
+
+### Compatibility
+
+- No numerical result, result sheet, column, warning or manifest key changed. This release adds documentation, environment files and the licence.
 
 ## 3.1.0 – 2026-11-29
 

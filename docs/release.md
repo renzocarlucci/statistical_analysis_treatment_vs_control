@@ -7,6 +7,7 @@ How a vsctrl release archive is made, hashed and checked against its tag. `X.Y.Z
 - `main` is clean (`git status --short` prints nothing).
 - The release's section in `CHANGELOG.md` is closed (`## X.Y.Z – YYYY-MM-DD`, with a new empty `## Unreleased` above it).
 - The version is bumped in `pyproject.toml` and in `src/vsctrl/__init__.py` (`tests/test_version.py` checks that they agree).
+- CITATION.cff `version` and `date-released` are updated.
 - These pass:
 
   ```bash
