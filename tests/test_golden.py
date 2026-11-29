@@ -436,6 +436,7 @@ def test_golden_study_run(tmp_path):
 
     # the comparison rules (tolerances, the declared Shapiro exception, masked
     # fields, the warnings layouts) live in vsctrl.compare
-    differences = compare_workbooks(golden, rd)
-    assert not differences, (f"{len(differences)} difference(s) from the golden run:\n  "
+    differences, notes = compare_workbooks(golden, rd, mode="strict")
+    assert notes == []                          # strict mode never gives notes
+    assert not differences,(f"{len(differences)} difference(s) from the golden run:\n  "
                              + "\n  ".join(map(str, differences[:40])))

@@ -214,7 +214,7 @@ def _rerun(run_dir: Path, manifest: dict, data_ok: list, out, counts) -> str:
                 counts["RERUN LABEL"] += 1
                 out(f"RERUN LABEL {manifest['run_label']} != {label}")
                 return "rerun LABEL MISMATCH"
-            differences = compare_workbooks(run_dir, rd)
+            differences, _ = compare_workbooks(run_dir, rd, mode="strict")
             workbooks = list(dict.fromkeys(workbook_paths(run_dir) + workbook_paths(rd)))
     except (PlanError, DataError, ValueError, KeyError) as e:
         counts["RERUN ERROR"] += 1

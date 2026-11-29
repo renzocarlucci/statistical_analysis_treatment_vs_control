@@ -2,9 +2,26 @@
 run? Used by `vsctrl verify --rerun` and by tests/test_golden.py
 (test_golden_study_run). The comparison rules live here and nowhere else.
 
-    compare_workbooks(expected_dir, actual_dir) -> list[Difference]
+    compare_workbooks(expected_dir, actual_dir, mode) -> (list[Difference], list[Note])
 
-Rules (the empty list means identical):
+Two modes, no default:
+  "strict"  every rule below applies to every sheet; notes are always empty.
+            The tests (test_golden_study_run) use it.
+  "rerun"   the result sheets (all but PROVENANCE_SHEETS) as in strict. The
+            provenance sheets describe the run rather than give results:
+            'run'          rows keyed by field; the IDENTITY_FIELDS are strict
+                           (a missing, extra or changed identity row is a
+                           Difference), masking applies as in strict;
+            'plan_vs_run'  rows keyed by field; rows whose field is a key of
+                           the expected run's overrides (its 'run' sheet) are
+                           strict;
+            'README'       description only (rows keyed by sheet).
+            Every other change in a provenance sheet (a row added, removed or
+            changed) is a Note, which does not fail. vsctrl verify --rerun
+            uses it: code changes may describe a run differently (e.g. a new
+            manifest field) without changing what was run or its results.
+
+Rules (no Difference means identical):
   workbooks  the *.xlsx files below each folder (relative POSIX paths,
              sorted) must be the same list;
   sheets     the same sheet names in the same order;
@@ -60,6 +77,12 @@ MASKED_FIELDS = ("created", "vsctrl_version", "vsctrl_git_commit",
 MASK = "<masked>"
 LEGACY_WARNING_COLUMNS = ["warning"]
 WARNING_COLUMNS = ["warning", "code", "category"]
+MODES = ("strict", "rerun")
+# "rerun" mode: sheets that describe the run (provenance) rather than give results
+PROVENANCE_SHEETS = ("README", "run", "plan_vs_run")
+# "rerun" mode: 'run' sheet fields that identify the run (compared strictly)
+IDENTITY_FIELDS = ("run_label", "run_kind", "sensitivity_name", "overrides", "override_reason", "plan_sha256",
+                   "data_files", "alpha_per_family", "data_cleaning_label_map", "data_format", "seed")
 
 
 @dataclass(frozen=True)
@@ -84,6 +107,23 @@ class Difference:
                                      f"column {self.column!r}" if self.column is not None else "",
                                      f"row {self.row}" if self.row is not None else "") if x)
         return f"{where + ': ' if where else ''}{self.kind}: expected {self.expected!r}, actual {self.actual!r}"
+
+    def __str__(self):
+        return self.describe()
+
+
+@dataclass(frozen=True)
+class Note:
+    """A change in a provenance sheet that does not fail ("rerun" mode only).
+    change: added, removed or changed; key: the row's key (the 'field' of
+    run and plan_vs_run, the 'sheet' of README)."""
+    workbook: str
+    sheet: str
+    change: str
+    key: Any
+
+    def describe(self, workbook: bool = True) -> str:
+        return f"{self.workbook + ' ' if workbook else ''}{self.sheet}: {self.change} {self.key}"
 
     def __str__(self):
         return self.describe()
@@ -179,12 +219,66 @@ def _compare_sheet(wb: str, exp: dict, got: dict, out: list) -> None:
     cols = [c for c, _ in exp["columns"]]
     for i, (er, gr) in enumerate(zip(exp["rows"], got["rows"])):
         for c, e, g in zip(cols, er, gr):
-            if _is_float(e) and _is_float(g):
-                same = _float_close(float(e["f"]), float(g["f"]), SHAPIRO_EXCEPTION.get((name, c), RTOL))
-            else:
-                same = type(e) is type(g) and e == g
-            if not same:
+            if not _cell_same(name, c, e, g):
                 out.append(Difference(wb, name, c, i, "value", _decode(e), _decode(g)))
+
+
+def _cell_same(sheet: str, column, e, g) -> bool:
+    if _is_float(e) and _is_float(g):
+        return _float_close(float(e["f"]), float(g["f"]), SHAPIRO_EXCEPTION.get((sheet, column), RTOL))
+    return type(e) is type(g) and e == g
+
+
+def _override_keys(exp_sheets: list) -> set:
+    """The keys of the overrides recorded in the expected 'run' sheet."""
+    run = next((s for s in exp_sheets if s["name"] == "run"), None)
+    if run is None:
+        return set()
+    cols = [c for c, _ in run["columns"]]
+    if "field" not in cols or "value" not in cols:
+        return set()
+    fi, vi = cols.index("field"), cols.index("value")
+    for row in run["rows"]:
+        if row[fi] == "overrides" and isinstance(row[vi], str):
+            try:
+                ov = ast.literal_eval(row[vi])
+            except (ValueError, SyntaxError):
+                return set()
+            return set(ov) if isinstance(ov, dict) else set()
+    return set()
+
+
+def _compare_provenance(wb: str, exp: dict, got: dict, strict_keys, out: list, notes: list) -> None:
+    """A provenance sheet in "rerun" mode: rows keyed by their first column;
+    rows whose key is in strict_keys are compared strictly, any other change
+    is a Note."""
+    name = exp["name"]
+    cols = [c for c, _ in exp["columns"]]
+    if [c for c, _ in got["columns"]] != cols or not cols:
+        if strict_keys:
+            out.append(Difference(wb, name, None, None, "columns", exp["columns"], got["columns"]))
+        else:
+            notes.append(Note(wb, name, "changed", "(columns)"))
+        return
+    e_rows = {row[0]: (i, row) for i, row in enumerate(exp["rows"])}
+    g_rows = {row[0]: row for row in got["rows"]}
+    for key, (i, er) in e_rows.items():
+        gr = g_rows.get(key)
+        same = gr is not None and all(_cell_same(name, c, e, g) for c, e, g in zip(cols, er, gr))
+        if same:
+            continue
+        if key in strict_keys:
+            out.append(Difference(wb, name, None, i, "identity", [_decode(x) for x in er],
+                                  None if gr is None else [_decode(x) for x in gr]))
+        else:
+            notes.append(Note(wb, name, "removed" if gr is None else "changed", key))
+    for key, gr in g_rows.items():
+        if key in e_rows:
+            continue
+        if key in strict_keys:
+            out.append(Difference(wb, name, None, None, "identity", None, [_decode(x) for x in gr]))
+        else:
+            notes.append(Note(wb, name, "added", key))
 
 
 def _compare_legacy_warnings(wb: str, exp: dict, got: dict, out: list) -> None:
@@ -216,17 +310,20 @@ def _compare_legacy_warnings(wb: str, exp: dict, got: dict, out: list) -> None:
             bad(f"order within category {c}", e, g)
 
 
-def _compare_workbook(wb: str, expected: Path, actual: Path, out: list) -> None:
+def _compare_workbook(wb: str, expected: Path, actual: Path, mode: str, out: list, notes: list) -> None:
     exp, got = _read_workbook(expected), _read_workbook(actual)
     en, gn = [s["name"] for s in exp], [s["name"] for s in got]
     if en != gn:
         out.append(Difference(wb, None, None, None, "sheets", en, gn))
     by_name = {s["name"]: s for s in got}
+    strict_keys = {"README": (), "run": IDENTITY_FIELDS, "plan_vs_run": _override_keys(exp)}
     for e in exp:
         g = by_name.get(e["name"])
         if g is None:
             continue
-        if (e["name"] == "warnings" and [c for c, _ in e["columns"]] == LEGACY_WARNING_COLUMNS
+        if mode == "rerun" and e["name"] in PROVENANCE_SHEETS:
+            _compare_provenance(wb, e, g, strict_keys[e["name"]], out, notes)
+        elif (e["name"] == "warnings" and [c for c, _ in e["columns"]] == LEGACY_WARNING_COLUMNS
                 and [c for c, _ in g["columns"]] == WARNING_COLUMNS):
             _compare_legacy_warnings(wb, e, g, out)
         else:
@@ -239,12 +336,15 @@ def workbook_paths(folder) -> list:
     return sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*.xlsx"))
 
 
-def compare_workbooks(expected_dir, actual_dir) -> list:
-    """Every difference between the workbooks of two run folders, by the rules
-    in the module docstring; [] when they are the same. Reads only."""
+def compare_workbooks(expected_dir, actual_dir, mode: str) -> tuple:
+    """(differences, notes) between the workbooks of two run folders, by the
+    rules in the module docstring for mode "strict" or "rerun" (no default).
+    No Difference means the same; notes are empty in "strict" mode. Reads only."""
+    if mode not in MODES:
+        raise ValueError(f"mode must be one of {MODES}, not {mode!r}")
     expected_dir, actual_dir = Path(expected_dir), Path(actual_dir)
     ef, af = workbook_paths(expected_dir), workbook_paths(actual_dir)
-    out = []
+    out, notes = [], []
     for wb in ef:
         if wb not in af:
             out.append(Difference(wb, None, None, None, "workbook", "present", "absent"))
@@ -253,5 +353,5 @@ def compare_workbooks(expected_dir, actual_dir) -> list:
             out.append(Difference(wb, None, None, None, "workbook", "absent", "present"))
     for wb in ef:
         if wb in af:
-            _compare_workbook(wb, expected_dir / wb, actual_dir / wb, out)
-    return out
+            _compare_workbook(wb, expected_dir / wb, actual_dir / wb, mode, out, notes)
+    return out, notes
