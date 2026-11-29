@@ -38,17 +38,36 @@ def inference_config(eff: dict) -> I.InferenceConfig:
                              n_perm_mc=a["n_sim"]["permutation_mc"])
 
 
-def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, control=None,
-                   order=None, fmt="long", compute_concordance=True) -> FamilyResult:
-    a, th, resp = eff["analysis"], eff["thresholds"], eff["response"]
-    cfg = inference_config(eff)
-    method = a["method"]
-    warnings, extras = [], []
-    long = long.copy()
-    long.attrs["format"] = fmt
-    fam = to_family(long, control=control, order=order, name=name)
+# ---------------------------------------------------------------------------
+# Steps. Each step takes explicit inputs and returns (result, warnings, extras),
+# with warnings and extras in emission order. Steps never share or mutate a
+# common list; analyze_family concatenates them in step order. Random streams
+# are passed in by the caller, so stream names are fixed at the call site.
+# ---------------------------------------------------------------------------
+@dataclass(frozen=True)
+class Diagnosis:
+    desc: pd.DataFrame
+    outl: pd.DataFrame
+    masks: dict                     # group -> robust-z flag mask
+    rng_tab: pd.DataFrame | None
+    out_masks: dict                 # group -> out-of-range mask
+    var_tab: pd.DataFrame
+    var_glob: dict
+    mv: dict
+    norm_tab: pd.DataFrame
+    norm_glob: dict
+    qq: object
+    gap_tab: pd.DataFrame
+
+
+def diagnose(fam: FamilyData, analysis: dict, thresholds: dict, response: dict,
+             normality_rng: np.random.Generator) -> tuple[Diagnosis, list[RunWarning], list[str]]:
+    """Descriptives, outliers, range, small n, variances, mean–variance,
+    normality (+ Q–Q envelope) and gaps. D.gaps gets the raw seed
+    analysis["seed"] (known exception, CLAUDE.md invariant 3)."""
+    a, th, resp = analysis, thresholds, response
     groups, ctrl = fam.groups, fam.control
-    rngs = streams if name is None else streams.child(f"family={name}")
+    warnings, extras = [], []
 
     desc = D.descriptives(groups)
     outl, masks = D.flag_outliers(fam, th["robust_z"])
@@ -64,7 +83,7 @@ def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, c
                                    "are detectable."))
     var_tab, var_glob = D.variances(groups, ctrl)
     mv = D.mean_variance_relation(groups)
-    norm_tab, norm_glob, qq = D.normality(groups, a["n_sim"]["normality"], rngs.get("normality"))
+    norm_tab, norm_glob, qq = D.normality(groups, a["n_sim"]["normality"], normality_rng)
     n_env = norm_glob["n_outside_simultaneous_envelope"]
     if norm_glob["p_calibrated"] < 0.05:
         warnings.append(RunWarning("DIAG_NORMALITY_DOUBTFUL",
@@ -82,6 +101,30 @@ def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, c
     if relevant_gap is None:
         extras.append("Gap check: no δ or relevant gap declared, so only the calibrated gap statistic is "
                       "available, and it has almost no power at n = 5–7.")
+    return (Diagnosis(desc=desc, outl=outl, masks=masks, rng_tab=rng_tab, out_masks=out_masks,
+                      var_tab=var_tab, var_glob=var_glob, mv=mv, norm_tab=norm_tab, norm_glob=norm_glob,
+                      qq=qq, gap_tab=gap_tab),
+            warnings, extras)
+
+
+def analyze_family(long: pd.DataFrame, eff: dict, streams: Streams, name=None, control=None,
+                   order=None, fmt="long", compute_concordance=True) -> FamilyResult:
+    a, th, resp = eff["analysis"], eff["thresholds"], eff["response"]
+    cfg = inference_config(eff)
+    method = a["method"]
+    warnings, extras = [], []
+    long = long.copy()
+    long.attrs["format"] = fmt
+    fam = to_family(long, control=control, order=order, name=name)
+    groups, ctrl = fam.groups, fam.control
+    rngs = streams if name is None else streams.child(f"family={name}")
+
+    dg, w, ex = diagnose(fam, a, th, resp, rngs.get("normality"))
+    warnings += w
+    extras += ex
+    desc, outl, masks, rng_tab, out_masks = dg.desc, dg.outl, dg.masks, dg.rng_tab, dg.out_masks
+    var_tab, var_glob, mv = dg.var_tab, dg.var_glob, dg.mv
+    norm_tab, norm_glob, qq, gap_tab = dg.norm_tab, dg.norm_glob, dg.qq, dg.gap_tab
 
     # ---- primary + concordance
     nm = I.METHOD_NAMES[method] + (f" + {a['adjustment']}" if method == "welch" else "")
