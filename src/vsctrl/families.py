@@ -188,6 +188,51 @@ def family_eff(eff: dict, alpha: float) -> dict:
     return {**eff, "analysis": {**eff["analysis"], "alpha": alpha}}
 
 
+def common_alpha(alphas: dict) -> float:
+    """The α shared by every family (alphas as from alpha_scope). The manifest
+    records one alpha_per_family, so unequal α values are an error: raises
+    ValueError naming each family and its α. Pure."""
+    values = list(alphas.values())
+    if any(a != values[0] for a in values[1:]):
+        listed = ", ".join(f"{f!r}: {a!r}" for f, a in alphas.items())
+        raise ValueError(f"Families are tested at different α ({listed}); the run manifest records a single "
+                         "alpha_per_family.")
+    return values[0]
+
+
+def build_manifest(spec: RunSpec, prepared: Prepared, alphas: dict, control, created: str,
+                   git_commit: str | None, versions: dict) -> dict:
+    """The run manifest as a dict, in its key order. Pure: no I/O, no clock, no
+    git. The volatile values come in as arguments: created (ISO timestamp),
+    git_commit (as from _git_commit) and versions, with keys vsctrl, python,
+    numpy, scipy, pandas, matplotlib. control is the control group the
+    families were analysed against. Raises ValueError (common_alpha) when the
+    families' α values differ."""
+    plan = spec.plan
+    eff = family_eff(spec.effective, common_alpha(alphas))
+    return {
+        "run_label": spec.label, "run_kind": spec.kind, "created": created,
+        "plan_file": str(plan.path) if plan and plan.path else None,
+        "plan_sha256": plan.sha256 if plan else None,
+        "plan_date_written": str(plan.data["study"]["date_written"]) if plan else None,
+        "plan_data_seen": plan.data["study"]["data_seen"] if plan else None,
+        "plan_data_seen_details": plan.data["study"]["data_seen_details"] if plan else None,
+        "overrides": spec.overrides, "override_reason": spec.reason or None,
+        **({"auto_filled": spec.auto_filled} if spec.auto_filled else {}),
+        "sensitivity_name": spec.sensitivity_name,
+        "data_files": list(prepared.data_files),
+        "data_format": prepared.fmt, "data_cleaning_label_map": prepared.label_map,
+        "families": [f for f in prepared.family_names if f is not None], "control": control,
+        "method": eff["analysis"]["method"], "adjustment": eff["analysis"]["adjustment"],
+        "direction": eff["analysis"]["direction"], "alpha_per_family": eff["analysis"]["alpha"],
+        "delta": eff["analysis"]["delta"], "seed": eff["analysis"]["seed"],
+        "random_streams": "independent per component (SeedSequence(seed, crc32(name)))",
+        "vsctrl_version": versions["vsctrl"], "vsctrl_git_commit": git_commit,
+        "python": versions["python"], "numpy": versions["numpy"], "scipy": versions["scipy"],
+        "pandas": versions["pandas"], "matplotlib": versions["matplotlib"],
+    }
+
+
 def analyze_families(prepared: Prepared, eff: dict, alphas: dict, streams: Streams) -> list:
     """pipeline.analyze_family once per family, in family order, each at its
     α from alpha_scope. All families share the run's Streams; analyze_family
@@ -212,35 +257,16 @@ def write_run(spec: RunSpec, prepared: Prepared, alphas: dict, results: list, ru
     Called only after every family was analysed, so a failing analysis leaves
     no folder behind. Returns the run folder."""
     plan = spec.plan
-    eff = family_eff(spec.effective, alphas[prepared.family_names[0]])     # alpha_scope gives every family the same α
-    fams = prepared.family_names
-    fmt, label_map, labels = prepared.fmt, prepared.label_map, prepared.labels
+    eff = family_eff(spec.effective, common_alpha(alphas))     # raises before any folder exists if α differs
+    labels = prepared.labels
     global_warnings = run_warnings
 
     rd = new_run_dir(Path(outdir), spec.label, plan.sha256 if plan else None)
     created = dt.datetime.now().isoformat(timespec="seconds")
     import numpy, scipy, matplotlib
-    manifest = {
-        "run_label": spec.label, "run_kind": spec.kind, "created": created,
-        "plan_file": str(plan.path) if plan and plan.path else None,
-        "plan_sha256": plan.sha256 if plan else None,
-        "plan_date_written": str(plan.data["study"]["date_written"]) if plan else None,
-        "plan_data_seen": plan.data["study"]["data_seen"] if plan else None,
-        "plan_data_seen_details": plan.data["study"]["data_seen_details"] if plan else None,
-        "overrides": spec.overrides, "override_reason": spec.reason or None,
-        **({"auto_filled": spec.auto_filled} if spec.auto_filled else {}),
-        "sensitivity_name": spec.sensitivity_name,
-        "data_files": list(prepared.data_files),
-        "data_format": fmt, "data_cleaning_label_map": label_map,
-        "families": [f for f in fams if f is not None], "control": results[0].control,
-        "method": eff["analysis"]["method"], "adjustment": eff["analysis"]["adjustment"],
-        "direction": eff["analysis"]["direction"], "alpha_per_family": eff["analysis"]["alpha"],
-        "delta": eff["analysis"]["delta"], "seed": eff["analysis"]["seed"],
-        "random_streams": "independent per component (SeedSequence(seed, crc32(name)))",
-        "vsctrl_version": __version__, "vsctrl_git_commit": _git_commit(),
-        "python": platform.python_version(), "numpy": numpy.__version__, "scipy": scipy.__version__,
-        "pandas": pd.__version__, "matplotlib": matplotlib.__version__,
-    }
+    versions = {"vsctrl": __version__, "python": platform.python_version(), "numpy": numpy.__version__,
+                "scipy": scipy.__version__, "pandas": pd.__version__, "matplotlib": matplotlib.__version__}
+    manifest = build_manifest(spec, prepared, alphas, results[0].control, created, _git_commit(), versions)
     report.write_manifest(rd / "run_manifest.json", manifest)
     if plan is not None and plan.raw_text:
         (rd / "plan_used.yaml").write_text(plan.raw_text, encoding="utf-8")

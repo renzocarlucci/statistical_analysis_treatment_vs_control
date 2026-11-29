@@ -1,15 +1,21 @@
 """Direct tests of the pure phases of families.run: the α scope across
-families and the de-duplication of run-level warnings (warn.SUPERSEDED_BY)."""
+families, the de-duplication of run-level warnings (warn.SUPERSEDED_BY) and
+the run manifest (build_manifest)."""
 
 import copy
+import dataclasses
+from pathlib import Path
 from types import SimpleNamespace
 
+import pandas as pd
 import pytest
 
 from vsctrl import report
-from vsctrl.families import alpha_scope, family_eff, reconcile_warnings
-from vsctrl.plan import DEFAULT_PLAN
+from vsctrl.families import Prepared, alpha_scope, build_manifest, common_alpha, family_eff, reconcile_warnings
+from vsctrl.plan import DEFAULT_PLAN, load_plan, resolve_run
 from vsctrl.warn import SUPERSEDED_BY, RunWarning
+
+REPO = Path(__file__).resolve().parents[1]
 
 ALPHA = 0.05
 
@@ -132,3 +138,86 @@ def test_reconcile_keeps_codes_without_counterpart_and_is_pure():
     before = list(ws)
     assert reconcile_warnings(ws, results) == before
     assert ws == before
+
+
+# ---------------------------------------------------------------------------
+# build_manifest and the α guard
+# ---------------------------------------------------------------------------
+MANIFEST_KEYS = [
+    "run_label", "run_kind", "created", "plan_file", "plan_sha256", "plan_date_written", "plan_data_seen",
+    "plan_data_seen_details", "overrides", "override_reason", "sensitivity_name", "data_files", "data_format",
+    "data_cleaning_label_map", "families", "control", "method", "adjustment", "direction", "alpha_per_family",
+    "delta", "seed", "random_streams", "vsctrl_version", "vsctrl_git_commit", "python", "numpy", "scipy",
+    "pandas", "matplotlib",
+]
+VERSIONS = {"vsctrl": "v-vsctrl", "python": "v-python", "numpy": "v-numpy", "scipy": "v-scipy",
+            "pandas": "v-pandas", "matplotlib": "v-matplotlib"}
+DATA_FILES = ({"path": "/data/a.xlsx", "family": "A", "sha256": "aa"},
+              {"path": "/data/b.xlsx", "family": "B", "sha256": "bb"})
+
+
+def _prepared(names):
+    return Prepared(frames=tuple((f, pd.DataFrame()) for f in names), fmt="long", label_map={"ctl": "control"},
+                    labels=pd.DataFrame(), data_files=DATA_FILES, control="control", order=None)
+
+
+def _spec():
+    return resolve_run(load_plan(REPO / "examples" / "plan_demo.yaml"), {}, "")
+
+
+def test_build_manifest_keys_and_values():
+    spec = _spec()
+    plan, a = spec.plan, spec.effective["analysis"]
+    m = build_manifest(spec, _prepared(["A", "B"]), {"A": 0.025, "B": 0.025}, "control",
+                       "2026-01-02T03:04:05", "abc1234", VERSIONS)
+    assert list(m) == MANIFEST_KEYS
+    assert m == {
+        "run_label": "PRIMARY", "run_kind": "primary", "created": "2026-01-02T03:04:05",
+        "plan_file": str(plan.path), "plan_sha256": plan.sha256,
+        "plan_date_written": str(plan.data["study"]["date_written"]),
+        "plan_data_seen": plan.data["study"]["data_seen"],
+        "plan_data_seen_details": plan.data["study"]["data_seen_details"],
+        "overrides": {}, "override_reason": None, "sensitivity_name": None,
+        "data_files": list(DATA_FILES), "data_format": "long", "data_cleaning_label_map": {"ctl": "control"},
+        "families": ["A", "B"], "control": "control",
+        "method": a["method"], "adjustment": a["adjustment"], "direction": a["direction"],
+        "alpha_per_family": 0.025, "delta": a["delta"], "seed": a["seed"],
+        "random_streams": "independent per component (SeedSequence(seed, crc32(name)))",
+        "vsctrl_version": "v-vsctrl", "vsctrl_git_commit": "abc1234", "python": "v-python",
+        "numpy": "v-numpy", "scipy": "v-scipy", "pandas": "v-pandas", "matplotlib": "v-matplotlib",
+    }
+    assert spec.effective["analysis"]["alpha"] == 0.05       # the plan's α is not touched
+
+
+def test_build_manifest_auto_filled_and_unnamed_family():
+    spec = dataclasses.replace(_spec(), auto_filled={"analysis.direction_justification": "default"})
+    m = build_manifest(spec, _prepared([None]), {None: 0.05}, "control", "t", None, VERSIONS)
+    keys = list(MANIFEST_KEYS)
+    keys.insert(keys.index("sensitivity_name"), "auto_filled")
+    assert list(m) == keys
+    assert m["auto_filled"] == {"analysis.direction_justification": "default"}
+    assert m["families"] == [] and m["vsctrl_git_commit"] is None and m["alpha_per_family"] == 0.05
+
+
+def test_build_manifest_without_plan():
+    spec = resolve_run(None, exploratory_config={})
+    m = build_manifest(spec, _prepared([None]), {None: 0.05}, None, "t", "g", VERSIONS)
+    assert list(m) == MANIFEST_KEYS
+    assert [m[k] for k in ("plan_file", "plan_sha256", "plan_date_written", "plan_data_seen",
+                           "plan_data_seen_details")] == [None] * 5
+
+
+def test_build_manifest_is_pure():
+    spec, alphas = _spec(), {"A": 0.025, "B": 0.025}
+    eff_before = copy.deepcopy(spec.effective)
+    args = (spec, _prepared(["A", "B"]), alphas, "control", "t", "g", VERSIONS)
+    assert build_manifest(*args) == build_manifest(*args)
+    assert spec.effective == eff_before and alphas == {"A": 0.025, "B": 0.025}
+
+
+def test_alpha_guard_raises_and_names_families():
+    alphas = {"A": 0.025, "B": 0.05, "C": 0.025}
+    with pytest.raises(ValueError) as e:
+        build_manifest(_spec(), _prepared(["A", "B", "C"]), alphas, "control", "t", "g", VERSIONS)
+    assert all(s in str(e.value) for s in ("'A': 0.025", "'B': 0.05", "'C': 0.025"))
+    assert common_alpha({"A": 0.025, "B": 0.025}) == 0.025 and common_alpha({None: 0.05}) == 0.05
