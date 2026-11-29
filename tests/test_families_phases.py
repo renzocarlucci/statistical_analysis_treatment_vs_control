@@ -5,6 +5,8 @@ the run manifest (build_manifest); and the output inventory of write_run
 
 import copy
 import dataclasses
+import hashlib
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -278,7 +280,8 @@ def few_shared_inventory(few_shared_run):
 def expected_written(spec, family_names, figures, r_script):
     """The write order of write_run: manifest, plan copy, per family the Excel
     workbook, figures and R script (data file first), then the summary
-    workbook (several families), interpretation.txt, report.html."""
+    workbook (several families), interpretation.txt, report.html, and last
+    the integrity inventory outputs.sha256."""
     out = ["run_manifest.json"] + (["plan_used.yaml"] if spec.plan is not None and spec.plan.raw_text else [])
     for f in family_names:
         sub, stem = ("", "results") if f is None else (f"{f}/", f)
@@ -287,7 +290,7 @@ def expected_written(spec, family_names, figures, r_script):
         out += [f"{sub}mixed_model_data.csv", f"{sub}mixed_model.R"] if r_script else []
     if len(family_names) > 1:
         out.append("summary_families.xlsx")
-    return out + ["interpretation.txt", "report.html"]
+    return out + ["interpretation.txt", "report.html", "outputs.sha256"]
 
 
 @pytest.mark.parametrize("case", ["demo_long_r", "s1_r", "few_shared_inventory"])
@@ -299,6 +302,31 @@ def test_written_is_every_file_in_write_order(case, request):
     assert len(set(wr.written)) == len(wr.written), "a file is listed twice"
     assert set(wr.written) == on_disk
     assert list(wr.written) == expected_written(c["spec"], c["families"], c["figures"], c["r_script"])
+
+
+# outputs.sha256: what `sha256sum` writes and `sha256sum -c` reads.
+SHA256SUM_LINE = re.compile(r"[0-9a-f]{64}  [^\r\n]+")
+
+
+@pytest.mark.parametrize("case", ["demo_long_r", "s1_r", "few_shared_inventory"])
+def test_outputs_sha256_hashes_every_other_written_file(case, request):
+    wr = request.getfixturevalue(case)["write_result"]
+    assert wr.written[-1] == "outputs.sha256"
+    lines = (wr.run_dir / "outputs.sha256").read_text(encoding="utf-8").splitlines()
+    pairs = [line.split("  ", 1) for line in lines]
+    assert [path for _, path in pairs] == list(wr.written[:-1])
+    for digest, path in pairs:
+        assert digest == hashlib.sha256((wr.run_dir / path).read_bytes()).hexdigest(), path
+
+
+@pytest.mark.parametrize("case", ["demo_long_r", "s1_r", "few_shared_inventory"])
+def test_outputs_sha256_format(case, request):
+    wr = request.getfixturevalue(case)["write_result"]
+    raw = (wr.run_dir / "outputs.sha256").read_bytes()
+    assert b"\r" not in raw and raw.endswith(b"\n") and not raw.endswith(b"\n\n")
+    lines = raw.decode("utf-8").split("\n")[:-1]
+    assert lines and all(SHA256SUM_LINE.fullmatch(line) for line in lines), lines
+    assert all("\\" not in line and not line.split("  ", 1)[1].startswith("/") for line in lines)
 
 
 def test_write_result_is_frozen(few_shared_run):

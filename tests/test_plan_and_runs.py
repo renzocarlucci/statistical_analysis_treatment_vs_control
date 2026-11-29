@@ -267,6 +267,9 @@ def test_figures_false_omits_only_figures(tmp_path, monkeypatch):
             assert list(sa) == list(sb), f
             for name in sa:
                 pd.testing.assert_frame_equal(sa[name], sb[name], check_exact=True, obj=f"{f}:{name}")
+        elif f == "outputs.sha256":                  # same files, in the same order, less the PNGs
+            paths = lambda q: [line.split("  ", 1)[1] for line in q.read_text(encoding="utf-8").splitlines()]
+            assert paths(b) == [x for x in paths(a) if x not in pngs]
         elif f == "report.html":
             ha, hb = a.read_text(encoding="utf-8"), b.read_text(encoding="utf-8")
             assert len(IMG.findall(ha)) == len(pngs) and not IMG.findall(hb)

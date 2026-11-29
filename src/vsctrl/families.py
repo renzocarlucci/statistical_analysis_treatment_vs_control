@@ -261,14 +261,20 @@ class WriteResult:
     written: tuple
 
 
+# The integrity inventory write_run writes last (read by vsctrl verify).
+OUTPUTS_SHA256 = "outputs.sha256"
+
+
 def write_run(spec: RunSpec, prepared: Prepared, alphas: dict, results: list, run_warnings: list, outdir,
               write_r: bool = False, title: str | None = None, figures: bool = True) -> WriteResult:
     """Create a new run folder and write every output into it, in this order:
     manifest, plan copy, per family the Excel workbook, figures and R script,
-    the summary workbook (several families), interpretation.txt, report.html.
-    Called only after every family was analysed, so a failing analysis leaves
-    no folder behind. Returns the run folder and every file written, in
-    write order (WriteResult)."""
+    the summary workbook (several families), interpretation.txt, report.html,
+    and last outputs.sha256: the SHA-256 of every file written before it, in
+    write order, in the format of `sha256sum` (checked by `sha256sum -c` and
+    by vsctrl verify). Called only after every family was analysed, so a
+    failing analysis leaves no folder behind. Returns the run folder and every
+    file written, in write order (WriteResult)."""
     written = []
 
     def wrote(path):
@@ -337,6 +343,10 @@ def write_run(spec: RunSpec, prepared: Prepared, alphas: dict, results: list, ru
     t = title or (plan.data["study"]["title"] if plan else "Exploratory run")
     report.write_html(rd / "report.html", t, spec, manifest, diff, results, figs, summary, global_warnings)
     wrote(rd / "report.html")
+    # integrity inventory, written last: "<sha256>  <path>" per line, LF, every file above (not itself)
+    inventory = "".join(f"{sha256(rd / p)}  {p}\n" for p in written)
+    (rd / OUTPUTS_SHA256).write_bytes(inventory.encode("utf-8"))
+    wrote(rd / OUTPUTS_SHA256)
     return WriteResult(rd, tuple(written))
 
 
