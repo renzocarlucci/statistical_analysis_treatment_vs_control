@@ -2,6 +2,8 @@
 plan copy, the data files) and its exit codes. Every test works on its own
 copy of one fresh long-demo primary run, so the mutations never interact."""
 
+import hashlib
+import json
 import shutil
 from pathlib import Path
 
@@ -81,6 +83,59 @@ def test_no_inventory(rd, capsys):
     assert out[0].startswith("inventory: outputs.sha256 absent")
     assert not any(line.startswith("UNLISTED") for line in out)
     assert out[-1].endswith("NO INVENTORY (exit 3)")
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _as_unrecorded_plan(rd: Path):
+    """Turn rd into what a dict-plan run wrote before plans built from a dict
+    were recorded: manifest plan_file and plan_sha256 null, no plan_used.yaml,
+    and outputs.sha256 rewritten consistently (plan copy line dropped,
+    manifest line re-hashed)."""
+    mpath = rd / "run_manifest.json"
+    m = json.loads(mpath.read_text(encoding="utf-8"))
+    m["plan_file"] = m["plan_sha256"] = None
+    mpath.write_text(json.dumps(m, indent=2), encoding="utf-8")
+    (rd / "plan_used.yaml").unlink()
+    lines = []
+    for line in (rd / "outputs.sha256").read_text(encoding="utf-8").splitlines():
+        path = line.split("  ", 1)[1]
+        if path == "plan_used.yaml":
+            continue
+        lines.append(f"{_sha(rd / path)}  {path}" if path == "run_manifest.json" else line)
+    (rd / "outputs.sha256").write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+
+
+def test_plan_none_recorded_is_incomplete(rd, capsys):
+    _as_unrecorded_plan(rd)
+    code, out, _ = verify(capsys, rd)
+    assert code == 3
+    assert not any(line.split(" ", 1)[0] in ("MODIFIED", "MISSING", "UNLISTED") for line in out), out
+    assert "plan: none recorded (run predates plan recording)" in out
+    assert "; plan none recorded; " in out[-1] and out[-1].endswith("NO PLAN RECORD (exit 3)")
+    (rd / "outputs.sha256").unlink()                     # both incomplete: the summary names both
+    code, out, _ = verify(capsys, rd)
+    assert code == 3 and out[-1].endswith("NO INVENTORY, NO PLAN RECORD (exit 3)")
+
+
+@pytest.fixture(scope="module")
+def exploratory_run(tmp_path_factory):
+    """An EXPLORATORY run (no plan), figures off: a run folder never modified here."""
+    from test_warning_codes import SMALL_N_SIM, long_df
+    tmp = tmp_path_factory.mktemp("verify_exploratory")
+    long_df().to_excel(tmp / "d.xlsx", index=False)
+    spec = resolve_run(None, exploratory_config={"groups.control": "Vehicle", **{
+        f"analysis.n_sim.{k}": v for k, v in SMALL_N_SIM.items()}})
+    return run(spec, [DataSpec(tmp / "d.xlsx")], tmp / "runs", figures=False)
+
+
+def test_exploratory_run_with_inventory_passes(exploratory_run, capsys):
+    code, out, _ = verify(capsys, exploratory_run)
+    assert code == 0
+    assert "plan: not applicable (exploratory run)" in out
+    assert "; plan not applicable; " in out[-1] and out[-1].endswith("PASSED (exit 0)")
 
 
 def test_data_ok(rd, demo_run, capsys):
