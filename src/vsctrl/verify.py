@@ -4,7 +4,10 @@
 
 Checks, in this order, one output line per item:
   inventory  every line of outputs.sha256 (OK / MODIFIED / MISSING + path),
-             then UNLISTED + path for every file in RUN_DIR not listed there;
+             then UNLISTED + path for every file in RUN_DIR not listed there,
+             except operating-system files (named exactly Thumbs.db,
+             desktop.ini or .DS_Store, or whose name starts with "~$"):
+             IGNORED + path, not a failure;
   plan       plan_used.yaml against the manifest's plan_sha256 (the SHA-256 of
              the plan file's raw bytes, which plan_used.yaml reproduces);
              "none recorded" when plan_sha256 is null in a run that is not
@@ -39,6 +42,8 @@ MANIFEST = "run_manifest.json"
 INVENTORY = "outputs.sha256"           # families.OUTPUTS_SHA256
 PLAN_COPY = "plan_used.yaml"
 _LINE = re.compile(r"([0-9a-f]{64})  (.+)")
+OS_FILE_NAMES = ("Thumbs.db", "desktop.ini", ".DS_Store")   # exact names
+OS_FILE_PREFIX = "~$"                                        # Office lock files
 
 EXIT_OK, EXIT_FAILED, EXIT_UNREADABLE, EXIT_INCOMPLETE = 0, 1, 2, 3
 
@@ -54,6 +59,11 @@ def _listed_path(run_dir: Path, rel: str) -> Path | None:
     if pure.is_absolute() or ".." in pure.parts:
         return None
     return run_dir / pure
+
+
+def _is_os_file(rel: str) -> bool:
+    name = PurePosixPath(rel).name
+    return name in OS_FILE_NAMES or name.startswith(OS_FILE_PREFIX)
 
 
 def _check_inventory(run_dir: Path, out, counts) -> bool:
@@ -83,6 +93,10 @@ def _check_inventory(run_dir: Path, out, counts) -> bool:
     on_disk = sorted(p.relative_to(run_dir).as_posix() for p in run_dir.rglob("*") if p.is_file())
     for rel in on_disk:
         if rel != INVENTORY and rel not in listed:
+            if _is_os_file(rel):
+                counts["IGNORED"] += 1
+                out(f"IGNORED {rel} (operating-system file)")
+                continue
             counts["UNLISTED"] += 1
             out(f"UNLISTED {rel}")
     return True
@@ -141,8 +155,8 @@ def verify(run_dir, data_paths=None, out=print, err=print) -> int:
     except (OSError, ValueError) as e:
         err(f"ERROR: {run_dir} is not a readable run folder ({MANIFEST}: {e}).")
         return EXIT_UNREADABLE
-    counts = {k: 0 for k in ("OK", "MODIFIED", "MISSING", "UNLISTED", "MALFORMED", "PLAN OK", "PLAN MODIFIED",
-                             "PLAN ABSENT", "DATA OK", "DATA MODIFIED", "NOT FOUND")}
+    counts = {k: 0 for k in ("OK", "MODIFIED", "MISSING", "UNLISTED", "MALFORMED", "IGNORED", "PLAN OK",
+                             "PLAN MODIFIED", "PLAN ABSENT", "DATA OK", "DATA MODIFIED", "NOT FOUND")}
     try:
         has_inventory = _check_inventory(run_dir, out, counts)
         plan_recorded = _check_plan(run_dir, manifest, out, counts)
@@ -150,12 +164,13 @@ def verify(run_dir, data_paths=None, out=print, err=print) -> int:
     except OSError as e:
         err(f"ERROR: cannot read {run_dir}: {e}")
         return EXIT_UNREADABLE
-    failed = sum(counts[k] for k in counts if k not in ("OK", "PLAN OK", "DATA OK"))
+    failed = sum(counts[k] for k in counts if k not in ("OK", "IGNORED", "PLAN OK", "DATA OK"))
     incomplete = [item for item, ok in (("NO INVENTORY", has_inventory), ("NO PLAN RECORD", plan_recorded))
                   if not ok]
     code = EXIT_FAILED if failed else (EXIT_INCOMPLETE if incomplete else EXIT_OK)
     inv = (f"inventory {counts['OK']} OK, {counts['MODIFIED']} MODIFIED, {counts['MISSING']} MISSING, "
            f"{counts['UNLISTED']} UNLISTED" + (f", {counts['MALFORMED']} MALFORMED" if counts["MALFORMED"] else "")
+           + (f", {counts['IGNORED']} IGNORED" if counts["IGNORED"] else "")
            if has_inventory else "inventory absent")
     plan = ("plan OK" if counts["PLAN OK"] else "plan MODIFIED" if counts["PLAN MODIFIED"]
             else "plan ABSENT" if counts["PLAN ABSENT"] else "plan none recorded" if not plan_recorded

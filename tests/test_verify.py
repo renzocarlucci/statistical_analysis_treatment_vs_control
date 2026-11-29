@@ -68,6 +68,25 @@ def test_extra_file(rd, capsys):
     assert code == 1 and "UNLISTED notes.txt" in out
 
 
+@pytest.mark.parametrize("rel", ["Thumbs.db", "desktop.ini", ".DS_Store", "~$results_results.xlsx",
+                                 "sub/.DS_Store"])
+def test_os_file_ignored(rd, rel, capsys):
+    (rd / rel).parent.mkdir(exist_ok=True)
+    (rd / rel).write_bytes(b"os")
+    code, out, _ = verify(capsys, rd)
+    assert code == 0 and f"IGNORED {rel} (operating-system file)" in out
+    assert not any(line.startswith("UNLISTED") for line in out)
+    assert ", 1 IGNORED;" in out[-1] and out[-1].endswith("PASSED (exit 0)")
+
+
+@pytest.mark.parametrize("name", ["a~$b.xlsx", "thumbs.db", "Thumbs.db.bak"])
+def test_os_file_names_are_exact(rd, name, capsys):
+    """"~$" counts only as a prefix and the other names only exactly."""
+    (rd / name).write_bytes(b"x")
+    code, out, _ = verify(capsys, rd)
+    assert code == 1 and f"UNLISTED {name}" in out and not any(line.startswith("IGNORED") for line in out)
+
+
 def test_edited_plan_copy(rd, capsys):
     p = rd / "plan_used.yaml"
     p.write_bytes(p.read_bytes() + b"# edited\n")
