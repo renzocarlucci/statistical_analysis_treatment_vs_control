@@ -7,6 +7,7 @@
     vsctrl analyze   plan.yaml --data d.xlsx --sensitivity NAME
     vsctrl analyze   plan.yaml --data d.xlsx --override analysis.direction=greater --reason "..."
     vsctrl analyze   --no-plan --data d.xlsx [--direction ... --delta ...]   (EXPLORATORY)
+    vsctrl verify    RUN_DIR [--data PATH ...]             were the run's files changed since?
 
 Several families: repeat --data FAMILY=path (one file per family), or use a
 'family' column in a single long file.
@@ -128,6 +129,11 @@ def cmd_analyze(a):
     return 0
 
 
+def cmd_verify(a):
+    from .verify import verify
+    return verify(a.run_dir, a.data, err=lambda m: print(m, file=sys.stderr))
+
+
 def build_parser():
     ap = argparse.ArgumentParser(prog="vsctrl", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -180,6 +186,16 @@ def build_parser():
     g.add_argument("--seed", type=int)
     g.add_argument("--control")
     p.set_defaults(func=cmd_analyze)
+
+    p = sub.add_parser("verify", help="check a run folder for later modification (reads only)",
+                       description="Check a run folder against its outputs.sha256, plan_used.yaml against the "
+                                   "manifest's plan SHA-256 and, with --data, the data files against the manifest. "
+                                   "Exit 0 all passed; 1 a file was modified, missing, unlisted or not found; "
+                                   "2 not a readable run folder; 3 nothing failed but outputs.sha256 is absent.")
+    p.add_argument("run_dir", metavar="RUN_DIR")
+    p.add_argument("--data", action="append", metavar="PATH",
+                   help="data file, or folder searched by file name; repeat for several")
+    p.set_defaults(func=cmd_verify)
     return ap
 
 
